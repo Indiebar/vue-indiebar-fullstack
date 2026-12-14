@@ -153,7 +153,7 @@ export class InvitationAcceptanceService {
         select: { id: true },
       });
       if (!existingUser) {
-        await transaction.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${invitation.emailNormalized}, 721804))`;
+        await transaction.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${invitation.emailNormalized}, 721804))::text`;
         const activeRegistration = await transaction.invitationAcceptanceSession.findFirst({
           where: {
             emailNormalized: invitation.emailNormalized,

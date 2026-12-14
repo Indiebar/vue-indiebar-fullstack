@@ -1,5 +1,5 @@
-import { ApiProperty } from "@nestjs/swagger";
-import { IsString, MaxLength } from "class-validator";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { IsDateString, IsOptional, IsString, Matches, MaxLength } from "class-validator";
 
 export class SaveVenueAnnouncementDto {
   @ApiProperty({ minLength: 1, maxLength: 100 })
@@ -11,6 +11,16 @@ export class SaveVenueAnnouncementDto {
   @IsString()
   @MaxLength(1000)
   body!: string;
+
+  @ApiPropertyOptional({ type: String, format: "date", nullable: true })
+  @IsOptional()
+  @IsDateString({ strict: true })
+  eventDate?: string | null;
+
+  @ApiPropertyOptional({ type: String, pattern: "^([01]\\d|2[0-3]):[0-5]\\d$", nullable: true })
+  @IsOptional()
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/)
+  eventTime?: string | null;
 }
 
 export class VenueAnnouncementDto {
@@ -22,6 +32,12 @@ export class VenueAnnouncementDto {
 
   @ApiProperty({ maxLength: 1000 })
   body!: string;
+
+  @ApiProperty({ type: String, format: "date", nullable: true })
+  eventDate!: string | null;
+
+  @ApiProperty({ type: String, pattern: "^([01]\\d|2[0-3]):[0-5]\\d$", nullable: true })
+  eventTime!: string | null;
 
   @ApiProperty({ format: "date-time" })
   createdAt!: Date;

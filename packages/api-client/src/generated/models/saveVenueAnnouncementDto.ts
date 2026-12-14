@@ -17,4 +17,11 @@ export interface SaveVenueAnnouncementDto {
      * @maxLength 1000
      */
   body: string;
+  /** @nullable */
+  eventDate?: string | null;
+  /**
+     * @nullable
+     * @pattern ^([01]\d|2[0-3]):[0-5]\d$
+     */
+  eventTime?: string | null;
 }

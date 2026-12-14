@@ -367,8 +367,8 @@
     <Drawer
       v-model:visible="shiftSettingsVisible"
       :dismissable="!busy"
-      :show-close-icon="!busy"
       :close-on-escape="!busy"
+      :close-button-props="{ disabled: busy, severity: 'secondary', text: true, rounded: true }"
       position="right"
       class="drawer-size-xs h-screen max-h-screen h-dvh max-h-dvh"
       :pt="{
@@ -722,8 +722,8 @@
     <Drawer
       v-model:visible="generateVisible"
       :dismissable="!busy"
-      :show-close-icon="!busy"
       :close-on-escape="!busy"
+      :close-button-props="{ disabled: busy, severity: 'secondary', text: true, rounded: true }"
       position="right"
       class="drawer-size-lg h-screen max-h-screen h-dvh max-h-dvh"
       :pt="{
@@ -991,8 +991,8 @@
     <Drawer
       v-model:visible="templateVisible"
       :dismissable="!busy"
-      :show-close-icon="!busy"
       :close-on-escape="!busy"
+      :close-button-props="{ disabled: busy, severity: 'secondary', text: true, rounded: true }"
       position="right"
       class="drawer-size-xs h-screen max-h-screen h-dvh max-h-dvh"
       :pt="{
@@ -1729,23 +1729,7 @@ const visibleCommentHistory = computed(() => {
     return Math.abs(Date.parse(previous.createdAt) - entryTimestamp) > 1000;
   });
 });
-const bulkEditCells = computed(() =>
-  bulkEditTargets.value.flatMap((key) => {
-    const [membershipId, date] = key.split(":");
-    const matchingRows = rows.value.filter((item) => item.membershipId === membershipId);
-    const rowWithValue = matchingRows.find((item) =>
-      item.cells.some((cell) => cell.date === date && cell.value !== null),
-    );
-    const row =
-      rowWithValue ??
-      matchingRows.find((item) =>
-        item.cells.some((cell) => cell.date === date && cell.applicable),
-      ) ??
-      matchingRows[0];
-    const cell = row?.cells.find((item) => item.date === date);
-    return row && cell ? [{ row, cell }] : [];
-  }),
-);
+const bulkEditCells = computed(() => resolveBulkEditCells(bulkEditTargets.value));
 const bulkCellsHaveSameShift = computed(
   () =>
     bulkEditCells.value.length > 0 &&
@@ -1763,6 +1747,24 @@ const editValueSignature = computed(() => {
     isEditingShift.value ? editShiftSettingId.value : null,
   ]);
 });
+
+function resolveBulkEditCells(targets: string[]) {
+  return targets.flatMap((key) => {
+    const [membershipId, date] = key.split(":");
+    const matchingRows = rows.value.filter((item) => item.membershipId === membershipId);
+    const rowWithValue = matchingRows.find((item) =>
+      item.cells.some((cell) => cell.date === date && cell.value !== null),
+    );
+    const row =
+      rowWithValue ??
+      matchingRows.find((item) =>
+        item.cells.some((cell) => cell.date === date && cell.applicable),
+      ) ??
+      matchingRows[0];
+    const cell = row?.cells.find((item) => item.date === date);
+    return row && cell ? [{ row, cell }] : [];
+  });
+}
 const hasUnsavedScheduleValue = computed(
   () => editValueSignature.value !== null && editValueSignature.value !== savedValueSignature.value,
 );
@@ -2738,7 +2740,7 @@ function saveBulkEdit(): void {
   });
 }
 function clearSelectedCells(): void {
-  const cells = bulkEditCells.value
+  const cells = resolveBulkEditCells(selectedCells.value)
     .filter(({ cell }) => cell.value !== null)
     .map(({ row, cell }) => ({
       membershipId: row.membershipId,

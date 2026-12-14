@@ -73,35 +73,46 @@
               class="flex min-w-0 items-center gap-2 rounded-lg border border-[var(--p-content-border-color)] px-2 py-1.5"
             >
               <div class="min-w-0 flex-1">
-                <p class="break-words text-sm font-semibold">{{ announcement.title }}</p>
-                <p class="break-words whitespace-pre-line text-xs text-color-secondary">
-                  {{ announcement.body }}
-                </p>
-              </div>
-              <Tag
-                :value="formatDate(announcement.createdAt)"
-                severity="secondary"
-                :pt="compactTagPt"
-              />
-              <div v-if="canManage" class="flex shrink-0 items-center gap-1">
-                <Button
-                  icon="pi pi-pencil"
-                  severity="secondary"
-                  variant="text"
-                  size="small"
-                  aria-label="Редактировать объявление"
-                  :disabled="isMutating"
-                  @click="openEditDialog(announcement)"
-                />
-                <Button
-                  icon="pi pi-trash"
-                  severity="danger"
-                  variant="text"
-                  size="small"
-                  aria-label="Удалить объявление"
-                  :disabled="isMutating"
-                  @click="openDeleteDialog(announcement)"
-                />
+                <div class="mb-1 flex min-w-0 items-center justify-between gap-2">
+                  <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                    <p class="break-words text-sm font-semibold">{{ announcement.title }}</p>
+                    <template v-if="announcement.eventDate">
+                      <Tag
+                        :value="formatEventDate(announcement.eventDate)"
+                        severity="secondary"
+                        :pt="compactTagPt"
+                      />
+                    </template>
+                    <template v-if="announcement.eventTime">
+                      <Tag
+                        :value="announcement.eventTime"
+                        severity="secondary"
+                        :pt="compactTagPt"
+                      />
+                    </template>
+                  </div>
+                  <div v-if="canManage" class="flex shrink-0 items-center gap-1">
+                    <Button
+                      icon="pi pi-pencil"
+                      severity="secondary"
+                      variant="text"
+                      size="small"
+                      aria-label="Редактировать объявление"
+                      :disabled="isMutating"
+                      @click="openEditDialog(announcement)"
+                    />
+                    <Button
+                      icon="pi pi-trash"
+                      severity="danger"
+                      variant="text"
+                      size="small"
+                      aria-label="Удалить объявление"
+                      :disabled="isMutating"
+                      @click="openDeleteDialog(announcement)"
+                    />
+                  </div>
+                </div>
+                <AnnouncementBody :body="announcement.body" />
               </div>
             </li>
           </ul>
@@ -165,6 +176,7 @@ import type { SaveVenueAnnouncementDto, VenueAnnouncementDto } from "@indiebar/a
 import { useVenueAnnouncements } from "~/features/workspace/composables/useVenueAnnouncements";
 import { compactMessagePt } from "~/utils/primevue-message";
 import TeamAnnouncementDialog from "./TeamAnnouncementDialog.vue";
+import AnnouncementBody from "./AnnouncementBody.vue";
 
 const props = defineProps<{ companyId: string; venueId: string; canManage: boolean }>();
 const { announcementsQuery, createMutation, updateMutation, deleteMutation } =
@@ -235,9 +247,10 @@ async function deleteAnnouncement(): Promise<void> {
   }
 }
 
-function formatDate(value: string): string {
+function formatEventDate(value: string): string {
+  const [year, month, day] = value.split("-").map(Number);
   return new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "short" }).format(
-    new Date(value),
+    new Date(year, month - 1, day),
   );
 }
 </script>

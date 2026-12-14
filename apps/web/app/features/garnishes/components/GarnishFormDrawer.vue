@@ -2,6 +2,7 @@
   <Drawer
     :visible="visible"
     :dismissable="!saving"
+    :close-button-props="{ disabled: saving, severity: 'secondary', text: true, rounded: true }"
     position="right"
     block-scroll
     class="garnish-drawer drawer-size-md"

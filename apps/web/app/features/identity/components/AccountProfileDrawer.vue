@@ -4,6 +4,7 @@
     position="right"
     class="drawer-size-md"
     :dismissable="!busy"
+    :close-button-props="{ disabled: busy, severity: 'secondary', text: true, rounded: true }"
     :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
     @update:visible="$emit('update:visible', $event)"
   >

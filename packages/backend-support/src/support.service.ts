@@ -234,7 +234,7 @@ export class SupportService implements OnModuleDestroy {
 
   async enforceRequestLimit(): Promise<void> {
     await this.database.$transaction(async (transaction) => {
-      await transaction.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('indiebar.support.request-retention'))`;
+      await transaction.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('indiebar.support.request-retention'))::text`;
       const requestCount = await transaction.supportRequest.count();
       const overflow = requestCount - SUPPORT_REQUEST_RETENTION_LIMIT;
       if (overflow <= 0) return;

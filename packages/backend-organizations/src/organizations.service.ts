@@ -768,7 +768,7 @@ export function slugBase(name: string, fallback: string): string {
 
 async function createCompanySlug(transaction: Prisma.TransactionClient, name: string, id: string) {
   const base = slugBase(name, "company");
-  await transaction.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`company-slug:${base}`}))`;
+  await transaction.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`company-slug:${base}`}))::text`;
   for (const suffixLength of [0, 8, 12, 32]) {
     const suffix = id.replaceAll("-", "");
     const slug = suffixLength ? `${base}-${suffix.slice(0, suffixLength)}` : base;
@@ -788,7 +788,7 @@ export async function createVenueSlug(
   id: string,
 ) {
   const base = slugBase(name, "venue");
-  await transaction.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`venue-slug:${companyId}:${base}`}))`;
+  await transaction.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`venue-slug:${companyId}:${base}`}))::text`;
   for (const suffixLength of [0, 8, 12, 32]) {
     const suffix = id.replaceAll("-", "");
     const slug = suffixLength ? `${base}-${suffix.slice(0, suffixLength)}` : base;

@@ -4,7 +4,12 @@ import { DATABASE_CLIENT, Prisma, PrismaClient } from "@indiebar/database";
 type VenueAnnouncementRecord =
   Prisma.VenueAnnouncementGetPayload<Prisma.VenueAnnouncementDefaultArgs>;
 
-type AnnouncementContent = { title: string; body: string };
+type AnnouncementContent = {
+  title: string;
+  body: string;
+  eventDate: Date | null;
+  eventTime: string | null;
+};
 
 @Injectable()
 export class AnnouncementsRepository {

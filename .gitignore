@@ -23,3 +23,6 @@ frontend/env.d.ts
 !**/.env.example
 packages/database/src/generated/
 .playwright-mcp/
+
+# Сохранённые локальные данные удалённого демостенда, включая секреты
+.demo/

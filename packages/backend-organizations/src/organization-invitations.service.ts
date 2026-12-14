@@ -706,7 +706,7 @@ export class OrganizationInvitationsService {
     emailNormalized: string,
     companyId: string,
   ): Promise<void> {
-    await transaction.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${emailNormalized + ":" + companyId}, 721804))`;
+    await transaction.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${emailNormalized + ":" + companyId}, 721804))::text`;
     await this.lockCompanyForMutation(transaction, companyId);
   }
 

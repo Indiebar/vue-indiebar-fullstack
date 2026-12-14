@@ -52,9 +52,6 @@
           {{ props.workspace.venue.name }}
         </p>
       </div>
-      <p v-if="props.showFullName" class="truncate px-3 text-center text-xs text-color-secondary">
-        {{ props.fullName }}
-      </p>
     </div>
     <Menu
       ref="workspaceMenu"
@@ -91,11 +88,9 @@ const props = withDefaults(
   defineProps<{
     workspace: Workspace;
     workplaces: Workspace[];
-    fullName: string;
-    showFullName?: boolean;
     layout?: "stacked" | "horizontal";
   }>(),
-  { showFullName: true, layout: "stacked" },
+  { layout: "stacked" },
 );
 const emit = defineEmits<{ switch: [workspace: Workspace] }>();
 const workspaceMenu = ref<InstanceType<typeof Menu> | null>(null);

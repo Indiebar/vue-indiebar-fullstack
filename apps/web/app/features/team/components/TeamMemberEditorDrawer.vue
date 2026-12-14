@@ -2,6 +2,7 @@
   <Drawer
     v-model:visible="visible"
     :dismissable="!busy"
+    :close-button-props="{ disabled: busy, severity: 'secondary', text: true, rounded: true }"
     position="right"
     class="drawer-size-sm"
     :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"

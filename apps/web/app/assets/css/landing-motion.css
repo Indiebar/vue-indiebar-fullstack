@@ -1,0 +1,213 @@
+/* Базовое вертикальное представление доступно и без JavaScript. */
+.public-page .landing-showcase {
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.public-page .landing-showcase-viewport,
+.public-page .landing-showcase-track,
+.public-page [data-landing-reveal="demo"] {
+  min-width: 0;
+}
+
+/* Раскладка готова до гидрации; точные размеры уточняет useLandingMotion. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 80rem),
+  (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (orientation: landscape) {
+  .public-page .landing-showcase {
+    height: calc(300dvh - 5rem);
+  }
+
+  .public-page .landing-showcase .landing-showcase-viewport {
+    position: sticky;
+    top: 1rem;
+    overflow: hidden;
+  }
+
+  .public-page .landing-showcase .landing-showcase-track {
+    display: flex;
+    gap: 2rem;
+    align-items: stretch;
+    will-change: transform;
+  }
+
+  .public-page .landing-showcase .landing-home-section {
+    width: 100%;
+    min-width: 0;
+    min-height: calc(100dvh - 5rem);
+    flex: 0 0 100%;
+    grid-template-columns: minmax(0, 24rem) minmax(
+        0,
+        var(--landing-preview-width, calc((100% - 3rem) / 2))
+      );
+    justify-content: center;
+    column-gap: 1rem;
+    padding-block: 1rem;
+    padding-inline: 1rem;
+  }
+
+  .public-page .landing-showcase [data-landing-reveal="demo"] > * {
+    transform-origin: top left;
+  }
+}
+
+/* Не показываем промежуточную раскладку до первых расчётов и выбора мобильной панели. */
+@media (scripting: enabled) {
+  .public-page:not([data-landing-motion-ready]) [data-landing-reveal],
+  .public-page:not([data-landing-motion-ready]) .landing-showcase-viewport,
+  .public-page:not([data-landing-motion-ready]) .public-entry-footer {
+    visibility: hidden;
+  }
+}
+
+.public-page [data-landing-reveal][data-reveal-state] {
+  transition:
+    opacity 600ms ease,
+    translate 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.public-page [data-landing-reveal][data-reveal-state="hidden"] {
+  opacity: 0;
+  translate: 0 1rem;
+  transition: none;
+}
+
+.public-page [data-landing-reveal][data-reveal-state="visible"] {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: var(--landing-reveal-delay, 0ms);
+}
+
+.public-page [data-landing-reveal="actions"] {
+  --landing-reveal-delay: 180ms;
+}
+
+.public-page .landing-motion-word {
+  display: inline-block;
+}
+
+.public-page [data-reveal-state="hidden"] .landing-motion-word {
+  opacity: 0;
+  transform: translateY(0.45em);
+}
+
+.public-page [data-reveal-state="visible"] .landing-motion-word {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 500ms ease var(--landing-word-delay),
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1) var(--landing-word-delay);
+}
+
+/* Линия, номер и карточка открываются последовательно в каждом этапе маршрута. */
+.public-page .landing-roadmap-item[data-reveal-state] {
+  opacity: 1;
+  translate: none;
+}
+
+.public-page .landing-roadmap-item[data-reveal-state]::before,
+.public-page .landing-roadmap-item[data-reveal-state]::after {
+  transform-origin: top;
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.public-page .landing-roadmap-item[data-reveal-state] .landing-roadmap-marker,
+.public-page .landing-roadmap-item[data-reveal-state] .landing-roadmap-card {
+  transition:
+    opacity 500ms ease,
+    transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.public-page .landing-roadmap-item[data-reveal-state="hidden"]::before,
+.public-page .landing-roadmap-item[data-reveal-state="hidden"]::after {
+  transform: scaleY(0);
+  transition: none;
+}
+
+.public-page .landing-roadmap-item[data-reveal-state="hidden"] .landing-roadmap-marker,
+.public-page .landing-roadmap-item[data-reveal-state="hidden"] .landing-roadmap-card {
+  opacity: 0;
+  transform: translateY(0.75rem);
+  transition: none;
+}
+
+.public-page .landing-roadmap-item[data-reveal-state="visible"] .landing-roadmap-marker {
+  transition-delay: 100ms;
+}
+
+.public-page .landing-roadmap-item[data-reveal-state="visible"] .landing-roadmap-card {
+  transition-delay: 200ms;
+}
+
+.public-page .landing-roadmap-item[data-reveal-state="visible"]::after {
+  transition-delay: 250ms;
+}
+
+.public-page [data-landing-reveal]:focus-within {
+  opacity: 1;
+  translate: none;
+}
+
+.public-page .landing-services-section {
+  overflow-x: clip;
+}
+
+.public-page .landing-services-grid {
+  position: relative;
+}
+
+.public-page .landing-service-card[data-service-motion] {
+  opacity: var(--landing-service-progress, 0);
+  translate: calc(var(--landing-service-x) * (1 - var(--landing-service-progress, 0)))
+    calc(2rem * (1 - var(--landing-service-progress, 0)));
+}
+
+@media (max-width: 63.999rem) {
+  .public-page .landing-service-card[data-service-motion] {
+    translate: calc(var(--landing-service-x) * 0.35 * (1 - var(--landing-service-progress, 0)))
+      calc(0.75rem * (1 - var(--landing-service-progress, 0)));
+  }
+
+  .public-page [data-landing-reveal][data-reveal-state] {
+    transition-duration: 400ms;
+    transition-delay: 0ms;
+  }
+
+  .public-page [data-landing-reveal][data-reveal-state="hidden"] {
+    translate: 0 0.375rem;
+  }
+
+  .public-page [data-reveal-state="visible"] .landing-motion-word {
+    transition-duration: 300ms, 400ms;
+    transition-delay: calc(var(--landing-word-delay) * 0.5);
+  }
+
+  .public-page .landing-roadmap-item[data-reveal-state] {
+    translate: none;
+  }
+
+  .public-page .landing-roadmap-item[data-reveal-state] .landing-roadmap-card,
+  .public-page .landing-roadmap-item[data-reveal-state] .landing-roadmap-marker,
+  .public-page .landing-roadmap-item[data-reveal-state]::before,
+  .public-page .landing-roadmap-item[data-reveal-state]::after {
+    transition-duration: 400ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-page .landing-service-card[data-service-motion] {
+    opacity: 1;
+    translate: none;
+  }
+
+  .public-page [data-landing-reveal][data-reveal-state],
+  .public-page [data-reveal-state] .landing-motion-word,
+  .public-page .landing-roadmap-item[data-reveal-state] .landing-roadmap-card,
+  .public-page .landing-roadmap-item[data-reveal-state] .landing-roadmap-marker,
+  .public-page .landing-roadmap-item[data-reveal-state]::before,
+  .public-page .landing-roadmap-item[data-reveal-state]::after {
+    opacity: 1;
+    translate: none;
+    transform: none;
+    transition: none;
+  }
+}

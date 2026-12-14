@@ -70,6 +70,40 @@
           {{ titleError }}
         </p>
       </div>
+      <div class="grid grid-cols-1 gap-2 pt-2 sm:grid-cols-2">
+        <FloatLabel variant="on">
+          <DatePicker
+            v-model="eventDate"
+            input-id="venue-announcement-event-date"
+            size="small"
+            date-format="dd.mm.yy"
+            :manual-input="false"
+            show-icon
+            icon-display="input"
+            show-clear
+            class="w-full"
+            :disabled="busy"
+          />
+          <label for="venue-announcement-event-date" class="text-xs">Дата события</label>
+        </FloatLabel>
+        <FloatLabel variant="on">
+          <DatePicker
+            v-model="eventTime"
+            input-id="venue-announcement-event-time"
+            size="small"
+            time-only
+            hour-format="24"
+            :step-minute="5"
+            :manual-input="true"
+            show-icon
+            icon-display="input"
+            show-clear
+            class="w-full"
+            :disabled="busy"
+          />
+          <label for="venue-announcement-event-time" class="text-xs">Время события</label>
+        </FloatLabel>
+      </div>
       <div class="space-y-1 pt-2">
         <FloatLabel variant="on">
           <Textarea
@@ -138,6 +172,8 @@ const emit = defineEmits<{
 const targetSelectId = useId();
 const title = ref("");
 const body = ref("");
+const eventDate = ref<Date | null>(null);
+const eventTime = ref<Date | null>(null);
 const attempted = ref(false);
 const targetInvalid = ref(false);
 const titleError = computed(() => {
@@ -163,6 +199,8 @@ watch(
     }
     title.value = announcement?.title ?? "";
     body.value = announcement?.body ?? "";
+    eventDate.value = announcement?.eventDate ? parseLocalDate(announcement.eventDate) : null;
+    eventTime.value = announcement?.eventTime ? parseLocalTime(announcement.eventTime) : null;
     attempted.value = false;
   },
   { immediate: true },
@@ -173,6 +211,31 @@ function submit(): void {
   targetInvalid.value = Boolean(props.targetOptions && !props.target);
   if (targetInvalid.value) return;
   if (titleError.value || bodyError.value) return;
-  emit("submit", { title: title.value.trim(), body: body.value.trim() });
+  emit("submit", {
+    title: title.value.trim(),
+    body: body.value.trim(),
+    eventDate: eventDate.value ? formatLocalDate(eventDate.value) : null,
+    eventTime: eventTime.value ? formatLocalTime(eventTime.value) : null,
+  });
+}
+
+function parseLocalDate(value: string): Date {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
+function parseLocalTime(value: string): Date {
+  const [hours, minutes] = value.split(":").map(Number);
+  const date = new Date();
+  date.setHours(hours, minutes, 0, 0);
+  return date;
+}
+
+function formatLocalDate(value: Date): string {
+  return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
+}
+
+function formatLocalTime(value: Date): string {
+  return `${String(value.getHours()).padStart(2, "0")}:${String(value.getMinutes()).padStart(2, "0")}`;
 }
 </script>

@@ -34,7 +34,7 @@
           </p>
           <ul v-else class="space-y-1" aria-label="Три последних действия">
             <li v-for="(event, index) in events" :key="event.id" class="min-w-0">
-              <p class="break-words text-sm">{{ event.summary }}</p>
+              <p class="break-words text-sm">{{ capitalizeFirstLetter(event.summary) }}</p>
               <div class="flex flex-wrap gap-x-1 text-xs text-color-secondary">
                 <span>{{ formatDate(event.createdAt) }}</span>
                 <span aria-hidden="true">·</span>
@@ -65,6 +65,11 @@ const { historyQuery } = useAuditHistory(
 );
 const events = computed(() => historyQuery.data.value?.items.slice(0, 3) ?? []);
 const collapsed = ref(false);
+
+function capitalizeFirstLetter(value: string): string {
+  const [firstCharacter = "", ...rest] = value;
+  return firstCharacter.toLocaleUpperCase("ru-RU") + rest.join("");
+}
 
 function formatDate(value: string): string {
   return new Intl.DateTimeFormat("ru-RU", { dateStyle: "medium", timeStyle: "short" }).format(

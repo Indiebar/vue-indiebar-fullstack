@@ -227,8 +227,13 @@
   <Drawer
     :visible="Boolean(selectedIngredient)"
     :dismissable="!savingIngredient"
-    :show-close-icon="!savingIngredient"
     :close-on-escape="!savingIngredient"
+    :close-button-props="{
+      disabled: savingIngredient,
+      severity: 'secondary',
+      text: true,
+      rounded: true,
+    }"
     position="right"
     class="drawer-size-lg"
     header="Редактировать локальный ингредиент"

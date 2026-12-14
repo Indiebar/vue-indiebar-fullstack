@@ -1,7 +1,12 @@
 import tailwindcss from "@tailwindcss/vite";
 import { definePreset } from "@primeuix/themes";
 import Aura from "@primeuix/themes/aura";
+import { createRequire } from "node:module";
 import { primeVueRussianLocale } from "./primevue-locale";
+
+const vueQueryRequire = createRequire(
+  createRequire(import.meta.url).resolve("@tanstack/vue-query"),
+);
 
 const IndieBarTheme = definePreset(Aura, {
   semantic: {
@@ -63,7 +68,7 @@ export default defineNuxtConfig({
     },
   },
   devtools: { enabled: false },
-  css: ["~/assets/css/main.css"],
+  css: ["~/assets/css/main.css", "~/assets/css/landing-motion.css"],
   modules: ["@primevue/nuxt-module", "@vite-pwa/nuxt", "nuxt-security"],
   security: {
     strict: true,
@@ -130,6 +135,17 @@ export default defineNuxtConfig({
     },
   },
   vite: {
+    optimizeDeps: {
+      // Связанный workspace-пакет иначе отдаётся как сотни отдельных ESM-модулей.
+      include: ["@indiebar/api-client"],
+    },
+    resolve: {
+      alias: {
+        // Nuxt исключает этот пакет из оптимизации. Явно выбираем браузерный ESM,
+        // иначе импорт из подготовленного vue-query разрешается в CommonJS.
+        "@vue/devtools-api": vueQueryRequire.resolve("@vue/devtools-api/lib/esm/index.js"),
+      },
+    },
     devtools: false,
     plugins: [tailwindcss()],
   },
@@ -193,7 +209,17 @@ export default defineNuxtConfig({
     },
   },
   build: {
-    transpile: ["@indiebar/api-client"],
+    // В dev транспиляция добавляет пакет в optimizeDeps.exclude. Production
+    // сохраняет прежнюю обработку TypeScript, dev использует предварительную сборку.
+    transpile: [({ isDev }) => !isDev && "@indiebar/api-client"],
+  },
+  hooks: {
+    "build:manifest": (manifest) => {
+      // Не загружать рабочие экраны CRM в фоне на публичном лендинге.
+      for (const chunk of Object.values(manifest)) {
+        if (chunk.src?.startsWith("pages/app/")) chunk.prefetch = false;
+      }
+    },
   },
   nitro: {
     devProxy: {

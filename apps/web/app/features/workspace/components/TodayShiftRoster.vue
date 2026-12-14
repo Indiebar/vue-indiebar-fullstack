@@ -77,13 +77,28 @@
             class="today-shift-roster-table text-sm"
             :pt="tablePt"
           >
-            <Column field="fullName" header="Сотрудник" body-class="whitespace-nowrap" />
-            <Column field="roleLabel" header="Роль" body-class="whitespace-nowrap">
+            <Column field="fullName" header="Сотрудник" body-class="whitespace-nowrap">
+              <template #body="{ data }">
+                <span class="roster-name-full">{{ data.fullName }}</span>
+                <span class="roster-name-compact">{{ compactEmployeeName(data.fullName) }}</span>
+              </template>
+            </Column>
+            <Column
+              field="roleLabel"
+              header="Роль"
+              :style="{ width: '1%', whiteSpace: 'nowrap' }"
+              body-class="whitespace-nowrap"
+            >
               <template #body="{ data }">
                 <Tag :value="data.roleLabel" severity="secondary" :pt="compactTagPt" />
               </template>
             </Column>
-            <Column field="shiftName" header="Смена" body-class="whitespace-nowrap">
+            <Column
+              field="shiftName"
+              header="Смена"
+              :style="{ width: '1%', whiteSpace: 'nowrap' }"
+              body-class="whitespace-nowrap"
+            >
               <template #body="{ data }">
                 <Tag :value="data.shiftName" severity="secondary" :pt="compactTagPt" />
               </template>
@@ -92,7 +107,7 @@
               field="time"
               header="Время"
               :style="{ width: '1%', whiteSpace: 'nowrap' }"
-              body-class="whitespace-nowrap tabular-nums"
+              body-class="today-shift-roster-time hidden whitespace-nowrap tabular-nums md:table-cell"
             />
           </DataTable>
         </div>
@@ -154,6 +169,15 @@ const compactTagPt = {
   label: { style: { fontWeight: "400" } },
 };
 
+function compactEmployeeName(fullName: string): string {
+  const nameParts = fullName.trim().split(/\s+/);
+  if (nameParts.length < 2) return fullName;
+
+  const surname = nameParts.pop()!;
+  const initial = surname[0];
+  return initial ? `${nameParts[0]} ${initial.toLocaleUpperCase("ru-RU")}.` : fullName;
+}
+
 function employeeWord(count: number): string {
   const mod10 = count % 10;
   const mod100 = count % 100;
@@ -164,6 +188,33 @@ function employeeWord(count: number): string {
 </script>
 
 <style scoped>
+.roster-name-full {
+  display: none;
+}
+
+.roster-name-compact {
+  display: inline;
+}
+
+@media (min-width: 48rem) and (max-width: 63.99rem), (min-width: 80rem) {
+  .roster-name-full {
+    display: inline;
+  }
+
+  .roster-name-compact {
+    display: none;
+  }
+}
+
+@media (min-width: 64rem) and (max-width: 79.99rem) {
+  :deep(.today-shift-roster-table .today-shift-roster-time) {
+    display: none;
+    width: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+}
+
 :deep(.today-shift-roster-table .p-datatable-tbody > tr:last-child > td) {
   border-bottom: 0;
 }

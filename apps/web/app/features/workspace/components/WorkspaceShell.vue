@@ -37,14 +37,9 @@
         <WorkspaceIdentity
           :workspace="workspace"
           :workplaces="workplaces"
-          :full-name="fullName"
-          :show-full-name="false"
           class="mb-2"
           @switch="switchWorkspace"
         />
-        <p class="truncate px-3 text-center text-xs text-color-secondary">
-          {{ fullName }}
-        </p>
       </div>
     </aside>
 
@@ -141,8 +136,6 @@
       <WorkspaceIdentity
         :workspace="workspace"
         :workplaces="workplaces"
-        :full-name="fullName"
-        :show-full-name="false"
         layout="horizontal"
         @switch="switchWorkspace"
       />

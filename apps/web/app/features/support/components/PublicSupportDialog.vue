@@ -1,5 +1,6 @@
 <template>
   <Button
+    v-if="showTrigger"
     type="button"
     icon="pi pi-headphones"
     aria-label="Поддержка"
@@ -155,6 +156,7 @@ const reasons = [
   { label: "Другой вопрос", value: "other" },
 ];
 const apiFetch = useApiFetch();
+const { showTrigger = true } = defineProps<{ showTrigger?: boolean }>();
 const visible = ref(false);
 const reason = ref<string | null>(null);
 const contactEmail = ref("");
@@ -172,6 +174,8 @@ function open(): void {
   errorMessage.value = "";
   visible.value = true;
 }
+
+defineExpose({ open });
 
 function selectFiles(event: Event): void {
   const input = event.target as HTMLInputElement;

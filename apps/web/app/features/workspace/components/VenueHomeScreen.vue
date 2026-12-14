@@ -15,22 +15,22 @@
     <template #home-search>
       <WorkspaceProductSearch :workspace="workspace" mode="home" />
     </template>
-    <div class="grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+    <div class="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
       <section class="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-3">
         <div
           v-if="workspace.role === 'bar_manager' || workspace.role === 'chef_bartender'"
-          class="order-5 lg:order-none"
+          class="order-5 min-w-0 lg:order-none"
         >
           <ProductCostCalculator :workspace="workspace" />
         </div>
-        <div class="order-3 lg:order-none">
+        <div class="order-3 min-w-0 lg:order-none">
           <VenueChecklists
             :company-id="workspace.company.id"
             :venue-id="workspace.venue.id"
             :can-manage="workspace.permissions.includes('manage_venue')"
           />
         </div>
-        <div class="order-4 lg:order-none">
+        <div class="order-4 min-w-0 lg:order-none">
           <TeamAnnouncements
             :company-id="workspace.company.id"
             :venue-id="workspace.venue.id"
@@ -40,13 +40,16 @@
       </section>
       <Divider layout="vertical" class="!mx-0 !my-0 !hidden self-stretch lg:!flex" />
       <section class="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-3">
-        <div class="order-1 lg:order-none">
+        <div class="order-1 min-w-0 lg:order-none">
           <TodayShiftRoster :company-id="workspace.company.id" :venue-id="workspace.venue.id" />
         </div>
-        <div class="order-2 lg:order-none">
+        <div class="order-2 min-w-0 lg:order-none">
           <MyVenueReminders :company-id="workspace.company.id" :venue-id="workspace.venue.id" />
         </div>
-        <div v-if="workspace.permissions.includes('view_history')" class="order-6 lg:order-none">
+        <div
+          v-if="workspace.permissions.includes('view_history')"
+          class="order-6 min-w-0 lg:order-none"
+        >
           <RecentAuditEvents :company-id="workspace.company.id" :venue-id="workspace.venue.id" />
         </div>
       </section>

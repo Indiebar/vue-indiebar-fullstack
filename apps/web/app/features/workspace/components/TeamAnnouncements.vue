@@ -121,6 +121,7 @@
     </Transition>
 
     <TeamAnnouncementDialog
+      v-if="dialogMounted"
       v-model:visible="dialogVisible"
       :announcement="selectedAnnouncement"
       :busy="isSaving"
@@ -129,6 +130,7 @@
     />
 
     <Dialog
+      v-if="deleteDialogMounted"
       :visible="deleteDialogVisible"
       modal
       :draggable="false"
@@ -171,11 +173,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { defineAsyncComponent, computed, ref, watch } from "vue";
 import type { SaveVenueAnnouncementDto, VenueAnnouncementDto } from "@indiebar/api-client";
 import { useVenueAnnouncements } from "~/features/workspace/composables/useVenueAnnouncements";
 import { compactMessagePt } from "~/utils/primevue-message";
-import TeamAnnouncementDialog from "./TeamAnnouncementDialog.vue";
+
 import AnnouncementBody from "./AnnouncementBody.vue";
 
 const props = defineProps<{ companyId: string; venueId: string; canManage: boolean }>();
@@ -187,7 +189,12 @@ const { announcementsQuery, createMutation, updateMutation, deleteMutation } =
 const announcements = computed(() => announcementsQuery.data.value ?? []);
 const collapsed = ref(false);
 const dialogVisible = ref(false);
+const dialogMounted = ref(false);
+watch(dialogVisible, (visible) => {
+  if (visible) dialogMounted.value = true;
+});
 const deleteDialogVisible = ref(false);
+const deleteDialogMounted = ref(false);
 const selectedAnnouncement = ref<VenueAnnouncementDto | null>(null);
 const selectedForDeletion = ref<VenueAnnouncementDto | null>(null);
 const mutationError = ref("");
@@ -212,6 +219,7 @@ function openEditDialog(announcement: VenueAnnouncementDto): void {
 }
 
 function openDeleteDialog(announcement: VenueAnnouncementDto): void {
+  deleteDialogMounted.value = true;
   mutationError.value = "";
   selectedForDeletion.value = announcement;
   deleteDialogVisible.value = true;
@@ -253,4 +261,5 @@ function formatEventDate(value: string): string {
     new Date(year, month - 1, day),
   );
 }
+const TeamAnnouncementDialog = defineAsyncComponent(() => import("./TeamAnnouncementDialog.vue"));
 </script>

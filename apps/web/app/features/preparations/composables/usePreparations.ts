@@ -8,7 +8,7 @@ import {
   productsControllerGetReferences,
   productsControllerListPreparations,
   productsControllerUpdatePreparation,
-} from "@indiebar/api-client";
+} from "@indiebar/api-client/products";
 import type {
   ProductsControllerCreateIngredientMutationBody as CreateLocalIngredientDto,
   ProductsControllerCreatePreparationMutationBody as CreatePreparationDto,

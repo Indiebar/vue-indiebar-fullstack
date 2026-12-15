@@ -170,7 +170,7 @@ export function useLandingMotion(root: Ref<HTMLElement | null>, activeSection: R
     sections = Array.from(root.value.querySelectorAll<HTMLElement>("[data-landing-section]"));
     targets = Array.from(
       root.value.querySelectorAll<HTMLElement>(
-        '[data-landing-reveal]:not([data-landing-reveal="service"])',
+        '[data-landing-reveal]:not([data-landing-reveal="service"]):not([data-landing-critical])',
       ),
     );
     serviceCards = Array.from(root.value.querySelectorAll<HTMLElement>(".landing-service-card"));

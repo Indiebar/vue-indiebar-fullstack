@@ -113,7 +113,7 @@ async function createVenue(): Promise<void> {
   errorMessage.value = "";
   try {
     const result = await requestCreateVenue(venueName.value, initialRole.value || undefined);
-    await identity.loadSession();
+    await identity.loadSession(true);
     await navigateTo(result.redirectTo);
   } catch (error) {
     errorMessage.value =

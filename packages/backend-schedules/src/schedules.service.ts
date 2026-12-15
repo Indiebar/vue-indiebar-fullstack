@@ -37,6 +37,91 @@ const DAY_MS = 86_400_000;
 export class SchedulesService {
   constructor(@Inject(DATABASE_CLIENT) private readonly database: PrismaClient) {}
 
+  async getRoster(companyId: string, venueId: string, dateValue: string) {
+    const center = parseDate(dateValue);
+    const dates = [-1, 0, 1].map((offset) => new Date(center.getTime() + offset * DAY_MS));
+    for (const date of dates) {
+      assertMonth(date.getUTCFullYear(), date.getUTCMonth() + 1);
+      assertAvailableMonth(date.getUTCFullYear(), date.getUTCMonth() + 1);
+    }
+    const [start, , end] = dates;
+    const memberships = await this.database.venueMembership.findMany({
+      where: {
+        companyId,
+        venueId,
+        startedOn: { lte: end },
+        OR: [{ endedOn: null }, { endedOn: { gt: start } }],
+      },
+      select: {
+        id: true,
+        startedOn: true,
+        endedOn: true,
+        user: { select: { profile: { select: { fullName: true } } } },
+        rolePeriods: {
+          where: { startedOn: { lte: end }, OR: [{ endedOn: null }, { endedOn: { gt: start } }] },
+          select: { startedOn: true, endedOn: true, role: true },
+          orderBy: { startedOn: "asc" },
+        },
+      },
+      orderBy: [{ startedOn: "asc" }, { createdAt: "asc" }],
+    });
+    const days = await this.database.scheduleDay.findMany({
+      where: { date: { gte: start, lte: end }, schedule: { venueId } },
+      select: {
+        date: true,
+        venueMembershipId: true,
+        shiftCode: true,
+        shiftStartMinute: true,
+        shiftDurationHours: true,
+        schedule: { select: { id: true } },
+      },
+    });
+    const snapshots = await this.database.scheduleMemberSnapshot.findMany({
+      where: {
+        scheduleId: { in: [...new Set(days.map((day) => day.schedule.id))] },
+        venueMembershipId: { in: [...new Set(days.map((day) => day.venueMembershipId))] },
+      },
+      select: { scheduleId: true, venueMembershipId: true, fullName: true },
+    });
+    return {
+      days: dates.map((date) => ({
+        date: dateKey(date),
+        shifts: days.flatMap((day) => {
+          if (
+            dateKey(day.date) !== dateKey(date) ||
+            !day.shiftCode ||
+            day.shiftStartMinute === null ||
+            day.shiftDurationHours === null
+          )
+            return [];
+          const membership = memberships.find((item) => item.id === day.venueMembershipId);
+          if (!membership || !membershipCovers(membership, date)) return [];
+          const role = membership.rolePeriods.find(
+            (period) => date >= period.startedOn && (!period.endedOn || date < period.endedOn),
+          );
+          if (!role) return [];
+          return [
+            {
+              membershipId: membership.id,
+              fullName:
+                membership.user.profile?.fullName ??
+                snapshots.find(
+                  (snapshot) =>
+                    snapshot.scheduleId === day.schedule.id &&
+                    snapshot.venueMembershipId === membership.id,
+                )?.fullName ??
+                "",
+              roleLabel: roleLabel(role.role),
+              shiftCode: day.shiftCode,
+              startMinute: day.shiftStartMinute,
+              durationHours: day.shiftDurationHours,
+            },
+          ];
+        }),
+      })),
+    };
+  }
+
   async getMonth(companyId: string, venueId: string, year: number, month: number) {
     assertMonth(year, month);
     assertAvailableMonth(year, month);

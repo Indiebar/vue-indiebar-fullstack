@@ -98,8 +98,13 @@
       </div>
     </Transition>
 
-    <VenueChecklistViewDialog v-model:visible="viewDialogVisible" :checklist="selectedChecklist" />
+    <VenueChecklistViewDialog
+      v-if="viewDialogMounted"
+      v-model:visible="viewDialogVisible"
+      :checklist="selectedChecklist"
+    />
     <VenueChecklistEditorDialog
+      v-if="editorDialogMounted"
       v-model:visible="editorDialogVisible"
       :checklist="selectedChecklist"
       :busy="isSaving"
@@ -108,6 +113,7 @@
     />
 
     <Dialog
+      v-if="deleteDialogMounted"
       :visible="deleteDialogVisible"
       modal
       :draggable="false"
@@ -150,12 +156,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { defineAsyncComponent, computed, ref, watch } from "vue";
 import type { SaveVenueChecklistDto, VenueChecklistDto } from "@indiebar/api-client";
 import { useVenueChecklists } from "~/features/workspace/composables/useVenueChecklists";
 import { compactMessagePt } from "~/utils/primevue-message";
-import VenueChecklistEditorDialog from "./VenueChecklistEditorDialog.vue";
-import VenueChecklistViewDialog from "./VenueChecklistViewDialog.vue";
 
 const props = defineProps<{ companyId: string; venueId: string; canManage: boolean }>();
 const { checklistsQuery, createMutation, updateMutation, deleteMutation } = useVenueChecklists(
@@ -165,8 +169,17 @@ const { checklistsQuery, createMutation, updateMutation, deleteMutation } = useV
 const checklists = computed(() => checklistsQuery.data.value ?? []);
 const collapsed = ref(false);
 const viewDialogVisible = ref(false);
+const viewDialogMounted = ref(false);
+watch(viewDialogVisible, (visible) => {
+  if (visible) viewDialogMounted.value = true;
+});
 const editorDialogVisible = ref(false);
+const editorDialogMounted = ref(false);
+watch(editorDialogVisible, (visible) => {
+  if (visible) editorDialogMounted.value = true;
+});
 const deleteDialogVisible = ref(false);
+const deleteDialogMounted = ref(false);
 const selectedChecklist = ref<VenueChecklistDto | null>(null);
 const selectedForDeletion = ref<VenueChecklistDto | null>(null);
 const mutationError = ref("");
@@ -191,6 +204,7 @@ function openEditDialog(checklist: VenueChecklistDto): void {
 }
 
 function openDeleteDialog(checklist: VenueChecklistDto): void {
+  deleteDialogMounted.value = true;
   mutationError.value = "";
   selectedForDeletion.value = checklist;
   deleteDialogVisible.value = true;
@@ -223,6 +237,12 @@ async function deleteChecklist(): Promise<void> {
     mutationError.value = error instanceof Error ? error.message : "Не удалось удалить чек-лист.";
   }
 }
+const VenueChecklistEditorDialog = defineAsyncComponent(
+  () => import("./VenueChecklistEditorDialog.vue"),
+);
+const VenueChecklistViewDialog = defineAsyncComponent(
+  () => import("./VenueChecklistViewDialog.vue"),
+);
 </script>
 
 <style scoped>

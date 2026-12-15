@@ -8034,6 +8034,54 @@
         ]
       }
     },
+    "/api/v1/organizations/companies/{companyId}/venues/{venueId}/schedule/roster": {
+      "get": {
+        "operationId": "SchedulesController_getRoster",
+        "parameters": [
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleRosterDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Получить смены за три дня вокруг указанной даты",
+        "tags": [
+          "schedules"
+        ]
+      }
+    },
     "/api/v1/organizations/companies/{companyId}/venues/{venueId}/schedule/date-markers/{date}": {
       "put": {
         "operationId": "SchedulesController_setInventoryMarker",
@@ -15292,6 +15340,77 @@
           "eventId",
           "eventType",
           "deviceType"
+        ]
+      },
+      "ScheduleRosterShiftDto": {
+        "type": "object",
+        "properties": {
+          "membershipId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "roleLabel": {
+            "type": "string"
+          },
+          "shiftCode": {
+            "type": "string",
+            "enum": [
+              "MORNING",
+              "DAY",
+              "EVENING",
+              "NIGHT"
+            ]
+          },
+          "startMinute": {
+            "type": "number"
+          },
+          "durationHours": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "membershipId",
+          "fullName",
+          "roleLabel",
+          "shiftCode",
+          "startMinute",
+          "durationHours"
+        ]
+      },
+      "ScheduleRosterDayDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "shifts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduleRosterShiftDto"
+            }
+          }
+        },
+        "required": [
+          "date",
+          "shifts"
+        ]
+      },
+      "ScheduleRosterDto": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduleRosterDayDto"
+            }
+          }
+        },
+        "required": [
+          "days"
         ]
       },
       "ScheduleDateMarkerDto": {

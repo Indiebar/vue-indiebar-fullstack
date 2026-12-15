@@ -9,6 +9,7 @@ import {
   IsIn,
   IsInt,
   IsOptional,
+  Matches,
   IsString,
   IsUUID,
   isUUID,
@@ -46,6 +47,46 @@ export class ScheduleMonthQueryDto {
   @Min(1)
   @Max(12)
   month!: number;
+}
+
+export class ScheduleRosterQueryDto {
+  @ApiProperty({ format: "date" })
+  @IsString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  date!: string;
+}
+
+export class ScheduleRosterShiftDto {
+  @ApiProperty({ format: "uuid" })
+  membershipId!: string;
+
+  @ApiProperty()
+  fullName!: string;
+
+  @ApiProperty()
+  roleLabel!: string;
+
+  @ApiProperty({ enum: shiftTypes })
+  shiftCode!: (typeof shiftTypes)[number];
+
+  @ApiProperty()
+  startMinute!: number;
+
+  @ApiProperty()
+  durationHours!: number;
+}
+
+export class ScheduleRosterDayDto {
+  @ApiProperty({ format: "date" })
+  date!: string;
+
+  @ApiProperty({ type: [ScheduleRosterShiftDto] })
+  shifts!: ScheduleRosterShiftDto[];
+}
+
+export class ScheduleRosterDto {
+  @ApiProperty({ type: [ScheduleRosterDayDto] })
+  days!: ScheduleRosterDayDto[];
 }
 
 export class ScheduleDateMarkerDto {

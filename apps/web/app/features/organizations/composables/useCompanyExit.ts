@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/vue-query";
-import { organizationsControllerLeaveCompany } from "@indiebar/api-client";
+import { organizationsControllerLeaveCompany } from "@indiebar/api-client/organizations";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
 
@@ -17,7 +17,7 @@ export function useCompanyExit() {
         identity.apiFetch,
       ),
     );
-    await identity.loadSession();
+    await identity.loadSession(true);
     await queryClient.invalidateQueries();
     await navigateTo("/");
   }

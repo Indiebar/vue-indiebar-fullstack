@@ -5,7 +5,7 @@ import {
   remindersControllerDelete,
   remindersControllerList,
   remindersControllerSetCompleted,
-} from "@indiebar/api-client";
+} from "@indiebar/api-client/reminders";
 import type { VenueReminderDto } from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
@@ -25,6 +25,7 @@ export function useVenueReminders(
   ]);
   const remindersQuery = useQuery({
     queryKey,
+    staleTime: 15_000,
     enabled: computed(() => Boolean(userId.value && toValue(companyId) && toValue(venueId))),
     retry: false,
     queryFn: async ({ signal }): Promise<VenueReminderDto[]> =>

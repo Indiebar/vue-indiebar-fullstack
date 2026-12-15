@@ -3,9 +3,30 @@
 </template>
 
 <script setup lang="ts">
+import { appendResponseHeader, setResponseHeader } from "h3";
 import PublicEntryScreen from "~/components/entrypoints/PublicEntryScreen.vue";
+import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 
 defineOptions({ name: "LandingPage" });
+
+if (import.meta.server) {
+  const event = useRequestEvent();
+  const cookie = useRequestHeaders(["cookie"]).cookie ?? "";
+  const hasSession = cookie
+    .split(";")
+    .some((part) => /^(?:__Host-)?indiebar_session=/.test(part.trim()));
+
+  if (event) {
+    // Ответ лендинга зависит от сессии пользователя.
+    appendResponseHeader(event, "vary", "Cookie");
+    if (hasSession) setResponseHeader(event, "cache-control", "private, no-store");
+  }
+
+  if (hasSession) {
+    const identity = useIdentityFlow();
+    await identity.loadSession();
+  }
+}
 
 useSeoMeta({
   title: "IndieBar — рабочее пространство барной команды",

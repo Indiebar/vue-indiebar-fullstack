@@ -1,13 +1,13 @@
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import type { Ref } from "vue";
+import { identityControllerCsrf } from "@indiebar/api-client/identity";
 import {
-  identityControllerCsrf,
   internalCatalogControllerActivateCategory,
   internalCatalogControllerCreateCategory,
   internalCatalogControllerDeactivateCategory,
   internalCatalogControllerManagedCategories,
   internalCatalogControllerUpdateCategory,
-} from "@indiebar/api-client";
+} from "@indiebar/api-client/internal-catalog";
 import type {
   CreateIngredientCategoryDto,
   IngredientCategoryManagementDto,

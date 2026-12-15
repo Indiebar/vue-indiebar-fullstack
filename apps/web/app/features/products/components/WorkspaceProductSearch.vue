@@ -109,18 +109,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { defineAsyncComponent, computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { Workspace } from "~/types/user-workspaces";
 import {
   useWorkspaceProductSearch,
   type WorkspaceSearchItem,
 } from "../composables/useWorkspaceProductSearch";
-import CocktailCardDrawer from "~/features/cocktails/components/CocktailCardDrawer.vue";
-import CocktailFormDrawer from "~/features/cocktails/components/CocktailFormDrawer.vue";
-import PreparationCardDrawer from "~/features/preparations/components/PreparationCardDrawer.vue";
-import PreparationFormDrawer from "~/features/preparations/components/PreparationFormDrawer.vue";
-import GarnishCardDrawer from "~/features/garnishes/components/GarnishCardDrawer.vue";
-import GarnishFormDrawer from "~/features/garnishes/components/GarnishFormDrawer.vue";
+
 import type { CocktailCardResponseDto } from "~/features/cocktails/composables/useCocktails";
 import type { PreparationCardResponseDto } from "~/features/preparations/composables/usePreparations";
 import type { GarnishCardResponseDto } from "~/features/garnishes/composables/useGarnishes";
@@ -243,4 +238,22 @@ function closeEditDrawer(visible: boolean): void {
 function refreshSearchResults(): void {
   void productQuery.refetch();
 }
+const CocktailCardDrawer = defineAsyncComponent(
+  () => import("~/features/cocktails/components/CocktailCardDrawer.vue"),
+);
+const CocktailFormDrawer = defineAsyncComponent(
+  () => import("~/features/cocktails/components/CocktailFormDrawer.vue"),
+);
+const PreparationCardDrawer = defineAsyncComponent(
+  () => import("~/features/preparations/components/PreparationCardDrawer.vue"),
+);
+const PreparationFormDrawer = defineAsyncComponent(
+  () => import("~/features/preparations/components/PreparationFormDrawer.vue"),
+);
+const GarnishCardDrawer = defineAsyncComponent(
+  () => import("~/features/garnishes/components/GarnishCardDrawer.vue"),
+);
+const GarnishFormDrawer = defineAsyncComponent(
+  () => import("~/features/garnishes/components/GarnishFormDrawer.vue"),
+);
 </script>

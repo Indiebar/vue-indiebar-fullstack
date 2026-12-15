@@ -1,10 +1,10 @@
+import { identityControllerCsrf } from "@indiebar/api-client/identity";
 import {
-  identityControllerCsrf,
   internalAuthControllerLogin,
   internalAuthControllerLogout,
   internalAuthControllerLogoutAll,
   internalAuthControllerSession,
-} from "@indiebar/api-client";
+} from "@indiebar/api-client/internal-auth";
 import { requestApi } from "~/utils/api-response";
 
 export type InternalSessionUser = { id: string; email: string; permissions: string[] };

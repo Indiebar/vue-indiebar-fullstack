@@ -16,6 +16,7 @@ export function useSupportUnreadCount() {
     queryKey: computed(() => ["support-unread-count", userId.value]),
     enabled: computed(() => Boolean(userId.value)),
     retry: false,
+    staleTime: 15_000,
     refetchInterval: 60_000,
     queryFn: async ({ signal }) =>
       readResponse(

@@ -1,7 +1,7 @@
 import { computed, onScopeDispose, ref, watch, type Ref } from "vue";
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
+import { identityControllerCsrf } from "@indiebar/api-client/identity";
 import {
-  identityControllerCsrf,
   internalCatalogControllerAddAlias,
   internalCatalogControllerConfirmAlias,
   internalCatalogControllerDeleteAlias,
@@ -10,7 +10,7 @@ import {
   internalCatalogControllerMerge,
   internalCatalogControllerPreviewMerge,
   internalCatalogControllerUpdateManaged,
-} from "@indiebar/api-client";
+} from "@indiebar/api-client/internal-catalog";
 import type {
   CatalogMergePreviewDto,
   ConfirmCatalogMergeDto,

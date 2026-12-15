@@ -43,7 +43,7 @@ import {
   organizationsControllerCreateClosureExport,
   organizationsControllerGetClosureOperation,
   organizationsControllerGetClosureOperationDownload,
-} from "@indiebar/api-client";
+} from "@indiebar/api-client/organizations";
 import type { ClosureOperationResponseDto, ProductExportResponseDto } from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { compactMessagePt } from "~/utils/primevue-message";

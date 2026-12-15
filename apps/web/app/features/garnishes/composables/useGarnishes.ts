@@ -7,7 +7,7 @@ import {
   productsControllerGetReferences,
   productsControllerListGarnishes,
   productsControllerUpdateGarnish,
-} from "@indiebar/api-client";
+} from "@indiebar/api-client/products";
 import type {
   ProductsControllerCreateGarnishMutationBody as CreateGarnishDto,
   ProductsControllerCreateIngredientMutationBody as CreateLocalIngredientDto,

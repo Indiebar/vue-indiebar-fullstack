@@ -37,11 +37,13 @@ import type {
   ScheduleDateMarkerDto,
   ScheduleExtendDto,
   ScheduleGenerateDto,
+  ScheduleRosterDto,
   ScheduleShiftSettingDto,
   ScheduleShiftSettingsDto,
   ScheduleTemplateDto,
   SchedulesControllerExportParams,
-  SchedulesControllerGetMonthParams
+  SchedulesControllerGetMonthParams,
+  SchedulesControllerGetRosterParams
 } from '../models';
 
 
@@ -149,6 +151,120 @@ export function useSchedulesControllerGetMonth<TData = Awaited<ReturnType<typeof
  ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getSchedulesControllerGetMonthQueryOptions(companyId,venueId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>;
+
+  return query;
+}
+
+
+
+
+
+
+export type schedulesControllerGetRosterResponse200 = {
+  data: ScheduleRosterDto
+  status: 200
+}
+
+export type schedulesControllerGetRosterResponseSuccess = (schedulesControllerGetRosterResponse200) & {
+  headers: Headers;
+};
+;
+
+export type schedulesControllerGetRosterResponse = (schedulesControllerGetRosterResponseSuccess)
+
+export const getSchedulesControllerGetRosterUrl = (companyId: unknown,
+    venueId: unknown,
+    params: SchedulesControllerGetRosterParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/organizations/companies/${companyId}/venues/${venueId}/schedule/roster?${stringifiedParams}` : `/api/v1/organizations/companies/${companyId}/venues/${venueId}/schedule/roster`
+}
+
+/**
+ * @summary Получить смены за три дня вокруг указанной даты
+ */
+export const schedulesControllerGetRoster = async (companyId: unknown,
+    venueId: unknown,
+    params: SchedulesControllerGetRosterParams, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<schedulesControllerGetRosterResponse> => {
+
+  const res = await (fetchFn ?? fetch)(getSchedulesControllerGetRosterUrl(companyId,venueId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: schedulesControllerGetRosterResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as schedulesControllerGetRosterResponse
+}
+
+
+
+
+
+export const getSchedulesControllerGetRosterQueryKey = (companyId: MaybeRefOrGetter<unknown>,
+    venueId: MaybeRefOrGetter<unknown>,
+    params?: MaybeRefOrGetter<SchedulesControllerGetRosterParams>,) => {
+    return [
+    'api','v1','organizations','companies',companyId,'venues',venueId,'schedule','roster', ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSchedulesControllerGetRosterQueryOptions = <TData = Awaited<ReturnType<typeof schedulesControllerGetRoster>>, TError = unknown>(companyId: MaybeRefOrGetter<unknown>,
+    venueId: MaybeRefOrGetter<unknown>,
+    params: MaybeRefOrGetter<SchedulesControllerGetRosterParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof schedulesControllerGetRoster>>, TError, TData>>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?? {};
+
+  const queryKey =  getSchedulesControllerGetRosterQueryKey(companyId,venueId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof schedulesControllerGetRoster>>> = ({ signal }) => schedulesControllerGetRoster(toValue(companyId),toValue(venueId),toValue(params), { signal, ...fetchOptions }, fetcherFn);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: computed(() => toValue(companyId) !== null && toValue(companyId) !== undefined && toValue(venueId) !== null && toValue(venueId) !== undefined), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof schedulesControllerGetRoster>>, TError, TData>
+}
+
+export type SchedulesControllerGetRosterQueryResult = NonNullable<Awaited<ReturnType<typeof schedulesControllerGetRoster>>>
+export type SchedulesControllerGetRosterQueryError = unknown
+
+
+/**
+ * @summary Получить смены за три дня вокруг указанной даты
+ */
+
+export function useSchedulesControllerGetRoster<TData = Awaited<ReturnType<typeof schedulesControllerGetRoster>>, TError = unknown>(
+ companyId: MaybeRefOrGetter<unknown>,
+    venueId: MaybeRefOrGetter<unknown>,
+    params: MaybeRefOrGetter<SchedulesControllerGetRosterParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof schedulesControllerGetRoster>>, TError, TData>>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+ , queryClient?: QueryClient
+ ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSchedulesControllerGetRosterQueryOptions(companyId,venueId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

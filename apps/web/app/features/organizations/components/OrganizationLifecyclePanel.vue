@@ -226,6 +226,7 @@ const {
 } = useOrganizationLifecycle(
   computed(() => props.workspace?.company.id ?? props.company?.id ?? ""),
   computed(() => props.workspace?.venue.id ?? ""),
+  computed(() => props.showActions),
 );
 const dialogVisible = ref(false);
 const selfLeaveVisible = ref(false);
@@ -342,7 +343,7 @@ async function confirmSelfLeave(): Promise<void> {
   selfLeaveError.value = "";
   try {
     await leaveVenue(venueId.value, selfLeaveConfirmationName.value);
-    await identity.loadSession();
+    await identity.loadSession(true);
     const nextWorkspace = identity.currentUser.value?.workplaces[0];
     if (nextWorkspace) {
       await navigateTo(venueRoute(nextWorkspace));

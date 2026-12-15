@@ -1,6 +1,6 @@
 import { computed, type Ref } from "vue";
 import { useInfiniteQuery } from "@tanstack/vue-query";
-import { internalAuditControllerList } from "@indiebar/api-client";
+import { internalAuditControllerList } from "@indiebar/api-client/internal-audit";
 import type { InternalAuditPageDto } from "@indiebar/api-client";
 import { requestApi } from "~/utils/api-response";
 

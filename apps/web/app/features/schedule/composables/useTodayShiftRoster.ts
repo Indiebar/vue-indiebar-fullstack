@@ -1,5 +1,8 @@
-import { computed, onBeforeUnmount, onMounted, ref, type MaybeRefOrGetter } from "vue";
-import { useScheduleMonthQuery } from "~/features/schedule/composables/useSchedule";
+import { computed, onBeforeUnmount, onMounted, ref, toValue, type MaybeRefOrGetter } from "vue";
+import { useQuery } from "@tanstack/vue-query";
+import { schedulesControllerGetRoster } from "@indiebar/api-client/schedules";
+import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
+import { requestApi } from "~/utils/api-response";
 
 const shiftNames = { MORNING: "Утро", DAY: "День", EVENING: "Вечер", NIGHT: "Ночь" } as const;
 function formatTime(minutes: number): string {
@@ -13,8 +16,8 @@ export function useTodayShiftRoster(
 ) {
   const today = ref(startOfDay(new Date()));
   const selectedDate = ref(new Date(today.value));
-  const year = computed(() => selectedDate.value.getFullYear());
-  const month = computed(() => selectedDate.value.getMonth() + 1);
+  const identity = useIdentityFlow();
+  const centerDate = computed(() => formatDateKey(today.value));
   const date = computed(() => formatDateKey(selectedDate.value));
   const isToday = computed(() => date.value === formatDateKey(today.value));
   const isYesterday = computed(
@@ -30,27 +33,42 @@ export function useTodayShiftRoster(
   });
   const canGoPrevious = computed(() => !isYesterday.value);
   const canGoNext = computed(() => !isTomorrow.value);
-  const monthQuery = useScheduleMonthQuery(companyId, venueId, year, month, ref(true), {
-    keepPreviousData: false,
+  const rosterQuery = useQuery({
+    queryKey: computed(() => [
+      "schedule-roster",
+      identity.currentUser.value?.id,
+      toValue(companyId),
+      toValue(venueId),
+      centerDate.value,
+    ]),
+    enabled: computed(() =>
+      Boolean(identity.currentUser.value?.id && toValue(companyId) && toValue(venueId)),
+    ),
+    retry: false,
+    queryFn: async ({ signal }) =>
+      requestApi(
+        schedulesControllerGetRoster(
+          toValue(companyId),
+          toValue(venueId),
+          { date: centerDate.value },
+          { credentials: "include", signal },
+          identity.apiFetch,
+        ),
+      ),
   });
   const shifts = computed(() => {
-    return (monthQuery.data.value?.rows ?? [])
-      .flatMap((row) => {
-        const cell = row.cells.find((item) => item.date === date.value && item.applicable);
-        const value = cell?.value;
-        if (value?.kind !== "SHIFT") return [];
-        const endMinute = value.startMinute + value.durationHours * 60;
-        return [
-          {
-            membershipId: row.membershipId,
-            fullName: row.fullName,
-            roleLabel: row.roleLabel,
-            shiftCode: value.shiftCode,
-            shiftName: shiftNames[value.shiftCode],
-            startMinute: value.startMinute,
-            time: `${formatTime(value.startMinute)}–${formatTime(endMinute)}`,
-          },
-        ];
+    return (rosterQuery.data.value?.days.find((day) => day.date === date.value)?.shifts ?? [])
+      .map((row) => {
+        const endMinute = row.startMinute + row.durationHours * 60;
+        return {
+          membershipId: row.membershipId,
+          fullName: row.fullName,
+          roleLabel: row.roleLabel,
+          shiftCode: row.shiftCode,
+          shiftName: shiftNames[row.shiftCode],
+          startMinute: row.startMinute,
+          time: `${formatTime(row.startMinute)}–${formatTime(endMinute)}`,
+        };
       })
       .sort((a, b) => a.startMinute - b.startMinute);
   });
@@ -87,7 +105,7 @@ export function useTodayShiftRoster(
     title,
     canGoPrevious,
     canGoNext,
-    monthQuery,
+    monthQuery: rosterQuery,
     nextDay: () => shiftDate(1),
     previousDay: () => shiftDate(-1),
     shifts,

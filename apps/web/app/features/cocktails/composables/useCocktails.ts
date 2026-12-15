@@ -9,7 +9,7 @@ import {
   productsControllerListCocktailGarnishes,
   productsControllerListCocktails,
   productsControllerUpdateCocktail,
-} from "@indiebar/api-client";
+} from "@indiebar/api-client/products";
 import type {
   ProductsControllerCreateCocktailMutationBody as CreateCocktailDto,
   ProductsControllerUpdateCocktailMutationBody as UpdateCocktailDto,

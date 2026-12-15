@@ -1,6 +1,6 @@
 import type { Ref } from "vue";
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
-import { identityControllerCsrf } from "@indiebar/api-client";
+import { identityControllerCsrf } from "@indiebar/api-client/identity";
 
 export type ServiceGrant = {
   id: string;

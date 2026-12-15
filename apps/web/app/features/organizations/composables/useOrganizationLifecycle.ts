@@ -10,7 +10,7 @@ import {
   organizationsControllerLeaveAndCloseVenue,
   organizationsControllerPrepareCompanyClosure,
   organizationsControllerPrepareVenueClosure,
-} from "@indiebar/api-client";
+} from "@indiebar/api-client/organizations";
 import type { CompanyClosureResponseDto } from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
@@ -20,13 +20,17 @@ type ApiResult = { data: unknown; status: number };
 export function useOrganizationLifecycle(
   companyId: MaybeRefOrGetter<string>,
   venueId: MaybeRefOrGetter<string> = () => "",
+  queriesEnabled: MaybeRefOrGetter<boolean> = true,
 ) {
   const identity = useIdentityFlow();
   const queryClient = useQueryClient();
   const closureQuery = useQuery({
     queryKey: computed(() => ["organization-closure", toValue(companyId)]),
     enabled: computed(
-      () => Boolean(toValue(companyId)) && identity.sessionState.value === "authenticated",
+      () =>
+        toValue(queriesEnabled) &&
+        Boolean(toValue(companyId)) &&
+        identity.sessionState.value === "authenticated",
     ),
     retry: false,
     queryFn: async ({ signal }) => {
@@ -44,6 +48,7 @@ export function useOrganizationLifecycle(
     enabled: computed(
       () =>
         Boolean(toValue(companyId) && toValue(venueId)) &&
+        toValue(queriesEnabled) &&
         identity.sessionState.value === "authenticated",
     ),
     retry: false,

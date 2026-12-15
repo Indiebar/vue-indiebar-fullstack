@@ -5,5 +5,7 @@
 <script setup lang="ts">
 import VenueHomeScreen from "~/features/workspace/components/VenueHomeScreen.vue";
 
+useHead({ title: "Главная заведения — IndieBar" });
+
 defineOptions({ name: "VenueHomePage" });
 </script>

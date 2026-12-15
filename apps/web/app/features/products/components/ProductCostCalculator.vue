@@ -353,7 +353,7 @@ import type {
 import {
   productsControllerCalculateCost,
   productsControllerGetCostCalculatorRecipe,
-} from "@indiebar/api-client";
+} from "@indiebar/api-client/products";
 import Menu from "primevue/menu";
 import type { Workspace } from "~/types/user-workspaces";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";

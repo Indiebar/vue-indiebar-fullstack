@@ -5,7 +5,7 @@ import {
   announcementsControllerDelete,
   announcementsControllerList,
   announcementsControllerUpdate,
-} from "@indiebar/api-client";
+} from "@indiebar/api-client/announcements";
 import type { SaveVenueAnnouncementDto, VenueAnnouncementDto } from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
@@ -26,6 +26,7 @@ export function useVenueAnnouncements(
 
   const announcementsQuery = useQuery({
     queryKey,
+    staleTime: 15_000,
     enabled: computed(() => Boolean(userId.value && toValue(companyId) && toValue(venueId))),
     retry: false,
     queryFn: async ({ signal }): Promise<VenueAnnouncementDto[]> =>

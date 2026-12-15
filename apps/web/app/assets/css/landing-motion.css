@@ -52,11 +52,44 @@
 
 /* Не показываем промежуточную раскладку до первых расчётов и выбора мобильной панели. */
 @media (scripting: enabled) {
-  .public-page:not([data-landing-motion-ready]) [data-landing-reveal],
+  .public-page:not([data-landing-motion-ready]) [data-landing-reveal]:not([data-landing-critical]),
   .public-page:not([data-landing-motion-ready]) .landing-showcase-viewport,
   .public-page:not([data-landing-motion-ready]) .public-entry-footer {
     visibility: hidden;
   }
+}
+
+@keyframes landing-welcome-word-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes landing-welcome-action-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.public-page .landing-welcome-copy .landing-motion-word {
+  animation: landing-welcome-word-arrive 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--landing-word-delay, 0ms);
+}
+
+.public-page .public-entry-actions {
+  animation: landing-welcome-action-arrive 600ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
 }
 
 .public-page [data-landing-reveal][data-reveal-state] {
@@ -194,6 +227,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .public-page .landing-welcome-copy .landing-motion-word {
+    animation: none;
+  }
+
+  .public-page .public-entry-actions {
+    animation: none;
+  }
+
   .public-page .landing-service-card[data-service-motion] {
     opacity: 1;
     translate: none;

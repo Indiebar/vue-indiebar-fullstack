@@ -33,12 +33,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, watch } from "vue";
+import { defineAsyncComponent, computed, watch } from "vue";
 import type { Workspace } from "~/types/user-workspaces";
-import { ArchiveProductDrawer } from "~/features/archive";
-import { CocktailCardDrawer } from "~/features/cocktails";
-import { GarnishCardDrawer } from "~/features/garnishes";
-import { PreparationCardDrawer } from "~/features/preparations";
+
 import { useWorkspaceProductDrawer } from "~/composables/useWorkspaceProductDrawer";
 
 const props = defineProps<{ workspace: Workspace }>();
@@ -59,5 +56,17 @@ const archiveProductId = computed(() =>
 watch(
   () => route.fullPath,
   () => close(),
+);
+const ArchiveProductDrawer = defineAsyncComponent(
+  () => import("~/features/archive/components/ArchiveProductDrawer.vue"),
+);
+const CocktailCardDrawer = defineAsyncComponent(
+  () => import("~/features/cocktails/components/CocktailCardDrawer.vue"),
+);
+const GarnishCardDrawer = defineAsyncComponent(
+  () => import("~/features/garnishes/components/GarnishCardDrawer.vue"),
+);
+const PreparationCardDrawer = defineAsyncComponent(
+  () => import("~/features/preparations/components/PreparationCardDrawer.vue"),
 );
 </script>

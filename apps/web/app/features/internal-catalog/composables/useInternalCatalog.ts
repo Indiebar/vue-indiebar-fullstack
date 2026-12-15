@@ -1,14 +1,14 @@
 import { computed, onScopeDispose, ref, watch, type Ref } from "vue";
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
+import { identityControllerCsrf } from "@indiebar/api-client/identity";
 import {
-  identityControllerCsrf,
   internalCatalogControllerCreateGlobal,
   internalCatalogControllerKeepLocal,
   internalCatalogControllerLink,
   internalCatalogControllerList,
   internalCatalogControllerSearch,
   internalCatalogControllerCategories,
-} from "@indiebar/api-client";
+} from "@indiebar/api-client/internal-catalog";
 import type { CreateGlobalIngredientFromCandidateDto } from "@indiebar/api-client";
 
 const PAGE_SIZE = 25;

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/vue-query";
 import {
   organizationsControllerGetWorkspace,
   organizationsControllerResolveWorkspace,
-} from "@indiebar/api-client";
+} from "@indiebar/api-client/organizations";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import type { CurrentUser, Workspace } from "~/types/user-workspaces";
 import { requestApi } from "~/utils/api-response";
@@ -72,8 +72,7 @@ export function useVenueWorkspace() {
   onMounted(async () => {
     if (identity.sessionState.value === "authenticated") return;
 
-    await Promise.allSettled([identity.refreshCsrf()]);
-    await identity.loadSession();
+    await Promise.allSettled([identity.refreshCsrf(), identity.loadSession()]);
     if (identity.sessionState.value === "unauthenticated") await navigateTo("/");
   });
 

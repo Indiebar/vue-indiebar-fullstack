@@ -167,11 +167,12 @@
         </template>
       </PanelMenu>
     </Drawer>
-    <AccountProfileDrawer v-model:visible="profileVisible" />
+    <AccountProfileDrawer v-if="profileMounted" v-model:visible="profileVisible" />
   </div>
 </template>
 
 <script setup lang="ts">
+import { defineAsyncComponent, ref, watch } from "vue";
 import type { MenuItem } from "primevue/menuitem";
 import type { Workspace } from "~/types/user-workspaces";
 import { venueRoute } from "~/utils/workspace-route";
@@ -180,7 +181,7 @@ import WorkspaceIdentity from "./WorkspaceIdentity.vue";
 import WorkspaceProductSearch from "~/features/products/components/WorkspaceProductSearch.vue";
 import WorkspaceProductDrawer from "~/components/WorkspaceProductDrawer.vue";
 import WorkspaceActionBar from "./WorkspaceActionBar.vue";
-import AccountProfileDrawer from "~/features/identity/components/AccountProfileDrawer.vue";
+
 import AccountProfileButton from "~/features/identity/components/AccountProfileButton.vue";
 import { useSupportUnreadCount } from "~/features/support/composables/useSupportUnreadCount";
 
@@ -216,6 +217,10 @@ const paths = computed(() => ({
 const isHome = computed(() => route.path === homePath.value);
 const isSchedulePage = computed(() => route.path === paths.value.schedule);
 const profileVisible = ref(false);
+const profileMounted = ref(false);
+watch(profileVisible, (visible) => {
+  if (visible) profileMounted.value = true;
+});
 const firstName = computed(() => props.fullName.trim().split(/\s+/)[0] ?? props.fullName);
 
 function isPathActive(path: string): boolean {
@@ -291,6 +296,9 @@ function switchWorkspace(workspace: Workspace): void {
   menuVisible.value = false;
   emit("switch", workspace);
 }
+const AccountProfileDrawer = defineAsyncComponent(
+  () => import("~/features/identity/components/AccountProfileDrawer.vue"),
+);
 </script>
 
 <style scoped>

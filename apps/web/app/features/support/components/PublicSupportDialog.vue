@@ -141,7 +141,7 @@
 
 <script setup lang="ts">
 import { ref } from "vue";
-import { identityControllerCsrf } from "@indiebar/api-client";
+import { identityControllerCsrf } from "@indiebar/api-client/identity";
 import { requestApi } from "~/utils/api-response";
 import { compactMessagePt } from "~/utils/primevue-message";
 

@@ -41,6 +41,8 @@ import {
   ScheduleExtendDto,
   ScheduleGenerateDto,
   ScheduleMonthQueryDto,
+  ScheduleRosterQueryDto,
+  ScheduleRosterDto,
   ScheduleTemplateDto,
   ScheduleShiftSettingsDto,
   ScheduleShiftSettingDto,
@@ -68,6 +70,17 @@ export class SchedulesController {
       query.year,
       query.month,
     );
+  }
+
+  @Get("roster")
+  @RequirePermissions("view_schedule")
+  @ApiOperation({ summary: "Получить смены за три дня вокруг указанной даты" })
+  @ApiOkResponse({ type: ScheduleRosterDto })
+  getRoster(
+    @CurrentWorkspace() workspace: WorkspaceSummary,
+    @Query() query: ScheduleRosterQueryDto,
+  ) {
+    return this.schedules.getRoster(workspace.company.id, workspace.venue.id, query.date);
   }
 
   @Put("date-markers/:date")

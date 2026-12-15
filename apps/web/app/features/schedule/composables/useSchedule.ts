@@ -13,7 +13,7 @@ import {
   schedulesControllerDeleteInventoryMarker,
   schedulesControllerUpdateCell,
   schedulesControllerUpdateCells,
-} from "@indiebar/api-client";
+} from "@indiebar/api-client/schedules";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
 

@@ -1,11 +1,11 @@
 import { computed } from "vue";
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
+import { identityControllerCsrf } from "@indiebar/api-client/identity";
 import {
-  identityControllerCsrf,
   supportControllerCreate,
   supportControllerDownload,
   supportControllerList,
-} from "@indiebar/api-client";
+} from "@indiebar/api-client/support";
 import type { SupportControllerCreateBody, SupportRequestResponseDto } from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";

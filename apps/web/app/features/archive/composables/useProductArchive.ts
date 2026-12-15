@@ -10,7 +10,7 @@ import {
   productsControllerListArchive,
   productsControllerListLocalIngredients,
   productsControllerRestoreProduct,
-} from "@indiebar/api-client";
+} from "@indiebar/api-client/products";
 import type { ProductAnalyticsEventDto } from "@indiebar/api-client";
 import type {
   ProductsControllerListArchiveType,

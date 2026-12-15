@@ -3,10 +3,12 @@ import {
   invitationsControllerCreate,
   invitationsControllerRevoke,
   invitationsControllerTeam,
+} from "@indiebar/api-client/invitations";
+import {
   teamControllerEndMembership,
   teamControllerAddExistingMember,
   teamControllerUpdateMember,
-} from "@indiebar/api-client";
+} from "@indiebar/api-client/team";
 import type { TeamControllerUpdateMemberMutationBody } from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";

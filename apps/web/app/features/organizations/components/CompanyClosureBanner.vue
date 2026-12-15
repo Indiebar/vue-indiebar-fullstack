@@ -32,9 +32,13 @@
 
 <script setup lang="ts">
 import { useOrganizationLifecycle } from "~/features/organizations/composables/useOrganizationLifecycle";
-import ClosureExportPicker from "~/features/exports/components/ClosureExportPicker.vue";
+import { defineAsyncComponent } from "vue";
 
 defineOptions({ name: "CompanyClosureBanner" });
+
+const ClosureExportPicker = defineAsyncComponent(
+  () => import("~/features/exports/components/ClosureExportPicker.vue"),
+);
 
 const props = defineProps<{ companyId: string }>();
 const { closureQuery } = useOrganizationLifecycle(computed(() => props.companyId));

@@ -1,5 +1,5 @@
+import { identityControllerLogin } from "@indiebar/api-client/identity";
 import {
-  identityControllerLogin,
   invitationsControllerAccept,
   invitationsControllerCancelAcceptance,
   invitationsControllerCompleteExisting,
@@ -9,7 +9,7 @@ import {
   invitationsControllerStartRegistration,
   invitationsControllerResendRegistrationCode,
   invitationsControllerVerifyRegistration,
-} from "@indiebar/api-client";
+} from "@indiebar/api-client/invitations";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
 import { isValidPersonName, normalizePersonName } from "~/utils/person-name";

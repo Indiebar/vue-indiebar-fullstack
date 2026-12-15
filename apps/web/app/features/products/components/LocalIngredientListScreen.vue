@@ -244,7 +244,7 @@ import {
   productsControllerCreateIngredient,
   productsControllerGetReferences,
   productsControllerUpdateLocalIngredientName,
-} from "@indiebar/api-client";
+} from "@indiebar/api-client/products";
 import type {
   ProductsControllerCreateIngredientMutationBody,
   productsControllerGetReferencesResponse200,

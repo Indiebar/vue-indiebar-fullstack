@@ -173,7 +173,7 @@ import {
   productsControllerListCocktails,
   productsControllerListGarnishes,
   productsControllerListPreparations,
-} from "@indiebar/api-client";
+} from "@indiebar/api-client/products";
 import type {
   ArchiveListItemDto,
   CocktailListItemResponseDto,

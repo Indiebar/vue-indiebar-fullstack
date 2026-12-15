@@ -84,8 +84,10 @@ import { useQuery } from "@tanstack/vue-query";
 import {
   organizationsControllerGetClosureOperation,
   organizationsControllerGetClosureOperationDownload,
-  type ClosureOperationResponseDto,
-  type ProductExportDownloadResponseDto,
+} from "@indiebar/api-client/organizations";
+import type {
+  ClosureOperationResponseDto,
+  ProductExportDownloadResponseDto,
 } from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";

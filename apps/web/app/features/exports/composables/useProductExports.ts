@@ -5,7 +5,7 @@ import {
   exportsControllerCreateSingle,
   exportsControllerGetDownloadUrl,
   exportsControllerGetStatus,
-} from "@indiebar/api-client";
+} from "@indiebar/api-client/exports";
 import type { CreateProductExportDto, ProductExportResponseDto } from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";

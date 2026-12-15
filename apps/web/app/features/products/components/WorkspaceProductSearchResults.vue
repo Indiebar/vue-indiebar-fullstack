@@ -80,7 +80,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { defineAsyncComponent, ref, watch } from "vue";
+
+const DataTable = defineAsyncComponent(() => import("primevue/datatable"));
 import type { ProductSearchCategoryResponseDto } from "@indiebar/api-client";
 import { compactMessagePt } from "~/utils/primevue-message";
 import type { WorkspaceSearchItem } from "../composables/useWorkspaceProductSearch";

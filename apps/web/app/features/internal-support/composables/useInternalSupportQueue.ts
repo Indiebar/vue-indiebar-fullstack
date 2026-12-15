@@ -1,11 +1,11 @@
 import { computed, ref, type Ref } from "vue";
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
+import { identityControllerCsrf } from "@indiebar/api-client/identity";
 import {
-  identityControllerCsrf,
   internalSupportControllerDownload,
   internalSupportControllerList,
   internalSupportControllerUpdate,
-} from "@indiebar/api-client";
+} from "@indiebar/api-client/internal-support";
 import type {
   InternalSupportControllerListParams,
   SupportRequestQueueItemDto,

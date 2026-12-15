@@ -1,5 +1,5 @@
 <template>
-  <main ref="landingRoot" class="public-page min-h-screen px-4 pt-2 pb-2 sm:px-6">
+  <main ref="landingRoot" class="public-page min-h-screen px-4 pb-2 sm:px-6">
     <div class="mx-auto flex min-h-[calc(100vh-1rem)] max-w-6xl flex-col">
       <section class="landing-welcome-section" data-landing-section="1">
         <TransitionGroup
@@ -8,11 +8,11 @@
           class="public-entry-layout flex-1"
           :class="{
             'public-entry-layout--active': isEntryPanelVisible,
-            'public-entry-layout--mobile-workspaces': isMobileWorkspaceAvailable,
+            'public-entry-layout--mobile-workspaces': hasPublicWorkspaces,
           }"
         >
           <section key="hero" class="public-entry-hero">
-            <div class="landing-welcome-copy" data-landing-reveal>
+            <div class="landing-welcome-copy" data-landing-critical data-landing-reveal>
               <h1 class="brand-eyebrow text-sm font-semibold uppercase tracking-[0.22em]">
                 <LandingRevealText text="IndieBar" />
               </h1>
@@ -25,6 +25,7 @@
             </div>
             <div
               class="public-entry-actions mt-3 flex flex-wrap items-center gap-3"
+              data-landing-critical
               data-landing-reveal="actions"
               :class="{ 'public-entry-actions--mobile-workspaces': isMobileWorkspaceAvailable }"
             >
@@ -45,9 +46,10 @@
                 @click="flow.toggleMode('company')"
               />
               <Button
-                v-if="isMobileWorkspaceAvailable"
+                v-if="hasPublicWorkspaces"
                 type="button"
                 label="Рабочие пространства"
+                class="public-entry-mobile-workspaces-button"
                 size="small"
                 severity="secondary"
                 variant="outlined"
@@ -130,7 +132,7 @@
               @recover="flow.recoverPendingAccountPassword"
             />
             <template v-else-if="flow.identity.currentUser.value">
-              <LandingPanelMotion v-if="!isNarrowViewport">
+              <LandingPanelMotion>
                 <OrganizationsPanel
                   :workplaces="flow.organizations.workplaces.value"
                   :companies="flow.organizations.companies.value"
@@ -201,7 +203,9 @@
                   />
                 </p>
               </div>
-              <div data-landing-reveal="demo"><PublicHomeDemo /></div>
+              <div data-landing-reveal="demo">
+                <PublicHomeDemo :hydrate-on-visible="{ rootMargin: '400px' }" />
+              </div>
             </section>
 
             <section class="landing-home-section" aria-labelledby="landing-schedule-title">
@@ -219,7 +223,9 @@
                   <LandingRevealText text="Современный график и удобная настройка смен." />
                 </p>
               </div>
-              <div data-landing-reveal="demo"><PublicScheduleDemo /></div>
+              <div data-landing-reveal="demo">
+                <PublicScheduleDemo :hydrate-on-visible="{ rootMargin: '400px' }" />
+              </div>
             </section>
 
             <section class="landing-home-section" aria-labelledby="landing-catalog-title">
@@ -237,7 +243,9 @@
                   <LandingRevealText text="Удобный поиск и просмотр всех составляющих." />
                 </p>
               </div>
-              <div data-landing-reveal="demo"><PublicCocktailsDemo /></div>
+              <div data-landing-reveal="demo">
+                <PublicCocktailsDemo :hydrate-on-visible="{ rootMargin: '400px' }" />
+              </div>
             </section>
           </div>
         </div>
@@ -606,14 +614,23 @@ import { useLandingMotion } from "~/composables/useLandingMotion";
 import type { MenuItem } from "primevue/menuitem";
 import AccountProfileButton from "~/features/identity/components/AccountProfileButton.vue";
 import OrganizationsPanel from "~/features/organizations/components/OrganizationsPanel.vue";
-import PublicHomeDemo from "~/components/entrypoints/PublicHomeDemo.vue";
-import PublicCocktailsDemo from "~/components/entrypoints/PublicCocktailsDemo.vue";
-import PublicScheduleDemo from "~/components/entrypoints/PublicScheduleDemo.vue";
 import { useColorScheme } from "~/composables/useColorScheme";
 import { usePublicEntryFlow } from "~/composables/usePublicEntryFlow";
 
 defineOptions({ name: "PublicEntryScreen" });
 
+const PublicHomeDemo = defineLazyHydrationComponent(
+  "visible",
+  () => import("~/components/entrypoints/PublicHomeDemo.vue"),
+);
+const PublicScheduleDemo = defineLazyHydrationComponent(
+  "visible",
+  () => import("~/components/entrypoints/PublicScheduleDemo.vue"),
+);
+const PublicCocktailsDemo = defineLazyHydrationComponent(
+  "visible",
+  () => import("~/components/entrypoints/PublicCocktailsDemo.vue"),
+);
 const AccountDeletionPendingPanel = defineAsyncComponent(
   () => import("~/features/identity/components/AccountDeletionPendingPanel.vue"),
 );
@@ -743,11 +760,13 @@ const mobileEntryDialogTitle = computed(() => {
   }
   return flow.mode.value === "recover" ? "Восстановление пароля" : "Вход";
 });
-const isMobileWorkspaceAvailable = computed(
+const hasPublicWorkspaces = computed(
   () =>
     Boolean(flow.identity.currentUser.value) &&
-    flow.identity.currentUser.value?.accountStatus !== "PENDING_DELETION" &&
-    isNarrowViewport.value,
+    flow.identity.currentUser.value?.accountStatus !== "PENDING_DELETION",
+);
+const isMobileWorkspaceAvailable = computed(
+  () => hasPublicWorkspaces.value && isNarrowViewport.value,
 );
 const isMobileCompanyCreation = computed(
   () => isMobileWorkspaceAvailable.value && flow.mode.value === "company",
@@ -1070,14 +1089,14 @@ function handlePhoneViewportChange(event: MediaQueryListEvent): void {
 
 .landing-welcome-section {
   display: flex;
-  min-height: calc(100dvh - 3rem);
+  min-height: 100dvh;
   align-items: center;
 }
 
 .public-entry-layout {
   position: relative;
   display: grid;
-  min-height: calc(100dvh - 3rem);
+  min-height: 100dvh;
   grid-template-columns: minmax(0, 1fr);
   align-content: center;
   align-items: center;
@@ -1306,6 +1325,10 @@ function handlePhoneViewportChange(event: MediaQueryListEvent): void {
   justify-content: center;
 }
 
+.public-entry-mobile-workspaces-button {
+  display: none;
+}
+
 .public-entry-layout--active .public-entry-actions {
   justify-content: flex-start;
 }
@@ -1356,6 +1379,10 @@ function handlePhoneViewportChange(event: MediaQueryListEvent): void {
 }
 
 @media (max-width: 63.999rem) {
+  .public-entry-mobile-workspaces-button {
+    display: inline-flex;
+  }
+
   .public-entry-footer {
     bottom: 1rem;
   }
@@ -1445,12 +1472,8 @@ function handlePhoneViewportChange(event: MediaQueryListEvent): void {
 }
 
 @media (min-width: 40rem) and (max-width: 63.999rem) {
-  .landing-welcome-section {
-    min-height: calc(100dvh - 1rem);
-  }
-
   .public-entry-layout--mobile-workspaces {
-    min-height: calc(100dvh - 1rem);
+    min-height: 100dvh;
     align-content: center;
     padding-block: 0;
   }
@@ -1501,10 +1524,6 @@ function handlePhoneViewportChange(event: MediaQueryListEvent): void {
 
   .landing-roadmap-card {
     padding: 1rem;
-  }
-
-  .landing-welcome-section {
-    min-height: calc(100dvh - 1rem);
   }
 
   .public-entry-layout--active {

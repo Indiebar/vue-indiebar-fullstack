@@ -1,6 +1,6 @@
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 import { useQuery } from "@tanstack/vue-query";
-import { auditControllerList, auditControllerListAuthors } from "@indiebar/api-client";
+import { auditControllerList, auditControllerListAuthors } from "@indiebar/api-client/audit";
 import type {
   AuditHistoryAuthorHttpDto,
   AuditEventHttpDto,

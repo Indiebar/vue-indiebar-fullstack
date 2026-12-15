@@ -3,7 +3,7 @@ import {
   invitationsControllerCompanyVenueInvitations,
   invitationsControllerCreateNewVenueInvitation,
   invitationsControllerRevokeNewVenueInvitation,
-} from "@indiebar/api-client";
+} from "@indiebar/api-client/invitations";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
 

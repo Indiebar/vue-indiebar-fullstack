@@ -1,4 +1,4 @@
-import { analyticsControllerCreate } from "@indiebar/api-client";
+import { analyticsControllerCreate } from "@indiebar/api-client/analytics";
 import type { ProductAnalyticsEventDto } from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { analyticsDeviceType } from "../utils/device-type";

@@ -80,7 +80,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useQuery } from "@tanstack/vue-query";
-import { companyProductsControllerGetCompanyProduct } from "@indiebar/api-client";
+import { companyProductsControllerGetCompanyProduct } from "@indiebar/api-client/products";
 import type { companyProductsControllerGetCompanyProductResponse200 } from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";

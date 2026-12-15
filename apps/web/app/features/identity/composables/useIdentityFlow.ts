@@ -12,11 +12,27 @@ import {
   identityControllerStartEmailChange,
   identityControllerUpdateProfileName,
   identityControllerVerifyEmailChange,
-} from "@indiebar/api-client";
+} from "@indiebar/api-client/identity";
 import type { CurrentUser } from "~/types/user-workspaces";
 import { requestApi } from "~/utils/api-response";
 
+type IdentityRequests = {
+  session?: Promise<void>;
+  sessionVersion: number;
+  csrf?: Promise<void>;
+};
+
+// Запросы разделяются в пределах одного экземпляра Nuxt, включая отдельные SSR-запросы.
+const requestsByApp = new WeakMap<object, IdentityRequests>();
+
 export function useIdentityFlow() {
+  const app = useNuxtApp();
+  let requests = requestsByApp.get(app);
+  if (!requests) {
+    requests = { sessionVersion: 0 };
+    requestsByApp.set(app, requests);
+  }
+  const pending = requests;
   const apiFetch = useApiFetch();
   const csrfToken = useState("identity-csrf-token", () => "");
   const currentUser = useState<CurrentUser | null>("identity-current-user", () => null);
@@ -37,37 +53,61 @@ export function useIdentityFlow() {
   }
 
   async function refreshCsrf(): Promise<void> {
-    const result = await requestApi<{ token: string }>(
-      identityControllerCsrf({ credentials: "include" }, apiFetch),
-    );
-    csrfToken.value = result.token;
+    if (pending.csrf) return pending.csrf;
+    const request = (async () => {
+      const result = await requestApi<{ token: string }>(
+        identityControllerCsrf({ credentials: "include" }, apiFetch),
+      );
+      csrfToken.value = result.token;
+    })();
+    pending.csrf = request;
+    try {
+      await request;
+    } finally {
+      if (pending.csrf === request) pending.csrf = undefined;
+    }
   }
 
-  async function loadSession(): Promise<void> {
+  async function loadSession(force = false): Promise<void> {
+    if (pending.session && !force) return pending.session;
+    const version = ++pending.sessionVersion;
     sessionState.value = "loading";
     sessionErrorMessage.value = "";
-    try {
-      const response = (await identityControllerSession({ credentials: "include" }, apiFetch)) as {
-        status: number;
-        data: unknown;
-      };
-      if (response.status === 401) {
+    const request = (async () => {
+      try {
+        const response = (await identityControllerSession(
+          { credentials: "include" },
+          apiFetch,
+        )) as {
+          status: number;
+          data: unknown;
+        };
+        if (version !== pending.sessionVersion) return;
+        if (response.status === 401) {
+          currentUser.value = null;
+          sessionState.value = "unauthenticated";
+          return;
+        }
+        if (response.status < 200 || response.status >= 300) {
+          throw new Error("Не удалось проверить сессию. Обновите страницу и попробуйте ещё раз.");
+        }
+        currentUser.value = response.data as CurrentUser;
+        sessionState.value = "authenticated";
+      } catch (error) {
+        if (version !== pending.sessionVersion) return;
         currentUser.value = null;
-        sessionState.value = "unauthenticated";
-        return;
+        sessionState.value = "error";
+        sessionErrorMessage.value =
+          error instanceof Error
+            ? error.message
+            : "Не удалось проверить сессию. Обновите страницу и попробуйте ещё раз.";
       }
-      if (response.status < 200 || response.status >= 300) {
-        throw new Error("Не удалось проверить сессию. Обновите страницу и попробуйте ещё раз.");
-      }
-      currentUser.value = response.data as CurrentUser;
-      sessionState.value = "authenticated";
-    } catch (error) {
-      currentUser.value = null;
-      sessionState.value = "error";
-      sessionErrorMessage.value =
-        error instanceof Error
-          ? error.message
-          : "Не удалось проверить сессию. Обновите страницу и попробуйте ещё раз.";
+    })();
+    pending.session = request;
+    try {
+      await request;
+    } finally {
+      if (pending.session === request) pending.session = undefined;
     }
   }
 
@@ -79,7 +119,7 @@ export function useIdentityFlow() {
         apiFetch,
       ),
     );
-    await loadSession();
+    await loadSession(true);
   }
 
   async function requestRecovery(email: string): Promise<void> {
@@ -101,14 +141,14 @@ export function useIdentityFlow() {
     credentials.password = "";
     credentials.recoveryCode = "";
     currentUser.value = null;
-    await loadSession();
+    await loadSession(true);
   }
 
   async function updateFullName(fullName: string): Promise<void> {
     await requestApi(
       identityControllerUpdateProfileName({ fullName }, mutationOptions(), apiFetch),
     );
-    await loadSession();
+    await loadSession(true);
   }
 
   async function startEmailChange(newEmail: string, currentPassword: string): Promise<void> {
@@ -123,7 +163,7 @@ export function useIdentityFlow() {
 
   async function verifyEmailChange(code: string): Promise<void> {
     await requestApi(identityControllerVerifyEmailChange({ code }, mutationOptions(), apiFetch));
-    await loadSession();
+    await loadSession(true);
   }
 
   async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
@@ -140,26 +180,26 @@ export function useIdentityFlow() {
     await requestApi(
       identityControllerRequestAccountDeletion({ currentPassword }, mutationOptions(), apiFetch),
     );
-    await loadSession();
+    await loadSession(true);
   }
 
   async function cancelAccountDeletion(currentPassword: string): Promise<void> {
     await requestApi(
       identityControllerCancelAccountDeletion({ currentPassword }, mutationOptions(), apiFetch),
     );
-    await loadSession();
+    await loadSession(true);
   }
 
   async function logout(): Promise<void> {
     await requestApi(identityControllerLogout(mutationOptions(), apiFetch));
     currentUser.value = null;
-    await loadSession();
+    await loadSession(true);
   }
 
   async function logoutAll(): Promise<void> {
     await requestApi(identityControllerLogoutAll(mutationOptions(), apiFetch));
     currentUser.value = null;
-    await loadSession();
+    await loadSession(true);
   }
 
   return {

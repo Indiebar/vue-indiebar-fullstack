@@ -256,7 +256,7 @@ async function deleteAnnouncement(): Promise<void> {
 }
 
 function formatEventDate(value: string): string {
-  const [year, month, day] = value.split("-").map(Number);
+  const [year = NaN, month = NaN, day = NaN] = value.split("-").map(Number);
   return new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "short" }).format(
     new Date(year, month - 1, day),
   );

@@ -162,7 +162,7 @@
               :model-value="false"
               binary
               size="small"
-              tabindex="-1"
+              :tabindex="-1"
               aria-hidden="true"
               class="pointer-events-none"
             />

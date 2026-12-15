@@ -119,7 +119,9 @@
                 </span>
                 <span
                   class="schedule-demo-day-value flex h-[33px] min-h-[33px] w-full shrink-0 items-center justify-center p-0 text-center text-xs font-normal leading-none"
-                  :class="days[index].weekend && !shift ? 'bg-[var(--p-highlight-background)]' : ''"
+                  :class="
+                    days[index]?.weekend && !shift ? 'bg-[var(--p-highlight-background)]' : ''
+                  "
                   :style="shiftStyle(shift)"
                   >{{ shift }}</span
                 >

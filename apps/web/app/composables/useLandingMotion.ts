@@ -33,10 +33,12 @@ export function useLandingMotion(root: Ref<HTMLElement | null>, activeSection: R
       const top = servicesGrid.getBoundingClientRect().top;
       const scrollY = window.scrollY;
       const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      const stacked =
-        serviceCards.length > 1 && serviceCards[0].offsetTop !== serviceCards[1].offsetTop;
+      const [firstCard, secondCard] = serviceCards;
+      const stacked = Boolean(
+        firstCard && secondCard && firstCard.offsetTop !== secondCard.offsetTop,
+      );
       serviceCards.forEach((card, index) => {
-        const stagger = stacked ? 0 : [1, 0, 2][index] * 45;
+        const stagger = stacked ? 0 : ([1, 0, 2][index] ?? 0) * 45;
         const distance = Math.min(220, window.innerHeight * 0.35);
         const entryScroll = scrollY + top + card.offsetTop - window.innerHeight * 0.9 + stagger;
         // Последняя секция должна полностью раскрыться до конца доступной прокрутки.

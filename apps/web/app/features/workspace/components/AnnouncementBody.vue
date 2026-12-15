@@ -65,12 +65,13 @@ async function toggleExpanded(): Promise<void> {
 }
 
 function handleBodyTransitionEnd(event: TransitionEvent): void {
-  if (event.propertyName !== "height" || event.target !== bodyContainer.value) return;
+  const container = bodyContainer.value;
+  if (!container || event.propertyName !== "height" || event.target !== container) return;
 
   if (expanded.value) {
-    bodyContainer.value.style.height = "auto";
+    container.style.height = "auto";
   } else {
-    bodyContainer.value.style.height = `${collapsedHeight}px`;
+    container.style.height = `${collapsedHeight}px`;
   }
 }
 

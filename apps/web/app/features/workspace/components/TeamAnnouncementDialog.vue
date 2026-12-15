@@ -220,12 +220,12 @@ function submit(): void {
 }
 
 function parseLocalDate(value: string): Date {
-  const [year, month, day] = value.split("-").map(Number);
+  const [year = NaN, month = NaN, day = NaN] = value.split("-").map(Number);
   return new Date(year, month - 1, day);
 }
 
 function parseLocalTime(value: string): Date {
-  const [hours, minutes] = value.split(":").map(Number);
+  const [hours = NaN, minutes = NaN] = value.split(":").map(Number);
   const date = new Date();
   date.setHours(hours, minutes, 0, 0);
   return date;

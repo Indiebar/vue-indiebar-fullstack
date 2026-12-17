@@ -11,16 +11,16 @@
     </header>
 
     <LoadingIndicator v-if="loadingSession" screen />
-    <Message
+    <AppMessage
       v-else-if="!auth.state.user || !auth.state.user.permissions.includes('service_access')"
       severity="error"
       :closable="false"
     >
       Нет разрешения на служебный доступ.
-    </Message>
-    <Message v-else-if="error" severity="error" :closable="false">{{ error }}</Message>
-    <Message v-else-if="!access.grantsQuery.data.value?.length" severity="info" :closable="false"
-      >Действующих временных доступов пока нет.</Message
+    </AppMessage>
+    <AppMessage v-else-if="error" severity="error" :closable="false">{{ error }}</AppMessage>
+    <AppMessage v-else-if="!access.grantsQuery.data.value?.length" severity="info" :closable="false"
+      >Действующих временных доступов пока нет.</AppMessage
     >
     <ul v-else class="space-y-3">
       <li
@@ -56,7 +56,7 @@
             class="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-surface-50 p-3"
           >
             <div>
-              <Tag value="Сессия активна" severity="success" />
+              <AppTag value="Сессия активна" severity="success" />
               <p class="mt-2 text-sm text-color-secondary">
                 До {{ formatDate(session.expiresAt) }}
               </p>

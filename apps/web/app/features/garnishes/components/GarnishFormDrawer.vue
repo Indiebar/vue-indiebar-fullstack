@@ -1,8 +1,8 @@
 <template>
-  <Drawer
+  <AppDrawer
     :visible="visible"
     :dismissable="!saving"
-    :close-button-props="{ disabled: saving, severity: 'secondary', text: true, rounded: true }"
+    :close-button-props="{ disabled: saving, severity: 'secondary', text: true, rounded: false }"
     position="right"
     block-scroll
     class="garnish-drawer drawer-size-md"
@@ -22,17 +22,12 @@
       :inert="saving"
       @submit.prevent="submit"
     >
-      <Message v-if="saveError" severity="error" :closable="false" :pt="compactMessagePt">
+      <AppMessage v-if="saveError" severity="error" :closable="false">
         {{ saveError }}
-      </Message>
-      <Message
-        v-if="referencesQuery.isError.value"
-        severity="error"
-        :closable="false"
-        :pt="compactMessagePt"
-      >
+      </AppMessage>
+      <AppMessage v-if="referencesQuery.isError.value" severity="error" :closable="false">
         Не удалось загрузить справочники. Обновите страницу и попробуйте ещё раз.
-      </Message>
+      </AppMessage>
       <div class="grid gap-4 pt-2 sm:grid-cols-[minmax(0,1fr)_12rem]">
         <div class="flex flex-col gap-2">
           <FloatLabel variant="on">
@@ -173,8 +168,8 @@
         />
       </div>
     </template>
-  </Drawer>
-  <Dialog
+  </AppDrawer>
+  <AppDialog
     v-model:visible="closeConfirmationVisible"
     modal
     dismissable-mask
@@ -194,7 +189,7 @@
       />
       <Button label="Закрыть" severity="danger" size="small" @click="discardAndClose" />
     </template>
-  </Dialog>
+  </AppDialog>
   <GarnishImpactDialog
     :visible="Boolean(impact)"
     :products="impact?.affectedProducts ?? []"
@@ -224,7 +219,6 @@ import GarnishComponentRows, {
 } from "./GarnishComponentRows.vue";
 import { useGarnishes } from "../composables/useGarnishes";
 import GarnishImpactDialog from "./GarnishImpactDialog.vue";
-import { compactMessagePt } from "~/utils/primevue-message";
 import type { GarnishCardResponseDto, GarnishImpact } from "../composables/useGarnishes";
 
 type Values = {

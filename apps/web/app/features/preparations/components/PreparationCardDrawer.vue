@@ -1,5 +1,5 @@
 <template>
-  <Drawer
+  <AppDrawer
     :visible="visible"
     dismissable
     position="right"
@@ -17,27 +17,17 @@
           >{{ preparation?.name ?? "Карточка заготовки" }}</span
         >
         <div class="flex max-w-full flex-wrap items-center gap-2 sm:contents">
-          <Tag
-            v-if="preparation"
-            :value="preparation.categoryName"
-            severity="secondary"
-            :pt="compactTagPt"
-          />
-          <Tag
+          <AppTag v-if="preparation" :value="preparation.categoryName" severity="secondary" />
+          <AppTag
             v-if="preparation"
             :value="preparation.workflowStatus === 'IN_DEVELOPMENT' ? 'Проработка' : 'Активен'"
             :severity="preparation.workflowStatus === 'IN_DEVELOPMENT' ? 'warn' : 'success'"
-            :pt="compactTagPt"
           />
         </div>
       </div>
     </template>
-    <Message
-      v-if="preparationQuery.isError.value"
-      severity="error"
-      :closable="false"
-      :pt="compactMessagePt"
-      >Заготовка не найдена или недоступна в этом заведении.</Message
+    <AppMessage v-if="preparationQuery.isError.value" severity="error" :closable="false"
+      >Заготовка не найдена или недоступна в этом заведении.</AppMessage
     >
     <LoadingIndicator v-else-if="preparationQuery.isLoading.value" />
     <article v-else-if="preparation" class="flex min-h-0 flex-1 flex-col gap-3">
@@ -132,7 +122,7 @@
         @deleted="emit('deleted', $event)"
       />
     </article>
-  </Drawer>
+  </AppDrawer>
 </template>
 
 <script setup lang="ts">
@@ -140,7 +130,6 @@ import { computed } from "vue";
 import ProductCardActions from "~/features/products/components/ProductCardActions.vue";
 import type { Workspace } from "~/types/user-workspaces";
 import { usePreparations, type PreparationCardResponseDto } from "../composables/usePreparations";
-import { compactMessagePt } from "~/utils/primevue-message";
 import { venueRoute } from "~/utils/workspace-route";
 
 const props = defineProps<{
@@ -184,10 +173,6 @@ const drawerPt = {
   pcCloseButton: { root: { class: "!rounded-md" } },
 };
 const cardPt = { body: { class: "!p-0" }, content: { class: "!p-0" } };
-const compactTagPt = {
-  root: { style: { fontSize: "0.75rem", padding: "0.125rem 0.375rem" } },
-  label: { style: { fontWeight: "400" } },
-};
 const sectionHeadingStyle = { backgroundColor: "var(--p-surface-50)" };
 
 function requestEdit(): void {

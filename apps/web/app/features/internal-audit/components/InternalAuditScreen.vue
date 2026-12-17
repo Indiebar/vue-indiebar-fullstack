@@ -11,20 +11,20 @@
     </header>
 
     <LoadingIndicator v-if="loadingSession" screen />
-    <Message
+    <AppMessage
       v-else-if="!auth.state.user || !auth.state.user.permissions.includes('internal_audit')"
       severity="error"
       :closable="false"
     >
       Нет разрешения на просмотр внутреннего журнала.
-    </Message>
+    </AppMessage>
     <LoadingIndicator v-else-if="audit.query.isLoading.value" screen />
-    <Message v-else-if="audit.query.isError.value" severity="error" :closable="false">
+    <AppMessage v-else-if="audit.query.isError.value" severity="error" :closable="false">
       Не удалось загрузить данные. Попробуйте позже.
-    </Message>
-    <Message v-else-if="!audit.items.value.length" severity="secondary" :closable="false">
+    </AppMessage>
+    <AppMessage v-else-if="!audit.items.value.length" severity="secondary" :closable="false">
       Служебных событий пока нет.
-    </Message>
+    </AppMessage>
     <div v-else class="divide-y divide-surface rounded-lg border border-surface">
       <article v-for="event in audit.items.value" :key="event.id" class="p-4">
         <p class="font-medium">{{ event.eventType }} · {{ actorLabel(event) }}</p>

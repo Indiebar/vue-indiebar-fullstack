@@ -1,8 +1,8 @@
 <template>
-  <Drawer
+  <AppDrawer
     :visible="visible"
     :dismissable="!saving"
-    :close-button-props="{ disabled: saving, severity: 'secondary', text: true, rounded: true }"
+    :close-button-props="{ disabled: saving, severity: 'secondary', text: true, rounded: false }"
     position="right"
     block-scroll
     class="preparation-drawer drawer-size-md"
@@ -22,15 +22,11 @@
       :inert="saving"
       @submit.prevent="submit"
     >
-      <Message v-if="saveError" severity="error" :closable="false" :pt="compactMessagePt">
+      <AppMessage v-if="saveError" severity="error" :closable="false">
         {{ saveError }}
-      </Message>
-      <Message
-        v-if="referencesQuery.isError.value"
-        severity="error"
-        :closable="false"
-        :pt="compactMessagePt"
-        >Не удалось загрузить справочники. Обновите страницу и попробуйте ещё раз.</Message
+      </AppMessage>
+      <AppMessage v-if="referencesQuery.isError.value" severity="error" :closable="false"
+        >Не удалось загрузить справочники. Обновите страницу и попробуйте ещё раз.</AppMessage
       >
       <div class="grid gap-4 pt-2 sm:grid-cols-[minmax(0,1fr)_12rem]">
         <div class="flex flex-col gap-2">
@@ -183,8 +179,8 @@
         />
       </div>
     </template>
-  </Drawer>
-  <Dialog
+  </AppDrawer>
+  <AppDialog
     v-model:visible="closeConfirmationVisible"
     modal
     dismissable-mask
@@ -204,7 +200,7 @@
       />
       <Button label="Закрыть" severity="danger" size="small" @click="discardAndClose" />
     </template>
-  </Dialog>
+  </AppDialog>
   <PreparationImpactDialog
     :visible="Boolean(impact)"
     :products="impact?.affectedProducts ?? []"
@@ -234,7 +230,6 @@ import PreparationComponentRows, {
 } from "./PreparationComponentRows.vue";
 import PreparationCategorySelect from "./PreparationCategorySelect.vue";
 import PreparationImpactDialog from "./PreparationImpactDialog.vue";
-import { compactMessagePt } from "~/utils/primevue-message";
 import {
   usePreparations,
   type PreparationCardResponseDto,

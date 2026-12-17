@@ -4,9 +4,9 @@
       <div class="space-y-4">
         <section class="space-y-4">
           <h2 class="text-base font-semibold">Новое обращение</h2>
-          <Message v-if="formError" severity="error" :closable="false" :pt="compactMessagePt">
+          <AppMessage v-if="formError" severity="error" :closable="false">
             {{ formError }}
-          </Message>
+          </AppMessage>
           <Button
             v-if="storageUnavailable && selectedFiles.length"
             label="Отправить без файлов"
@@ -81,14 +81,9 @@
                 </p>
               </div>
             </div>
-            <Message
-              v-if="fileSelectionError"
-              severity="error"
-              :closable="false"
-              :pt="compactMessagePt"
-            >
+            <AppMessage v-if="fileSelectionError" severity="error" :closable="false">
               {{ fileSelectionError }}
-            </Message>
+            </AppMessage>
             <ul v-if="selectedFiles.length" class="space-y-1">
               <li
                 v-for="(file, index) in selectedFiles"
@@ -120,14 +115,13 @@
       <section class="min-w-0 space-y-3">
         <h2 class="text-base font-semibold">Мои обращения</h2>
         <LoadingIndicator v-if="requests.requestsQuery.isLoading.value" />
-        <Message
+        <AppMessage
           v-else-if="requests.requestsQuery.isError.value"
           severity="error"
           :closable="false"
-          :pt="compactMessagePt"
         >
           Не удалось загрузить обращения. Попробуйте обновить страницу.
-        </Message>
+        </AppMessage>
         <p v-else-if="!displayedRequests.length" class="mt-3 text-sm text-color-secondary">
           Обращений пока нет.
         </p>
@@ -205,11 +199,7 @@
               body-class="whitespace-nowrap"
             >
               <template #body="{ data }">
-                <Tag
-                  :value="statusLabel(data.status)"
-                  :severity="statusSeverity(data.status)"
-                  :pt="compactTagPt"
-                />
+                <AppTag :value="statusLabel(data.status)" :severity="statusSeverity(data.status)" />
               </template>
             </Column>
             <template #expansion="{ data }">
@@ -287,9 +277,11 @@
                 </div>
                 <Message
                   v-if="activeAccessGrant"
+                  data-ui-style-exception="message"
                   severity="info"
                   :closable="false"
                   :pt="accessGrantMessagePt"
+                  size="small"
                 >
                   <div class="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
                     <span class="min-w-0">{{
@@ -349,13 +341,9 @@
                       />
                     </li>
                   </ul>
-                  <Message
-                    v-if="replyError"
-                    severity="error"
-                    :closable="false"
-                    :pt="compactMessagePt"
-                    >{{ replyError }}</Message
-                  >
+                  <AppMessage v-if="replyError" severity="error" :closable="false">{{
+                    replyError
+                  }}</AppMessage>
                   <Button
                     v-if="replyStorageUnavailable && replyFiles.length"
                     label="Отправить без файлов"
@@ -402,7 +390,6 @@ import { computed, nextTick, ref, watch } from "vue";
 import type { SupportControllerCreateBody, SupportRequestResponseDto } from "@indiebar/api-client";
 import type { DataTablePassThroughMethodOptions } from "primevue/datatable";
 import type { Workspace } from "~/types/user-workspaces";
-import { compactMessagePt } from "~/utils/primevue-message";
 import { useSupportRequests } from "../composables/useSupportRequests";
 import { useSupportConversation } from "../composables/useSupportConversation";
 import { useSupportUnreadCount } from "../composables/useSupportUnreadCount";
@@ -484,12 +471,6 @@ const supportRequestsTablePt = {
       "aria-controls": `support-request-${request.id}`,
     };
   },
-};
-const compactTagPt = {
-  root: {
-    style: { fontSize: "0.75rem", padding: "0.125rem 0.375rem" },
-  },
-  label: { style: { fontWeight: "400" } },
 };
 const accessGrantMessagePt = {
   ...compactMessagePt,

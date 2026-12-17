@@ -132,6 +132,17 @@ export class ScheduleValueDto {
   status?: "VACATION" | "SICK_LEAVE" | "NO_SHOW";
 }
 
+export class ScheduleTaskTransferDto {
+  @ApiProperty({ format: "uuid" })
+  @IsUUID()
+  taskId!: string;
+
+  @ApiProperty({ format: "uuid", type: String, nullable: true })
+  @IsOptional()
+  @IsUUID()
+  memberId!: string | null;
+}
+
 export class ScheduleCellDto {
   @ApiProperty({ format: "uuid" })
   @IsUUID()
@@ -145,6 +156,13 @@ export class ScheduleCellDto {
   @ValidateNested()
   @Type(() => ScheduleValueDto)
   value!: ScheduleValueDto;
+
+  @ApiPropertyOptional({ type: [ScheduleTaskTransferDto] })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => ScheduleTaskTransferDto)
+  taskTransfers?: ScheduleTaskTransferDto[];
 }
 
 export class ScheduleCellsDto {

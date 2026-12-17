@@ -49,12 +49,12 @@
     />
   </LandingPanelMotion>
 
-  <Message v-if="flow.notice.value" severity="success" :closable="false" class="mt-5 w-full">
+  <AppMessage v-if="flow.notice.value" severity="success" :closable="false" class="mt-5 w-full">
     {{ flow.notice.value }}
-  </Message>
-  <Message v-if="flow.errorMessage.value" severity="error" :closable="false" class="mt-5 w-full">
+  </AppMessage>
+  <AppMessage v-if="flow.errorMessage.value" severity="error" :closable="false" class="mt-5 w-full">
     {{ flow.errorMessage.value }}
-  </Message>
+  </AppMessage>
 </template>
 
 <script setup lang="ts">

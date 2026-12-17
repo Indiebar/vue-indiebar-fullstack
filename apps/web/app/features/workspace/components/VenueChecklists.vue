@@ -32,25 +32,13 @@
     <Transition name="dashboard-collapse">
       <div v-if="!collapsed" class="dashboard-collapse">
         <div class="space-y-2">
-          <Message
-            v-if="mutationError"
-            severity="error"
-            size="small"
-            :closable="false"
-            :pt="compactMessagePt"
-          >
+          <AppMessage v-if="mutationError" severity="error" :closable="false">
             {{ mutationError }}
-          </Message>
-          <Message
-            v-if="checklistsQuery.isError.value"
-            severity="error"
-            size="small"
-            :closable="false"
-            :pt="compactMessagePt"
-          >
+          </AppMessage>
+          <AppMessage v-if="checklistsQuery.isError.value" severity="error" :closable="false">
             Не удалось загрузить чек-листы. Перезагрузите страницу. Если ошибка повторится,
             обратитесь в техподдержку.
-          </Message>
+          </AppMessage>
           <LoadingIndicator v-else-if="checklistsQuery.isLoading.value" />
           <p v-else-if="!checklists.length" class="text-xs text-color-secondary" aria-live="polite">
             Пока чек-листов нет.
@@ -112,7 +100,7 @@
       @submit="saveChecklist"
     />
 
-    <Dialog
+    <AppDialog
       v-if="deleteDialogMounted"
       :visible="deleteDialogVisible"
       modal
@@ -123,7 +111,7 @@
         disabled: deleteMutation.isPending.value,
         severity: 'secondary',
         text: true,
-        rounded: true,
+        rounded: false,
       }"
       header="Удалить чек-лист?"
       class="dialog-size-sm"
@@ -151,7 +139,7 @@
           @click="deleteChecklist"
         />
       </template>
-    </Dialog>
+    </AppDialog>
   </section>
 </template>
 
@@ -159,7 +147,6 @@
 import { defineAsyncComponent, computed, ref, watch } from "vue";
 import type { SaveVenueChecklistDto, VenueChecklistDto } from "@indiebar/api-client";
 import { useVenueChecklists } from "~/features/workspace/composables/useVenueChecklists";
-import { compactMessagePt } from "~/utils/primevue-message";
 
 const props = defineProps<{ companyId: string; venueId: string; canManage: boolean }>();
 const { checklistsQuery, createMutation, updateMutation, deleteMutation } = useVenueChecklists(

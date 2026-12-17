@@ -1,16 +1,16 @@
 <template>
   <div v-if="!canOpenManagement" class="mx-auto max-w-5xl pt-8">
-    <Message severity="error" :closable="false" :pt="compactMessagePt">
+    <AppMessage severity="error" :closable="false">
       У вас нет доступа к управлению командой.
-    </Message>
+    </AppMessage>
   </div>
   <div v-else-if="teamQuery.isLoading.value" class="mx-auto max-w-5xl pt-8">
     <LoadingIndicator screen />
   </div>
   <div v-else-if="teamQuery.isError.value || !teamQuery.data.value" class="mx-auto max-w-5xl pt-8">
-    <Message severity="error" :closable="false" :pt="compactMessagePt">
+    <AppMessage severity="error" :closable="false">
       Не удалось загрузить команду. Обновите страницу и попробуйте ещё раз.
-    </Message>
+    </AppMessage>
   </div>
   <section
     v-else
@@ -61,14 +61,9 @@
                 >Должность в заведении</label
               >
             </FloatLabel>
-            <Message
-              v-if="existingMemberError"
-              severity="error"
-              :closable="false"
-              :pt="compactMessagePt"
-            >
+            <AppMessage v-if="existingMemberError" severity="error" :closable="false">
               {{ existingMemberError }}
-            </Message>
+            </AppMessage>
             <Button
               label="Добавить сотрудника"
               size="small"
@@ -98,6 +93,7 @@
           <Divider v-if="canInvite && canManageTeam" />
           <TeamTerminationPanel
             v-if="canManageTeam"
+            :workspace="workspace"
             :members="teamQuery.data.value.members"
             :end-membership="endMembership"
           />
@@ -117,7 +113,6 @@
 
 <script setup lang="ts">
 import type { Workspace } from "~/types/user-workspaces";
-import { compactMessagePt } from "~/utils/primevue-message";
 import {
   useVenueTeam,
   type TeamMember,

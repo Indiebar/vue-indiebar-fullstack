@@ -1,5 +1,5 @@
 <template>
-  <Message
+  <AppMessage
     v-if="closure?.status === 'PENDING_CLOSURE'"
     severity="warn"
     :closable="false"
@@ -21,7 +21,7 @@
         </NuxtLink>
       </div>
     </div>
-  </Message>
+  </AppMessage>
   <ClosureExportPicker
     v-if="closure?.status === 'PENDING_CLOSURE' && closure.operationId"
     :company-id="companyId"

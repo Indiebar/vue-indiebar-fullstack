@@ -141,7 +141,7 @@
       />
     </footer>
 
-    <Drawer
+    <AppDrawer
       v-model:visible="menuVisible"
       dismissable
       header="Меню"
@@ -166,7 +166,7 @@
           />
         </template>
       </PanelMenu>
-    </Drawer>
+    </AppDrawer>
     <AccountProfileDrawer v-if="profileMounted" v-model:visible="profileVisible" />
   </div>
 </template>

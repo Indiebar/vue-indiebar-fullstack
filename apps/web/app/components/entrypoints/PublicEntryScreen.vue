@@ -140,26 +140,26 @@
               </LandingPanelMotion>
             </template>
             <PublicEntryPanelContent v-else :flow="flow" />
-            <Message
+            <AppMessage
               v-if="flow.identity.currentUser.value && flow.notice.value"
               severity="success"
               :closable="false"
               class="mt-5 w-full"
             >
               {{ flow.notice.value }}
-            </Message>
-            <Message
+            </AppMessage>
+            <AppMessage
               v-if="flow.identity.currentUser.value && flow.errorMessage.value"
               severity="error"
               :closable="false"
               class="mt-5 w-full"
             >
               {{ flow.errorMessage.value }}
-            </Message>
+            </AppMessage>
           </section>
         </TransitionGroup>
 
-        <Dialog
+        <AppDialog
           v-if="isNarrowViewport && !flow.identity.currentUser.value"
           :visible="isMobileAuthDialogOpen"
           :modal="false"
@@ -170,7 +170,7 @@
             disabled: flow.busy.value,
             severity: 'secondary',
             text: true,
-            rounded: true,
+            rounded: false,
           }"
           :pt="{
             pcCloseButton: { root: { class: '!rounded-md' } },
@@ -180,7 +180,7 @@
           @update:visible="handleMobileAuthDialogVisibility"
         >
           <PublicEntryPanelContent :flow="flow" />
-        </Dialog>
+        </AppDialog>
       </section>
 
       <section class="landing-showcase" data-landing-section="2" aria-label="Возможности IndieBar">
@@ -311,11 +311,7 @@
               String(index + 1).padStart(2, "0")
             }}</span>
             <article class="landing-roadmap-card">
-              <Tag
-                :value="stage.period"
-                :severity="stage.released ? 'success' : 'secondary'"
-                :pt="roadmapTagPt"
-              />
+              <AppTag :value="stage.period" :severity="stage.released ? 'success' : 'secondary'" />
               <h3
                 class="landing-roadmap-card-title brand-eyebrow text-sm font-semibold uppercase tracking-[0.22em]"
               >
@@ -367,7 +363,7 @@
         </div>
       </section>
 
-      <Dialog
+      <AppDialog
         v-if="isMobileCompanyCreation"
         :visible="true"
         :modal="false"
@@ -378,7 +374,7 @@
           disabled: flow.busy.value,
           severity: 'secondary',
           text: true,
-          rounded: true,
+          rounded: false,
         }"
         :pt="{
           pcCloseButton: { root: { class: '!rounded-md' } },
@@ -400,7 +396,7 @@
             @workspaces="workspacesVisible = true"
           />
         </LandingPanelMotion>
-      </Dialog>
+      </AppDialog>
 
       <footer
         class="public-entry-footer grid items-center gap-2"
@@ -568,7 +564,7 @@
         </Transition>
       </footer>
     </div>
-    <Drawer
+    <AppDrawer
       v-if="isMobileWorkspaceAvailable"
       v-model:visible="workspacesVisible"
       dismissable
@@ -598,7 +594,7 @@
           />
         </div>
       </template>
-    </Drawer>
+    </AppDrawer>
     <AccountProfileDrawer
       v-if="profileRequested"
       v-model:visible="profileVisible"
@@ -710,10 +706,6 @@ const roadmapStages = [
     description: "Рабочее пространство для поставщиков и интеграции с r_keeper и iiko.",
   },
 ];
-const roadmapTagPt = {
-  root: { style: { fontSize: "0.75rem", padding: "0.125rem 0.375rem" } },
-  label: { style: { fontWeight: "400" } },
-};
 const landingServices = [
   {
     title: "Перенос стационных карт",

@@ -7,15 +7,9 @@
       Аккаунт будет окончательно удалён {{ scheduledAt }}. До этого момента вы можете отменить
       удаление. Рабочие роли и доступы уже завершены.
     </p>
-    <Message
-      v-if="errorMessage"
-      severity="error"
-      size="small"
-      :closable="false"
-      :pt="compactMessagePt"
-    >
+    <AppMessage v-if="errorMessage" severity="error" :closable="false">
       {{ errorMessage }}
-    </Message>
+    </AppMessage>
     <FloatLabel variant="on">
       <InputText
         id="account-deletion-cancel-password"
@@ -25,6 +19,7 @@
         autocomplete="current-password"
         :disabled="busy"
         maxlength="256"
+        size="small"
       />
       <label for="account-deletion-cancel-password" class="text-xs">Текущий пароль</label>
     </FloatLabel>
@@ -57,8 +52,6 @@
 </template>
 
 <script setup lang="ts">
-import { compactMessagePt } from "~/utils/primevue-message";
-
 defineOptions({ name: "AccountDeletionPendingPanel" });
 
 const props = defineProps<{

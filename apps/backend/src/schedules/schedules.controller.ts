@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
   Param,
   ParseUUIDPipe,
@@ -179,7 +180,14 @@ export class SchedulesController {
     @CurrentWorkspace() workspace: WorkspaceSummary,
     @Body() body: ScheduleCellDto,
   ) {
-    return this.schedules.setCell(workspace.venue.id, user.id, toCellInput(body));
+    if (body.taskTransfers?.length && !workspace.permissions.includes("manage_work_tasks"))
+      throw new ForbiddenException();
+    return this.schedules.setCell(
+      workspace.venue.id,
+      user.id,
+      toCellInput(body),
+      workspace.permissions.includes("manage_work_tasks"),
+    );
   }
 
   @Post("cells/bulk")
@@ -190,7 +198,17 @@ export class SchedulesController {
     @CurrentWorkspace() workspace: WorkspaceSummary,
     @Body() body: ScheduleCellsDto,
   ) {
-    return this.schedules.setCells(workspace.venue.id, user.id, body.cells.map(toCellInput));
+    if (
+      body.cells.some((cell) => cell.taskTransfers?.length) &&
+      !workspace.permissions.includes("manage_work_tasks")
+    )
+      throw new ForbiddenException();
+    return this.schedules.setCells(
+      workspace.venue.id,
+      user.id,
+      body.cells.map(toCellInput),
+      workspace.permissions.includes("manage_work_tasks"),
+    );
   }
 
   @Post("generate")
@@ -269,5 +287,10 @@ export class SchedulesController {
 }
 
 function toCellInput(body: ScheduleCellDto) {
-  return { membershipId: body.membershipId, date: body.date, value: body.value as ScheduleValue };
+  return {
+    membershipId: body.membershipId,
+    date: body.date,
+    value: body.value as ScheduleValue,
+    taskTransfers: body.taskTransfers,
+  };
 }

@@ -10,6 +10,11 @@
       <span class="brand-description mt-2 block text-xs">{{ workspace.roleLabel }}</span>
     </NuxtLink>
     <div class="flex items-center gap-1">
+      <VenueTimeZoneDialog
+        v-if="workspace.role === 'chef_bartender' && workspace.scope === 'company'"
+        :company-id="workspace.company.id"
+        :venue-id="workspace.venue.id"
+      />
       <Button
         v-if="canCloseVenue"
         v-tooltip.top="{ value: 'Закрыть', class: 'app-tooltip' }"
@@ -48,6 +53,7 @@
 import type { Workspace } from "~/types/user-workspaces";
 import { venueRoute } from "~/utils/workspace-route";
 import OrganizationLifecyclePanel from "./OrganizationLifecyclePanel.vue";
+import VenueTimeZoneDialog from "./VenueTimeZoneDialog.vue";
 
 const props = defineProps<{ workspace: Workspace }>();
 const lifecyclePanel = ref<InstanceType<typeof OrganizationLifecyclePanel> | null>(null);

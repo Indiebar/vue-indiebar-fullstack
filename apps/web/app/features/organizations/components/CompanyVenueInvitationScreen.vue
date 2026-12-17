@@ -3,9 +3,9 @@
     <LoadingIndicator screen />
   </div>
   <div v-else-if="invitationsQuery.isError.value" class="mx-auto max-w-5xl pt-8">
-    <Message severity="error" :closable="false">
+    <AppMessage severity="error" :closable="false">
       Не удалось загрузить приглашения. Обновите страницу и попробуйте ещё раз.
-    </Message>
+    </AppMessage>
   </div>
   <section v-else class="space-y-6">
     <header v-if="showHeader">
@@ -15,7 +15,7 @@
         Пригласите бар-менеджера. Он укажет название заведения при принятии приглашения.
       </p>
     </header>
-    <Message v-if="error" severity="error" :closable="false">{{ error }}</Message>
+    <AppMessage v-if="error" severity="error" :closable="false">{{ error }}</AppMessage>
     <section v-if="canInvite" class="space-y-3">
       <h2 class="text-base font-semibold">Пригласить бар-менеджера</h2>
       <CompanyVenueInvitationForm :busy="busy" @submit="invite" />

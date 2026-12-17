@@ -3,7 +3,7 @@
     <LoadingIndicator screen />
   </div>
   <div v-else-if="errorMessage" class="mx-auto max-w-5xl pt-8">
-    <Message severity="error" :closable="false" :pt="compactMessagePt">{{ errorMessage }}</Message>
+    <AppMessage severity="error" :closable="false">{{ errorMessage }}</AppMessage>
   </div>
   <WorkspaceShell
     v-else-if="workspace && currentUser"
@@ -17,9 +17,9 @@
     </template>
     <TeamManagementContent v-if="canManagePage" :workspace="workspace" />
     <div v-else class="mx-auto max-w-5xl pt-8">
-      <Message severity="error" :closable="false" :pt="compactMessagePt">
+      <AppMessage severity="error" :closable="false">
         У вас нет доступа к управлению командой.
-      </Message>
+      </AppMessage>
     </div>
   </WorkspaceShell>
 </template>
@@ -27,7 +27,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import WorkspaceShell from "~/features/workspace/components/WorkspaceShell.vue";
-import { compactMessagePt } from "~/utils/primevue-message";
 import { useVenueWorkspace } from "~/features/workspace/composables/useVenueWorkspace";
 import TeamManagementContent from "./TeamManagementContent.vue";
 

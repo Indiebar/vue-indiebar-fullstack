@@ -16,7 +16,7 @@
     :aria-label="props.iconOnly ? 'Удалить продукт навсегда' : undefined"
     @click.stop="handleTrigger"
   />
-  <Dialog
+  <AppDialog
     v-model:visible="visible"
     modal
     :dismissable-mask="!busy && !productDrawerOpen"
@@ -25,21 +25,21 @@
     :class="dialogClass"
     closable
     :close-on-escape="!busy && !productDrawerOpen"
-    :close-button-props="{ disabled: busy, severity: 'secondary', text: true, rounded: true }"
+    :close-button-props="{ disabled: busy, severity: 'secondary', text: true, rounded: false }"
     :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
   >
     <div v-if="planChanged" class="pt-1">
-      <Message severity="warn" size="small" :closable="false" :pt="compactMessagePt" class="mb-4">
+      <AppMessage severity="warn" :closable="false" class="mb-4">
         Связи продукта были изменены. Удаление не выполнено. План обновлён. Проверьте актуальный
         список и подтвердите действие ещё раз.
-      </Message>
+      </AppMessage>
     </div>
-    <Message v-if="errorMessage && !planChanged" severity="error" :closable="false" class="mb-4">
+    <AppMessage v-if="errorMessage && !planChanged" severity="error" :closable="false" class="mb-4">
       {{ errorMessage }}
       <p v-if="!plan" class="mt-1">
         План удаления не загружен, удаление не выполнено. Закройте окно и откройте проверку снова.
       </p>
-    </Message>
+    </AppMessage>
     <p v-if="!plan && !errorMessage" class="text-sm">
       <span>
         {{ permanentDeleteMessages[productType] }}
@@ -90,16 +90,14 @@
             >
               <template #body="{ data }">
                 <div class="flex items-center gap-1">
-                  <Tag
+                  <AppTag
                     :value="productTypeLabels[data.parentType as keyof typeof productTypeLabels]"
                     severity="secondary"
-                    :pt="compactTagPt"
                   />
-                  <Tag
+                  <AppTag
                     v-if="data.parentStatus === 'ARCHIVED'"
                     value="В архиве"
                     severity="secondary"
-                    :pt="compactTagPt"
                   />
                 </div>
               </template>
@@ -164,14 +162,14 @@
               </FloatLabel>
             </div>
           </div>
-          <Message
+          <AppMessage
             v-if="!commonReplacementOptions.length"
             severity="info"
             :closable="false"
             class="mt-3"
           >
             Единой допустимой замены для всех связей нет. Выбрать замену невозможно.
-          </Message>
+          </AppMessage>
         </template>
         <div
           v-if="mode === 'DELETE_CHAIN' || (isArchivedRoot && !activeDependants.length)"
@@ -191,11 +189,10 @@
             </label>
           </FloatLabel>
         </div>
-        <Message
+        <AppMessage
           v-if="isArchivedRoot && activeDependants.length"
           severity="warn"
           :closable="false"
-          :pt="compactMessagePt"
           class="mt-4"
         >
           <p>
@@ -208,8 +205,8 @@
               {{ productTypeLabels[product.type] }} «{{ product.name }}»
             </li>
           </ul>
-        </Message>
-        <Message
+        </AppMessage>
+        <AppMessage
           v-if="!isArchivedRoot && plan.archivedUsages.length"
           severity="warn"
           :closable="false"
@@ -217,7 +214,7 @@
         >
           В архиве есть связанные продукты. Их нельзя заменить: восстановите их и измените отдельно
           либо выберите режим удаления.
-        </Message>
+        </AppMessage>
         <div class="mt-4 flex flex-wrap justify-end gap-2">
           <Button
             label="Отмена"
@@ -291,7 +288,7 @@
         @click="submit"
       />
     </template>
-  </Dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
@@ -299,7 +296,6 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { PermanentDeleteRequestError, useProductArchive } from "../composables/useProductArchive";
 import type { PermanentDeletePlan } from "../composables/useProductArchive";
 import { activeProductPath, productTypeLabels } from "../product-links";
-import { compactMessagePt } from "~/utils/primevue-message";
 import { useWorkspaceProductDrawer } from "~/composables/useWorkspaceProductDrawer";
 import { venueRouteFromParams } from "~/utils/workspace-route";
 
@@ -352,10 +348,6 @@ const activeDependants = computed(
 const productDrawerOpen = computed(() => Boolean(productDrawerTarget.value));
 const hasActiveUsages = computed(() => Boolean(plan.value?.activeUsages.length));
 const dialogClass = computed(() => `dialog-size-${dialogSize.value}`);
-const compactTagPt = {
-  root: { style: { fontSize: "0.75rem", padding: "0.125rem 0.375rem" } },
-  label: { style: { fontWeight: "400" } },
-};
 const dependencyTablePt = {
   root: {
     style: {

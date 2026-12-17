@@ -5,8 +5,10 @@
  * Служебный контракт API IndieBar
  * OpenAPI spec version: 1.0.0
  */
+import type { TeamTaskTransferDto } from './teamTaskTransferDto';
 
 export interface EndTeamMemberDto {
   /** Первый нерабочий день */
   terminationDate: string;
+  taskTransfers?: TeamTaskTransferDto[];
 }

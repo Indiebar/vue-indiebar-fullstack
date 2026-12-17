@@ -64,12 +64,14 @@
       </div>
     </div>
 
-    <Drawer
+    <AppDrawer
       v-model:visible="drawerVisible"
       dismissable
       :header="drawerTitle"
       position="left"
       class="drawer-size-md"
+      :close-button-props="{ severity: 'secondary', text: true, rounded: false }"
+      :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
     >
       <DocumentationTopicNavigation
         v-if="drawerView === 'topics'"
@@ -84,7 +86,7 @@
         label="В этой статье"
         @navigate="navigateToSection"
       />
-    </Drawer>
+    </AppDrawer>
   </main>
 </template>
 

@@ -1,7 +1,7 @@
 <template>
   <div v-if="loading" class="w-full pt-8"><LoadingIndicator screen /></div>
   <div v-else-if="errorMessage" class="w-full pt-8">
-    <Message severity="error" :closable="false" :pt="compactMessagePt">{{ errorMessage }}</Message>
+    <AppMessage severity="error" :closable="false">{{ errorMessage }}</AppMessage>
   </div>
   <WorkspaceShell
     v-else-if="workspace && currentUser"
@@ -64,15 +64,9 @@
           />
         </div>
       </div>
-      <Message
-        v-if="listQuery.isError.value"
-        severity="error"
-        :closable="false"
-        :pt="compactMessagePt"
-        class="mt-5"
-      >
+      <AppMessage v-if="listQuery.isError.value" severity="error" :closable="false" class="mt-5">
         Не удалось загрузить ингредиенты. Попробуйте обновить страницу.
-      </Message>
+      </AppMessage>
       <div v-else-if="listQuery.isLoading.value" class="mt-5"><LoadingIndicator screen /></div>
       <div v-else-if="ingredients.length" class="mt-5 min-w-0">
         <div class="min-w-0 overflow-x-auto">
@@ -129,7 +123,7 @@
         </p>
       </div>
     </section>
-    <Dialog
+    <AppDialog
       v-model:visible="createDialogVisible"
       modal
       :closable="!createSaving"
@@ -151,14 +145,19 @@
         @cancel="createDialogVisible = false"
         @created="handleIngredientCreated"
       />
-      <Message v-if="referencesQuery.isError.value" severity="error" :closable="false" class="mt-3">
+      <AppMessage
+        v-if="referencesQuery.isError.value"
+        severity="error"
+        :closable="false"
+        class="mt-3"
+      >
         Не удалось загрузить категории ингредиентов.
-      </Message>
+      </AppMessage>
       <span v-if="referencesQuery.isLoading.value" class="mt-3 block text-xs text-color-secondary"
         >Загружаем категории ингредиентов…</span
       >
-    </Dialog>
-    <Dialog
+    </AppDialog>
+    <AppDialog
       v-model:visible="renameDialogVisible"
       modal
       :closable="!renameSaving"
@@ -169,9 +168,9 @@
       class="dialog-size-sm"
       :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
     >
-      <Message v-if="renameError" severity="error" :closable="false" class="mb-4">
+      <AppMessage v-if="renameError" severity="error" :closable="false" class="mb-4">
         {{ renameError }}
-      </Message>
+      </AppMessage>
       <div class="flex flex-col gap-2">
         <div class="pt-2">
           <FloatLabel variant="on" class="w-full">
@@ -233,7 +232,7 @@
           @click="saveRename"
         />
       </template>
-    </Dialog>
+    </AppDialog>
   </WorkspaceShell>
 </template>
 
@@ -261,7 +260,6 @@ import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow
 import { useProductAnalytics } from "~/features/analytics/composables/useProductAnalytics";
 import { requestApi } from "~/utils/api-response";
 import { compareCategoryNames } from "~/utils/category-order";
-import { compactMessagePt } from "~/utils/primevue-message";
 import { paginatorCurrentPageReportTemplate, responsivePaginatorTemplate } from "~/utils/paginator";
 import IconField from "primevue/iconfield";
 import InputIcon from "primevue/inputicon";

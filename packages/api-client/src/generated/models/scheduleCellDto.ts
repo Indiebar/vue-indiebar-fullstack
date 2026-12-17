@@ -5,10 +5,12 @@
  * Служебный контракт API IndieBar
  * OpenAPI spec version: 1.0.0
  */
+import type { ScheduleTaskTransferDto } from './scheduleTaskTransferDto';
 import type { ScheduleValueDto } from './scheduleValueDto';
 
 export interface ScheduleCellDto {
   membershipId: string;
   date: string;
   value: ScheduleValueDto;
+  taskTransfers?: ScheduleTaskTransferDto[];
 }

@@ -80,6 +80,13 @@ export class TeamController {
     @Param("membershipId") membershipId: string,
     @Body() body: EndTeamMemberDto,
   ): Promise<TeamMemberUpdateResponseDto> {
-    return this.team.endMembership(user.id, companyId, venueId, membershipId, body.terminationDate);
+    return this.team.endMembership(
+      user.id,
+      companyId,
+      venueId,
+      membershipId,
+      body.terminationDate,
+      body.taskTransfers,
+    );
   }
 }

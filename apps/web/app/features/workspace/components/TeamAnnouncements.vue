@@ -32,25 +32,13 @@
     <Transition name="dashboard-collapse">
       <div v-if="!collapsed" class="dashboard-collapse">
         <div class="space-y-2">
-          <Message
-            v-if="mutationError"
-            severity="error"
-            size="small"
-            :closable="false"
-            :pt="compactMessagePt"
-          >
+          <AppMessage v-if="mutationError" severity="error" :closable="false">
             {{ mutationError }}
-          </Message>
-          <Message
-            v-if="announcementsQuery.isError.value"
-            severity="error"
-            size="small"
-            :closable="false"
-            :pt="compactMessagePt"
-          >
+          </AppMessage>
+          <AppMessage v-if="announcementsQuery.isError.value" severity="error" :closable="false">
             Не удалось загрузить объявления. Перезагрузите страницу. Если ошибка повторится,
             обратитесь в техподдержку.
-          </Message>
+          </AppMessage>
           <LoadingIndicator v-else-if="announcementsQuery.isLoading.value" />
           <p
             v-else-if="!announcements.length"
@@ -77,18 +65,13 @@
                   <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                     <p class="break-words text-sm font-semibold">{{ announcement.title }}</p>
                     <template v-if="announcement.eventDate">
-                      <Tag
+                      <AppTag
                         :value="formatEventDate(announcement.eventDate)"
                         severity="secondary"
-                        :pt="compactTagPt"
                       />
                     </template>
                     <template v-if="announcement.eventTime">
-                      <Tag
-                        :value="announcement.eventTime"
-                        severity="secondary"
-                        :pt="compactTagPt"
-                      />
+                      <AppTag :value="announcement.eventTime" severity="secondary" />
                     </template>
                   </div>
                   <div v-if="canManage" class="flex shrink-0 items-center gap-1">
@@ -129,7 +112,7 @@
       @submit="saveAnnouncement"
     />
 
-    <Dialog
+    <AppDialog
       v-if="deleteDialogMounted"
       :visible="deleteDialogVisible"
       modal
@@ -140,7 +123,7 @@
         disabled: deleteMutation.isPending.value,
         severity: 'secondary',
         text: true,
-        rounded: true,
+        rounded: false,
       }"
       header="Удалить объявление?"
       class="dialog-size-sm"
@@ -168,7 +151,7 @@
           @click="deleteAnnouncement"
         />
       </template>
-    </Dialog>
+    </AppDialog>
   </section>
 </template>
 
@@ -176,7 +159,6 @@
 import { defineAsyncComponent, computed, ref, watch } from "vue";
 import type { SaveVenueAnnouncementDto, VenueAnnouncementDto } from "@indiebar/api-client";
 import { useVenueAnnouncements } from "~/features/workspace/composables/useVenueAnnouncements";
-import { compactMessagePt } from "~/utils/primevue-message";
 
 import AnnouncementBody from "./AnnouncementBody.vue";
 
@@ -200,11 +182,6 @@ const selectedForDeletion = ref<VenueAnnouncementDto | null>(null);
 const mutationError = ref("");
 const isSaving = computed(() => createMutation.isPending.value || updateMutation.isPending.value);
 const isMutating = computed(() => isSaving.value || deleteMutation.isPending.value);
-
-const compactTagPt = {
-  root: { style: { fontSize: "0.75rem", padding: "0.125rem 0.375rem" } },
-  label: { style: { fontWeight: "400" } },
-};
 
 function openCreateDialog(): void {
   mutationError.value = "";

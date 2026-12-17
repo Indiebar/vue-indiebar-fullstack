@@ -32,19 +32,19 @@
       />
     </div>
   </section>
-  <Dialog
+  <AppDialog
     v-model:visible="dialogVisible"
     modal
     :dismissable-mask="!preparingOperation && !isSubmitting"
     :closable="dialogMode === 'company' ? !preparingOperation && !isSubmitting : true"
     :close-on-escape="!preparingOperation && !isSubmitting"
     :header="dialogTitle"
-    :class="dialogMode === 'company' ? 'w-full max-w-lg' : 'dialog-size-sm'"
+    :class="dialogMode === 'company' ? 'dialog-size-md' : 'dialog-size-sm'"
     :close-button-props="{
       disabled: preparingOperation || isSubmitting,
       severity: 'secondary',
       text: true,
-      rounded: true,
+      rounded: false,
     }"
     :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
     :draggable="false"
@@ -52,9 +52,9 @@
     <LoadingIndicator v-if="preparingOperation" class="py-8" />
     <template v-else>
       <div v-if="errorMessage" class="mb-3 p-1">
-        <Message severity="error" size="small" :closable="false" :pt="compactMessagePt">
+        <AppMessage severity="error" :closable="false">
           {{ formatDialogError(errorMessage) }}
-        </Message>
+        </AppMessage>
       </div>
       <p class="text-sm text-color-secondary">{{ dialogDescription }}</p>
       <ClosureExportPicker
@@ -135,8 +135,8 @@
         />
       </div>
     </template>
-  </Dialog>
-  <Dialog
+  </AppDialog>
+  <AppDialog
     v-model:visible="selfLeaveVisible"
     modal
     :dismissable-mask="!isLeaving"
@@ -148,9 +148,9 @@
     :draggable="false"
   >
     <div v-if="selfLeaveError" class="mb-3 p-1">
-      <Message severity="error" :closable="false">
+      <AppMessage severity="error" :closable="false">
         {{ formatDialogError(selfLeaveError) }}
-      </Message>
+      </AppMessage>
     </div>
     <p class="text-sm text-color-secondary">
       Ваша роль в этом заведении завершится сегодня. Компания, аккаунт и доступ к другим заведениям
@@ -191,14 +191,13 @@
         />
       </div>
     </template>
-  </Dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 import { useOrganizationLifecycle } from "~/features/organizations/composables/useOrganizationLifecycle";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import ClosureExportPicker from "~/features/exports/components/ClosureExportPicker.vue";
-import { compactMessagePt } from "~/utils/primevue-message";
 import type { CompanySummary, Workspace } from "~/types/user-workspaces";
 import { companyRoute, venueRoute } from "~/utils/workspace-route";
 

@@ -1,15 +1,13 @@
 <template>
   <section class="space-y-4">
     <div v-if="error || chefError || newVenueError" class="space-y-3 p-1">
-      <Message v-if="error" severity="error" :closable="false" :pt="compactMessagePt">{{
-        error
-      }}</Message>
-      <Message v-if="chefError" severity="error" :closable="false" :pt="compactMessagePt">
+      <AppMessage v-if="error" severity="error" :closable="false">{{ error }}</AppMessage>
+      <AppMessage v-if="chefError" severity="error" :closable="false">
         Не удалось загрузить приглашения шеф-барменов.
-      </Message>
-      <Message v-if="newVenueError" severity="error" :closable="false" :pt="compactMessagePt">
+      </AppMessage>
+      <AppMessage v-if="newVenueError" severity="error" :closable="false">
         Не удалось загрузить приглашения для новых заведений.
-      </Message>
+      </AppMessage>
     </div>
     <InviteEmployeeForm
       :allow-venue-invites="allowVenueInvites"
@@ -34,7 +32,6 @@
 
 <script setup lang="ts">
 import type { VenueRole } from "../composables/useVenueTeam";
-import { compactMessagePt } from "~/utils/primevue-message";
 import InviteEmployeeForm from "./InviteEmployeeForm.vue";
 import InvitationList from "./InvitationList.vue";
 

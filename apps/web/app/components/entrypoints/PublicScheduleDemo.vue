@@ -97,7 +97,7 @@
               <td
                 class="schedule-demo-role whitespace-nowrap border border-[var(--p-content-border-color)] bg-[var(--p-content-background)] px-1 py-1"
               >
-                <Tag :value="employee.role" severity="secondary" :pt="compactTagPt" />
+                <AppTag :value="employee.role" severity="secondary" />
               </td>
               <td
                 v-for="(shift, index) in employee.shifts"
@@ -162,11 +162,6 @@ const days = [
   { date: 30, weekday: "сб", weekend: true, current: false },
   { date: 31, weekday: "вс", weekend: true, current: false },
 ];
-
-const compactTagPt = {
-  root: { style: { fontSize: "0.75rem", padding: "0.125rem 0.25rem" } },
-  label: { style: { fontWeight: "400" } },
-};
 
 function repeatShifts(pattern: ShiftCode[]): ShiftCode[] {
   return days.map((_, index) => pattern[index % pattern.length] ?? "");

@@ -87,7 +87,8 @@ export class ProductSearchService {
     validateCategory(input.categoryType, input.categoryCode);
     return this.repository.searchPage({
       venueId: context.venueId,
-      types: parseTypes(input.types),
+      workspaceOwnRecordsOnly: true,
+      types: parseTypes(input.types).filter((type) => type !== "INGREDIENT"),
       variants: createSearchVariants(query),
       allowFuzzy: query.length >= 4,
       offset: input.offset ?? 0,

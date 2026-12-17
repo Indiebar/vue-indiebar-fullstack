@@ -1,8 +1,8 @@
 <template>
-  <Drawer
+  <AppDrawer
     :visible="visible"
     :dismissable="!saving"
-    :close-button-props="{ disabled: saving, severity: 'secondary', text: true, rounded: true }"
+    :close-button-props="{ disabled: saving, severity: 'secondary', text: true, rounded: false }"
     position="right"
     block-scroll
     class="cocktail-drawer drawer-size-md"
@@ -22,17 +22,12 @@
       :inert="saving"
       @submit.prevent="submit"
     >
-      <Message v-if="saveError" severity="error" :closable="false" :pt="compactMessagePt">
+      <AppMessage v-if="saveError" severity="error" :closable="false">
         {{ saveError }}
-      </Message>
-      <Message
-        v-if="referencesQuery.isError.value"
-        severity="error"
-        :closable="false"
-        :pt="compactMessagePt"
-      >
+      </AppMessage>
+      <AppMessage v-if="referencesQuery.isError.value" severity="error" :closable="false">
         Не удалось загрузить справочники. Обновите страницу и попробуйте ещё раз.
-      </Message>
+      </AppMessage>
 
       <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_12rem]">
         <FloatLabel variant="on">
@@ -238,8 +233,8 @@
         />
       </div>
     </template>
-  </Drawer>
-  <Dialog
+  </AppDrawer>
+  <AppDialog
     v-model:visible="closeConfirmationVisible"
     modal
     dismissable-mask
@@ -259,7 +254,7 @@
       />
       <Button label="Закрыть" severity="danger" size="small" @click="discardAndClose" />
     </template>
-  </Dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
@@ -284,7 +279,6 @@ import {
   MAX_PRODUCT_AMOUNT_LENGTH,
   sanitizeProductAmountInput,
 } from "~/features/products/utils/amount-input";
-import { compactMessagePt } from "~/utils/primevue-message";
 import { compareCategoryNames } from "~/utils/category-order";
 import {
   keepPrimeVueOverlayOpenOnScroll,

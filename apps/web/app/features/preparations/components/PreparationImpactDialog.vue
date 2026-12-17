@@ -1,5 +1,5 @@
 <template>
-  <Dialog
+  <AppDialog
     :visible="visible"
     modal
     :closable="!saving"
@@ -30,7 +30,7 @@
       />
       <Button label="Сохранить изменения" size="small" :loading="saving" @click="emit('confirm')" />
     </template>
-  </Dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">

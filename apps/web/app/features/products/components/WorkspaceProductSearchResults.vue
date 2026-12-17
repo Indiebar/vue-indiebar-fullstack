@@ -13,17 +13,16 @@
     >
       <LoadingIndicator />
     </div>
-    <Message v-else-if="active && error" severity="error" :closable="false" :pt="compactMessagePt">
+    <AppMessage v-else-if="active && error" severity="error" :closable="false">
       Не удалось выполнить поиск. Попробуйте ещё раз.
-    </Message>
-    <Message
+    </AppMessage>
+    <AppMessage
       v-else-if="active && ready && items.length === 0"
       severity="secondary"
       :closable="false"
-      :pt="compactMessagePt"
     >
       По вашему запросу ничего не найдено
-    </Message>
+    </AppMessage>
     <div
       v-else-if="active && ready && items.length > 0"
       class="relative min-h-0 flex-1 overflow-hidden"
@@ -63,11 +62,10 @@
           body-class="px-2"
         >
           <template #body="{ data }">
-            <Tag
+            <AppTag
               v-if="workflowStatusLabel(data.workflowStatus)"
               :value="workflowStatusLabel(data.workflowStatus)"
               :severity="workflowStatusSeverity(data.workflowStatus)"
-              :pt="compactTagPt"
             />
           </template>
         </Column>
@@ -83,8 +81,6 @@
 import { defineAsyncComponent, ref, watch } from "vue";
 
 const DataTable = defineAsyncComponent(() => import("primevue/datatable"));
-import type { ProductSearchCategoryResponseDto } from "@indiebar/api-client";
-import { compactMessagePt } from "~/utils/primevue-message";
 import type { WorkspaceSearchItem } from "../composables/useWorkspaceProductSearch";
 
 const props = withDefaults(
@@ -94,7 +90,6 @@ const props = withDefaults(
     active: boolean;
     error: boolean;
     ready: boolean;
-    categories: ProductSearchCategoryResponseDto[];
     overlay?: boolean;
     fillViewport?: boolean;
     previewEnabled?: boolean;
@@ -138,10 +133,6 @@ const productSearchTablePt = {
   },
   bodyRow: { class: "cursor-pointer" },
 };
-const compactTagPt = {
-  root: { style: { fontSize: "0.75rem", padding: "0.125rem 0.375rem" } },
-  label: { style: { fontWeight: "400" } },
-};
 type WorkflowStatus = NonNullable<WorkspaceSearchItem["workflowStatus"]>;
 const workflowStatusLabels: Record<WorkflowStatus, string> = {
   ACTIVE: "Активен",
@@ -166,14 +157,6 @@ watch(
 );
 
 function categoryLabel(item: WorkspaceSearchItem): string {
-  if (item.type === "INGREDIENT") {
-    return (
-      props.categories.find(
-        (category) => category.type === "INGREDIENT" && category.code === item.categoryCode,
-      )?.name ?? "Без категории"
-    );
-  }
-
   const labels: Record<string, string> = {
     PREPARATION: "Заготовка",
     GARNISH: "Гарнир",

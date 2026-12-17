@@ -1,5 +1,5 @@
 <template>
-  <Dialog
+  <AppDialog
     v-model:visible="visible"
     modal
     :dismissable-mask="!busy"
@@ -12,15 +12,9 @@
   >
     <form class="space-y-3 pt-2" novalidate @submit.prevent="submit">
       <div v-if="errorMessage" class="p-1">
-        <Message
-          severity="error"
-          size="small"
-          :closable="false"
-          :pt="compactMessagePt"
-          class="w-full"
-        >
+        <AppMessage severity="error" :closable="false" class="w-full">
           {{ errorMessage }}
-        </Message>
+        </AppMessage>
       </div>
       <p class="text-sm text-color-secondary">
         Доступ к этой компании и её рабочим пространствам завершится:
@@ -66,13 +60,12 @@
         />
       </div>
     </form>
-  </Dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 import type { CompanySummary } from "~/types/user-workspaces";
 import { useCompanyExit } from "~/features/organizations/composables/useCompanyExit";
-import { compactMessagePt } from "~/utils/primevue-message";
 
 const props = defineProps<{ company: CompanySummary; venueNames: string[] }>();
 const { leaveCompany } = useCompanyExit();

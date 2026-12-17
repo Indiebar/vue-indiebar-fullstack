@@ -1,10 +1,10 @@
 <template>
-  <Drawer
+  <AppDrawer
     :visible="visible"
     position="right"
     class="drawer-size-md"
     :dismissable="!busy"
-    :close-button-props="{ disabled: busy, severity: 'secondary', text: true, rounded: true }"
+    :close-button-props="{ disabled: busy, severity: 'secondary', text: true, rounded: false }"
     :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
     @update:visible="$emit('update:visible', $event)"
   >
@@ -15,15 +15,9 @@
     <div v-if="account" class="space-y-6">
       <section class="space-y-3">
         <h2 class="text-sm font-medium">Имя и фамилия</h2>
-        <Message
-          v-if="nameError"
-          severity="error"
-          size="small"
-          :closable="false"
-          :pt="compactMessagePt"
-        >
+        <AppMessage v-if="nameError" severity="error" :closable="false">
           {{ nameError }}
-        </Message>
+        </AppMessage>
         <FloatLabel variant="on">
           <InputText
             id="profile-full-name"
@@ -32,6 +26,7 @@
             :invalid="nameInvalid"
             :disabled="busy"
             maxlength="120"
+            size="small"
           />
           <label for="profile-full-name" class="text-xs">Имя и фамилия</label>
         </FloatLabel>
@@ -49,24 +44,12 @@
       <section class="space-y-3">
         <h2 class="text-sm font-medium">Электронная почта</h2>
         <p class="text-xs text-color-secondary">Основной адрес: {{ account.email }}</p>
-        <Message
-          v-if="emailError"
-          severity="error"
-          size="small"
-          :closable="false"
-          :pt="compactMessagePt"
-        >
+        <AppMessage v-if="emailError" severity="error" :closable="false">
           {{ emailError }}
-        </Message>
-        <Message
-          v-if="emailNotice"
-          severity="success"
-          size="small"
-          :closable="false"
-          :pt="compactMessagePt"
-        >
+        </AppMessage>
+        <AppMessage v-if="emailNotice" severity="success" :closable="false">
           {{ emailNotice }}
-        </Message>
+        </AppMessage>
         <form v-if="!emailCodeSent" class="space-y-3" @submit.prevent="startEmailChange">
           <FloatLabel variant="on">
             <InputText
@@ -78,6 +61,7 @@
               :invalid="emailInvalid"
               :disabled="busy"
               maxlength="254"
+              size="small"
             />
             <label for="profile-new-email" class="text-xs">Новый email</label>
           </FloatLabel>
@@ -90,6 +74,7 @@
               autocomplete="current-password"
               :disabled="busy"
               maxlength="256"
+              size="small"
             />
             <label for="profile-email-password" class="text-xs">Текущий пароль</label>
           </FloatLabel>
@@ -113,6 +98,7 @@
               :invalid="emailCodeInvalid"
               :disabled="busy"
               maxlength="6"
+              size="small"
             />
             <label for="profile-email-code" class="text-xs">Код подтверждения</label>
           </FloatLabel>
@@ -140,24 +126,12 @@
 
       <section class="space-y-3">
         <h2 class="text-sm font-medium">Смена пароля</h2>
-        <Message
-          v-if="passwordError"
-          severity="error"
-          size="small"
-          :closable="false"
-          :pt="compactMessagePt"
-        >
+        <AppMessage v-if="passwordError" severity="error" :closable="false">
           {{ passwordError }}
-        </Message>
-        <Message
-          v-if="passwordNotice"
-          severity="success"
-          size="small"
-          :closable="false"
-          :pt="compactMessagePt"
-        >
+        </AppMessage>
+        <AppMessage v-if="passwordNotice" severity="success" :closable="false">
           {{ passwordNotice }}
-        </Message>
+        </AppMessage>
         <form class="space-y-3" @submit.prevent="changePassword">
           <FloatLabel variant="on">
             <InputText
@@ -168,6 +142,7 @@
               autocomplete="current-password"
               :disabled="busy"
               maxlength="256"
+              size="small"
             />
             <label for="profile-current-password" class="text-xs">Текущий пароль</label>
           </FloatLabel>
@@ -180,6 +155,7 @@
               autocomplete="new-password"
               :disabled="busy"
               maxlength="256"
+              size="small"
             />
             <label for="profile-new-password" class="text-xs">Новый пароль</label>
           </FloatLabel>
@@ -193,6 +169,7 @@
               :invalid="passwordConfirmationInvalid"
               :disabled="busy"
               maxlength="256"
+              size="small"
             />
             <label for="profile-confirm-password" class="text-xs">Повторите новый пароль</label>
           </FloatLabel>
@@ -211,15 +188,9 @@
       <section v-if="showInstallAction" class="space-y-3">
         <h2 class="text-sm font-medium">Приложение</h2>
         <p class="text-xs text-color-secondary">Установите IndieBar на это устройство.</p>
-        <Message
-          v-if="installError"
-          severity="error"
-          size="small"
-          :closable="false"
-          :pt="compactMessagePt"
-        >
+        <AppMessage v-if="installError" severity="error" :closable="false">
           {{ installError }}
-        </Message>
+        </AppMessage>
         <div class="flex flex-wrap gap-2">
           <Button
             label="Установить приложение"
@@ -261,44 +232,26 @@
             @click="logout(true)"
           />
         </div>
-        <Message
-          v-if="logoutError"
-          severity="error"
-          size="small"
-          :closable="false"
-          :pt="compactMessagePt"
-        >
+        <AppMessage v-if="logoutError" severity="error" :closable="false">
           {{ logoutError }}
-        </Message>
+        </AppMessage>
       </section>
 
       <Divider v-if="allowAccountDeletion" />
 
       <section v-if="allowAccountDeletion" class="space-y-3">
         <h2 class="text-sm font-medium">Удаление аккаунта</h2>
-        <Message severity="warn" size="small" :closable="false" :pt="compactMessagePt">
+        <AppMessage severity="warn" :closable="false">
           После подтверждения рабочий доступ прекратится сразу. Аккаунт будет удалён через семь
           дней, если вы не отмените действие. Для удаления необходимо выйти из всех компаний и
           заведений и передать обязательные права управления.
-        </Message>
-        <Message
-          v-if="hasMemberships"
-          severity="info"
-          size="small"
-          :closable="false"
-          :pt="compactMessagePt"
-        >
+        </AppMessage>
+        <AppMessage v-if="hasMemberships" severity="info" :closable="false">
           Сначала покиньте все компании и заведения на странице выбора рабочих пространств.
-        </Message>
-        <Message
-          v-if="deletionError"
-          severity="error"
-          size="small"
-          :closable="false"
-          :pt="compactMessagePt"
-        >
+        </AppMessage>
+        <AppMessage v-if="deletionError" severity="error" :closable="false">
           {{ deletionError }}
-        </Message>
+        </AppMessage>
         <FloatLabel variant="on">
           <InputText
             id="profile-delete-password"
@@ -308,6 +261,7 @@
             autocomplete="current-password"
             :disabled="busy || hasMemberships"
             maxlength="256"
+            size="small"
           />
           <label for="profile-delete-password" class="text-xs">Текущий пароль</label>
         </FloatLabel>
@@ -321,12 +275,11 @@
         />
       </section>
     </div>
-  </Drawer>
+  </AppDrawer>
 </template>
 
 <script setup lang="ts">
 import { isValidPersonName, normalizePersonName } from "~/utils/person-name";
-import { compactMessagePt } from "~/utils/primevue-message";
 import { useIdentityFlow } from "../composables/useIdentityFlow";
 
 defineOptions({ name: "AccountProfileDrawer" });

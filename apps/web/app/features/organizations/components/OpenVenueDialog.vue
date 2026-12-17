@@ -1,5 +1,5 @@
 <template>
-  <Dialog
+  <AppDialog
     v-model:visible="visible"
     modal
     :dismissable-mask="!busy"
@@ -40,9 +40,9 @@
         />
         <label for="open-venue-role" class="text-xs">Ваша должность</label>
       </FloatLabel>
-      <Message v-if="errorMessage" severity="error" :closable="false" class="w-full">
+      <AppMessage v-if="errorMessage" severity="error" :closable="false" class="w-full">
         {{ errorMessage }}
-      </Message>
+      </AppMessage>
       <div class="flex gap-2">
         <Button
           type="button"
@@ -64,7 +64,7 @@
         />
       </div>
     </form>
-  </Dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">

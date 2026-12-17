@@ -104,9 +104,14 @@
         />
         <label for="registration-password-confirmation" class="text-xs">Подтверждение пароля</label>
       </FloatLabel>
-      <Message v-if="passwordConfirmationError" severity="error" :closable="false" class="w-full">
+      <AppMessage
+        v-if="passwordConfirmationError"
+        severity="error"
+        :closable="false"
+        class="w-full"
+      >
         {{ passwordConfirmationError }}
-      </Message>
+      </AppMessage>
       <Button
         type="submit"
         :label="busy ? 'Отправляем…' : 'Продолжить'"

@@ -5,19 +5,19 @@
         >К списку доступов</NuxtLink
       >
       <h1 class="text-xl mt-4 font-semibold tracking-tight">Служебная работа с продукцией</h1>
-      <Message severity="info" :closable="false" class="mt-3">
+      <AppMessage severity="info" :closable="false" class="mt-3">
         Активная сессия · компания {{ companyId }} · заведение {{ venueId }}. Доступ действует
         только в этой области; состояние сессии проверяется сервером при каждом запросе.
-      </Message>
+      </AppMessage>
     </header>
 
-    <Message
+    <AppMessage
       v-if="!auth.state.user || !auth.state.user.permissions.includes('service_access')"
       severity="error"
       :closable="false"
-      >Нет разрешения на служебный доступ.</Message
+      >Нет разрешения на служебный доступ.</AppMessage
     >
-    <Message v-else-if="error" severity="error" :closable="false">{{ error }}</Message>
+    <AppMessage v-else-if="error" severity="error" :closable="false">{{ error }}</AppMessage>
     <div v-else class="space-y-5">
       <Card>
         <template #title>Поиск продукции</template>
@@ -224,7 +224,7 @@
       @updated="closeForm"
     />
   </main>
-  <Drawer
+  <AppDrawer
     :visible="Boolean(selectedIngredient)"
     :dismissable="!savingIngredient"
     :close-on-escape="!savingIngredient"
@@ -232,10 +232,11 @@
       disabled: savingIngredient,
       severity: 'secondary',
       text: true,
-      rounded: true,
+      rounded: false,
     }"
     position="right"
     class="drawer-size-lg"
+    :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
     header="Редактировать локальный ингредиент"
     @update:visible="!$event && (selectedIngredient = null)"
   >
@@ -256,14 +257,14 @@
         size="small"
         placeholder="Категория"
       />
-      <Message
+      <AppMessage
         v-if="!selectedIngredient.ingredient.category.isActive"
         severity="warn"
         :closable="false"
       >
         Текущая категория «{{ selectedIngredient.ingredient.category.name }}» неактивна. Её можно
         сохранить без изменения или выбрать активную категорию.
-      </Message>
+      </AppMessage>
       <InputText
         v-model="selectedIngredient.ingredient.brand"
         maxlength="120"
@@ -298,7 +299,7 @@
         <Button type="submit" label="Сохранить" :loading="savingIngredient" />
       </div>
     </form>
-  </Drawer>
+  </AppDrawer>
 </template>
 
 <script setup lang="ts">

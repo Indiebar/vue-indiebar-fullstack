@@ -16,15 +16,15 @@
     </header>
 
     <LoadingIndicator v-if="loadingSession" screen />
-    <Message v-else-if="!authorized" severity="error" :closable="false">
+    <AppMessage v-else-if="!authorized" severity="error" :closable="false">
       Нет разрешения на управление глобальным каталогом.
-    </Message>
-    <Message v-else-if="error" severity="error" :closable="false">{{ error }}</Message>
+    </AppMessage>
+    <AppMessage v-else-if="error" severity="error" :closable="false">{{ error }}</AppMessage>
 
     <div v-else class="grid gap-6 lg:grid-cols-[minmax(18rem,0.75fr)_minmax(0,1.25fr)]">
-      <Message v-if="actionError" class="lg:col-span-2" severity="error" :closable="false">
+      <AppMessage v-if="actionError" class="lg:col-span-2" severity="error" :closable="false">
         {{ actionError }}
-      </Message>
+      </AppMessage>
       <section class="space-y-4">
         <div class="flex flex-wrap gap-2">
           <InputText
@@ -43,14 +43,14 @@
           />
         </div>
         <LoadingIndicator v-if="catalog.listQuery.isLoading.value" screen />
-        <Message v-else-if="catalog.listQuery.error.value" severity="error" :closable="false"
-          >Не удалось загрузить каталог.</Message
+        <AppMessage v-else-if="catalog.listQuery.error.value" severity="error" :closable="false"
+          >Не удалось загрузить каталог.</AppMessage
         >
-        <Message
+        <AppMessage
           v-else-if="!catalog.listQuery.data.value?.items.length"
           severity="info"
           :closable="false"
-          >Карточки не найдены.</Message
+          >Карточки не найдены.</AppMessage
         >
         <ul v-else class="space-y-2">
           <li v-for="item in catalog.listQuery.data.value.items" :key="item.id">
@@ -66,7 +66,7 @@
             >
               <span class="flex items-center justify-between gap-2 font-medium">
                 {{ item.name }}
-                <Tag v-if="item.status === 'ARCHIVED'" value="Архив" severity="secondary" />
+                <AppTag v-if="item.status === 'ARCHIVED'" value="Архив" severity="secondary" />
               </span>
               <span class="mt-1 block text-sm text-color-secondary"
                 >{{ item.categoryCode
@@ -100,13 +100,13 @@
       >
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h2 class="text-base font-semibold">{{ card.name }}</h2>
-          <Tag
+          <AppTag
             :value="card.status === 'ACTIVE' ? 'Активная' : 'Архивная'"
             :severity="card.status === 'ACTIVE' ? 'success' : 'secondary'"
           />
         </div>
-        <Message v-if="card.status !== 'ACTIVE'" severity="info" :closable="false"
-          >Архивную карточку можно выбрать только как дубликат при слиянии.</Message
+        <AppMessage v-if="card.status !== 'ACTIVE'" severity="info" :closable="false"
+          >Архивную карточку можно выбрать только как дубликат при слиянии.</AppMessage
         >
 
         <form class="space-y-3" @submit.prevent="saveCard">
@@ -120,7 +120,7 @@
               size="small"
               class="w-full"
               :disabled="!editable || busy"
-            /><label for="manage-name">Официальное название</label></FloatLabel
+            /><label for="manage-name" class="text-xs">Официальное название</label></FloatLabel
           >
           <FloatLabel variant="on"
             ><Select
@@ -133,12 +133,12 @@
               size="small"
               class="w-full"
               :disabled="!editable || busy"
-            /><label for="manage-category">Системная категория</label></FloatLabel
+            /><label for="manage-category" class="text-xs">Системная категория</label></FloatLabel
           >
-          <Message v-if="!card.categoryIsActive" severity="warn" :closable="false">
+          <AppMessage v-if="!card.categoryIsActive" severity="warn" :closable="false">
             Текущая категория «{{ card.categoryName }}» неактивна. Её можно сохранить без изменения
             или выбрать активную категорию.
-          </Message>
+          </AppMessage>
           <FloatLabel variant="on"
             ><InputText
               id="manage-brand"
@@ -147,7 +147,7 @@
               size="small"
               class="w-full"
               :disabled="!editable || busy"
-            /><label for="manage-brand">Бренд</label></FloatLabel
+            /><label for="manage-brand" class="text-xs">Бренд</label></FloatLabel
           >
           <div class="grid gap-3 sm:grid-cols-3">
             <FloatLabel variant="on"
@@ -160,7 +160,7 @@
                 size="small"
                 class="w-full"
                 :disabled="!editable || busy"
-              /><label for="manage-strength">Крепость</label></FloatLabel
+              /><label for="manage-strength" class="text-xs">Крепость</label></FloatLabel
             >
             <FloatLabel variant="on"
               ><InputText
@@ -170,7 +170,7 @@
                 size="small"
                 class="w-full"
                 :disabled="!editable || busy"
-              /><label for="manage-country">Страна</label></FloatLabel
+              /><label for="manage-country" class="text-xs">Страна</label></FloatLabel
             >
             <FloatLabel variant="on"
               ><InputText
@@ -180,7 +180,9 @@
                 size="small"
                 class="w-full"
                 :disabled="!editable || busy"
-              /><label for="manage-identifier">Технический идентификатор</label></FloatLabel
+              /><label for="manage-identifier" class="text-xs"
+                >Технический идентификатор</label
+              ></FloatLabel
             >
           </div>
           <Button
@@ -221,7 +223,7 @@
             >
               <span>{{ alias.value }}</span>
               <div class="flex flex-wrap items-center gap-2">
-                <Tag
+                <AppTag
                   :value="alias.isConfirmed ? 'Подтверждён' : 'Не подтверждён'"
                   :severity="alias.isConfirmed ? 'success' : 'secondary'"
                 />
@@ -279,7 +281,9 @@
                 size="small"
                 class="w-full"
                 :disabled="busy"
-              /><label for="merge-canonical">Каноническая карточка</label></FloatLabel
+              /><label for="merge-canonical" class="text-xs"
+                >Каноническая карточка</label
+              ></FloatLabel
             >
             <FloatLabel variant="on"
               ><Select
@@ -291,7 +295,7 @@
                 size="small"
                 class="w-full"
                 :disabled="busy"
-              /><label for="merge-duplicate">Дубликат</label></FloatLabel
+              /><label for="merge-duplicate" class="text-xs">Дубликат</label></FloatLabel
             >
           </div>
           <Button
@@ -327,14 +331,14 @@
             <p v-if="preview.oldNameAlias">
               Название дубликата станет подтверждённым алиасом: {{ preview.oldNameAlias }}.
             </p>
-            <Message v-if="preview.conflicts.length" severity="error" :closable="false">
+            <AppMessage v-if="preview.conflicts.length" severity="error" :closable="false">
               Слияние заблокировано конфликтом с карточкой «{{ preview.conflicts[0]?.name }}».
               Сначала разрешите конфликт.
-            </Message>
+            </AppMessage>
             <template v-else>
-              <Message severity="warn" :closable="false"
+              <AppMessage severity="warn" :closable="false"
                 >После подтверждения карточка-дубликат будет удалена, а все её ссылки заменены
-                канонической.</Message
+                канонической.</AppMessage
               >
               <Button
                 label="Подтвердить слияние"
@@ -352,10 +356,12 @@
         v-else-if="catalog.selectedId.value && catalog.cardQuery.isLoading.value"
         screen
       />
-      <Message v-else-if="catalog.cardQuery.error.value" severity="error" :closable="false"
-        >Не удалось загрузить карточку.</Message
+      <AppMessage v-else-if="catalog.cardQuery.error.value" severity="error" :closable="false"
+        >Не удалось загрузить карточку.</AppMessage
       >
-      <Message v-else severity="info" :closable="false">Выберите глобальный ингредиент.</Message>
+      <AppMessage v-else severity="info" :closable="false"
+        >Выберите глобальный ингредиент.</AppMessage
+      >
     </div>
   </main>
 </template>

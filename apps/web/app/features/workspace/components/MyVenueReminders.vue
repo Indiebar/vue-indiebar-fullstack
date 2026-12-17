@@ -1,9 +1,13 @@
 <template>
   <section
-    class="w-full min-w-0 rounded-lg border border-[var(--p-content-border-color)] p-2"
-    aria-labelledby="venue-reminders-title"
+    :class="
+      embedded
+        ? 'w-full min-w-0'
+        : 'w-full min-w-0 rounded-lg border border-[var(--p-content-border-color)] p-2'
+    "
+    :aria-labelledby="embedded ? undefined : 'venue-reminders-title'"
   >
-    <header class="flex items-center justify-between gap-2">
+    <header v-if="!embedded" class="flex items-center justify-between gap-2">
       <div class="flex min-w-0 flex-1 items-center gap-2">
         <i class="pi pi-check-square text-sm text-primary" aria-hidden="true" />
         <h2 id="venue-reminders-title" class="text-sm font-semibold">Задачи</h2>
@@ -50,14 +54,14 @@
 
           <div class="space-y-2">
             <div v-if="errorMessage" class="p-1">
-              <Message severity="error" :closable="false" :pt="compactMessagePt">
+              <AppMessage severity="error" :closable="false">
                 {{ errorMessage }}
-              </Message>
+              </AppMessage>
             </div>
             <div v-if="remindersQuery.isError.value" class="p-1">
-              <Message severity="error" :closable="false" :pt="compactMessagePt">
+              <AppMessage severity="error" :closable="false">
                 Не удалось загрузить задачи. Обновите страницу и попробуйте ещё раз.
-              </Message>
+              </AppMessage>
             </div>
             <LoadingIndicator v-if="remindersQuery.isLoading.value" />
             <p
@@ -113,9 +117,8 @@
 import { computed, ref, toRef } from "vue";
 import type { VenueReminderDto } from "@indiebar/api-client";
 import { useVenueReminders } from "~/features/workspace/composables/useVenueReminders";
-import { compactMessagePt } from "~/utils/primevue-message";
 
-const props = defineProps<{ companyId: string; venueId: string }>();
+const props = defineProps<{ companyId: string; venueId: string; embedded?: boolean }>();
 const { remindersQuery, createMutation, completionMutation, deleteMutation } = useVenueReminders(
   toRef(props, "companyId"),
   toRef(props, "venueId"),

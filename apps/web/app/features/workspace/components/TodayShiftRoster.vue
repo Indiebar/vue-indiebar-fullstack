@@ -60,9 +60,9 @@
       <div v-if="!collapsed" class="dashboard-collapse">
         <div class="space-y-2">
           <div v-if="isError" class="p-1">
-            <Message severity="error" :closable="false" :pt="rosterMessagePt">
+            <AppMessage severity="error" :closable="false">
               Не удалось загрузить смены. Обновите страницу и попробуйте ещё раз.
-            </Message>
+            </AppMessage>
           </div>
           <LoadingIndicator v-else-if="isLoading" />
           <p v-else-if="!shifts.length" class="text-xs text-color-secondary">
@@ -90,7 +90,7 @@
               body-class="whitespace-nowrap"
             >
               <template #body="{ data }">
-                <Tag :value="data.roleLabel" severity="secondary" :pt="compactTagPt" />
+                <AppTag :value="data.roleLabel" severity="secondary" />
               </template>
             </Column>
             <Column
@@ -100,7 +100,7 @@
               body-class="whitespace-nowrap"
             >
               <template #body="{ data }">
-                <Tag :value="data.shiftName" severity="secondary" :pt="compactTagPt" />
+                <AppTag :value="data.shiftName" severity="secondary" />
               </template>
             </Column>
             <Column
@@ -132,10 +132,6 @@ const formattedDate = computed(() =>
 );
 const isLoading = computed(() => monthQuery.isPending.value || monthQuery.isFetching.value);
 const isError = computed(() => monthQuery.isError.value);
-const rosterMessagePt = {
-  text: { style: { fontSize: "0.875rem", fontWeight: "500", lineHeight: "1.25rem" } },
-};
-
 const tablePt = {
   root: {
     style: {
@@ -161,12 +157,6 @@ const tablePt = {
       borderBottom: "1px solid var(--p-content-border-color)",
     },
   },
-};
-const compactTagPt = {
-  root: {
-    style: { fontSize: "0.75rem", padding: "0.125rem 0.375rem" },
-  },
-  label: { style: { fontWeight: "400" } },
 };
 
 function compactEmployeeName(fullName: string): string {

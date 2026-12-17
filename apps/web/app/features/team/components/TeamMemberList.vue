@@ -31,15 +31,7 @@
       </Column>
       <Column field="role" header="Должность" style="width: 1%; white-space: nowrap">
         <template #body="{ data }">
-          <Tag
-            :value="roleLabel(data.role)"
-            severity="contrast"
-            :pt="{
-              root: {
-                style: { fontSize: '0.6875rem', fontWeight: '500', padding: '0.125rem 0.375rem' },
-              },
-            }"
-          />
+          <AppTag :value="roleLabel(data.role)" severity="secondary" />
         </template>
       </Column>
     </DataTable>

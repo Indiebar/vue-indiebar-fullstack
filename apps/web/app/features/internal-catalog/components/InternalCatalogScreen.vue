@@ -22,19 +22,19 @@
     </header>
 
     <LoadingIndicator v-if="loadingSession" screen />
-    <Message v-else-if="!authorized" severity="error" :closable="false"
-      >Нет разрешения на управление глобальным каталогом.</Message
+    <AppMessage v-else-if="!authorized" severity="error" :closable="false"
+      >Нет разрешения на управление глобальным каталогом.</AppMessage
     >
-    <Message v-else-if="error" severity="error" :closable="false">{{ error }}</Message>
+    <AppMessage v-else-if="error" severity="error" :closable="false">{{ error }}</AppMessage>
     <LoadingIndicator v-else-if="catalog.candidatesQuery.isLoading.value" screen />
-    <Message v-else-if="catalog.candidatesQuery.error.value" severity="error" :closable="false"
-      >Не удалось загрузить очередь кандидатов.</Message
+    <AppMessage v-else-if="catalog.candidatesQuery.error.value" severity="error" :closable="false"
+      >Не удалось загрузить очередь кандидатов.</AppMessage
     >
-    <Message
+    <AppMessage
       v-else-if="!catalog.candidatesQuery.data.value?.items.length"
       severity="info"
       :closable="false"
-      >В очереди нет кандидатов на проверку.</Message
+      >В очереди нет кандидатов на проверку.</AppMessage
     >
     <div v-else class="grid gap-6 lg:grid-cols-[minmax(16rem,0.8fr)_minmax(0,1.2fr)]">
       <section aria-label="Очередь кандидатов" class="space-y-3">
@@ -121,21 +121,21 @@
             class="w-full"
             placeholder="Поиск по названию или подтверждённому алиасу"
           />
-          <Message
+          <AppMessage
             v-if="catalog.searchText.value.trim().length < 2"
             severity="info"
             :closable="false"
-            >Введите не менее двух символов.</Message
+            >Введите не менее двух символов.</AppMessage
           >
           <LoadingIndicator v-else-if="catalog.searchQuery.isLoading.value" />
-          <Message v-else-if="catalog.searchQuery.error.value" severity="error" :closable="false"
-            >Не удалось выполнить поиск.</Message
+          <AppMessage v-else-if="catalog.searchQuery.error.value" severity="error" :closable="false"
+            >Не удалось выполнить поиск.</AppMessage
           >
-          <Message
+          <AppMessage
             v-else-if="catalog.searchQuery.data.value?.length === 0"
             severity="info"
             :closable="false"
-            >Совпадений не найдено.</Message
+            >Совпадений не найдено.</AppMessage
           >
           <ul v-else class="space-y-2">
             <li
@@ -186,18 +186,19 @@
               maxlength="160"
               size="small"
               class="w-full"
-            /><label for="global-name">Название</label></FloatLabel
+            /><label for="global-name" class="text-xs">Название</label></FloatLabel
           >
           <FloatLabel variant="on"
             ><Select
               v-model="form.categoryCode"
+              input-id="global-category"
               :options="categories"
               option-label="name"
               option-value="code"
               required
               size="small"
               class="w-full"
-            /><label for="global-category">Категория</label></FloatLabel
+            /><label for="global-category" class="text-xs">Категория</label></FloatLabel
           >
           <FloatLabel variant="on"
             ><InputText
@@ -206,7 +207,7 @@
               maxlength="120"
               size="small"
               class="w-full"
-            /><label for="global-brand">Бренд</label></FloatLabel
+            /><label for="global-brand" class="text-xs">Бренд</label></FloatLabel
           >
           <div class="grid gap-3 sm:grid-cols-3">
             <FloatLabel variant="on"
@@ -218,7 +219,7 @@
                 :max-fraction-digits="2"
                 size="small"
                 class="w-full"
-              /><label for="global-strength">Крепость</label></FloatLabel
+              /><label for="global-strength" class="text-xs">Крепость</label></FloatLabel
             >
             <FloatLabel variant="on"
               ><InputText
@@ -227,7 +228,7 @@
                 maxlength="80"
                 size="small"
                 class="w-full"
-              /><label for="global-country">Страна</label></FloatLabel
+              /><label for="global-country" class="text-xs">Страна</label></FloatLabel
             >
             <FloatLabel variant="on"
               ><InputText
@@ -236,7 +237,7 @@
                 maxlength="120"
                 size="small"
                 class="w-full"
-              /><label for="global-identifier">Идентификатор</label></FloatLabel
+              /><label for="global-identifier" class="text-xs">Идентификатор</label></FloatLabel
             >
           </div>
           <Button
@@ -289,7 +290,9 @@
           </div>
         </div>
       </section>
-      <Message v-else severity="info" :closable="false">Выберите кандидата из очереди.</Message>
+      <AppMessage v-else severity="info" :closable="false"
+        >Выберите кандидата из очереди.</AppMessage
+      >
     </div>
   </main>
 </template>

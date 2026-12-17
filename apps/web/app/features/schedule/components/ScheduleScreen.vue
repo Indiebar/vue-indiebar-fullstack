@@ -154,21 +154,15 @@
       </div>
     </header>
 
-    <Message
-      v-if="error"
-      severity="error"
-      :closable="false"
-      :pt="compactMessagePt"
-      class="shrink-0"
-      >{{ error }}</Message
-    >
-    <Message
+    <AppMessage v-if="error" severity="error" :closable="false" class="shrink-0">{{
+      error
+    }}</AppMessage>
+    <AppMessage
       v-if="!previewMode && schedule.monthQuery.isError.value"
       severity="error"
       :closable="false"
-      :pt="compactMessagePt"
       class="shrink-0"
-      >Не удалось загрузить график. Обновите страницу и попробуйте ещё раз.</Message
+      >Не удалось загрузить график. Обновите страницу и попробуйте ещё раз.</AppMessage
     >
     <div
       class="schedule-table-viewport relative min-h-0 min-w-0 flex-1"
@@ -230,7 +224,7 @@
           </template>
           <template #body="{ data }">
             <div class="flex h-full w-full items-center justify-center">
-              <Tag :value="data.roleLabel" severity="secondary" :pt="compactTagPt" />
+              <AppTag :value="data.roleLabel" severity="secondary" />
             </div>
           </template>
         </Column>
@@ -364,11 +358,11 @@
       <span>Cmd | Ctrl + клик — выбрать ячейки для массового редактирования</span>
     </div>
 
-    <Drawer
+    <AppDrawer
       v-model:visible="shiftSettingsVisible"
       :dismissable="!busy"
       :close-on-escape="!busy"
-      :close-button-props="{ disabled: busy, severity: 'secondary', text: true, rounded: true }"
+      :close-button-props="{ disabled: busy, severity: 'secondary', text: true, rounded: false }"
       position="right"
       class="drawer-size-xs h-screen max-h-screen h-dvh max-h-dvh"
       :pt="{
@@ -382,15 +376,9 @@
         <span :class="[titleClass, 'leading-none']">Настройка смен</span>
       </template>
       <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pt-2">
-        <Message
-          v-if="error"
-          severity="error"
-          size="small"
-          :closable="false"
-          :pt="compactMessagePt"
-        >
+        <AppMessage v-if="error" severity="error" :closable="false">
           {{ error }}
-        </Message>
+        </AppMessage>
         <form class="space-y-4" @submit.prevent="saveShiftSetting">
           <FloatLabel variant="on">
             <Select
@@ -422,23 +410,12 @@
             <label for="schedule-shift-duration" class="text-xs">Длительность смены</label>
           </FloatLabel>
           <div class="grid grid-cols-2 gap-3">
-            <FloatLabel variant="on">
-              <DatePicker
-                v-model="draftStartTime"
-                input-id="schedule-shift-start"
-                time-only
-                hour-format="24"
-                :step-minute="5"
-                :manual-input="true"
-                size="small"
-                class="w-full"
-                :timepicker-button-props="timePickerButtonProps"
-                :pt="timePickerInputPt"
-                :disabled="busy"
-                @show="initializeDraftTime"
-              />
-              <label for="schedule-shift-start" class="text-xs">Начало смены</label>
-            </FloatLabel>
+            <TimePicker
+              v-model="draftStartTime"
+              input-id="schedule-shift-start"
+              :disabled="busy"
+              @show="initializeDraftTime"
+            />
             <FloatLabel variant="on">
               <InputText
                 id="schedule-shift-end"
@@ -473,16 +450,11 @@
               <div class="min-w-0 flex-1">
                 <span class="block text-sm font-medium">{{ shiftLabel(setting.shiftCode) }}</span>
                 <span class="flex flex-wrap gap-1 pt-1 text-xs text-color-secondary">
-                  <Tag
+                  <AppTag
                     :value="formatShiftTime(setting.startTime, setting.defaultDurationHours)"
                     severity="secondary"
-                    :pt="compactTagPt"
                   />
-                  <Tag
-                    :value="`${setting.defaultDurationHours} ч`"
-                    severity="secondary"
-                    :pt="compactTagPt"
-                  />
+                  <AppTag :value="`${setting.defaultDurationHours} ч`" severity="secondary" />
                 </span>
               </div>
               <div class="ml-auto flex shrink-0 items-center gap-1">
@@ -517,9 +489,9 @@
           </div>
         </section>
       </div>
-    </Drawer>
+    </AppDrawer>
 
-    <Dialog
+    <AppDialog
       v-model:visible="cellVisible"
       modal
       :dismissable-mask="!busy"
@@ -541,26 +513,18 @@
           <span v-else class="min-w-0 truncate text-base font-semibold">{{
             activeRow?.fullName
           }}</span>
-          <Tag
+          <AppTag
             v-if="activeCell && !bulkEditMode"
             :value="formatCellDayMonth(activeCell.date)"
             severity="secondary"
-            :pt="compactTagPt"
             class="shrink-0"
           />
         </div>
       </template>
       <div v-if="activeCell || bulkEditMode" class="space-y-4">
-        <Message
-          v-if="error"
-          severity="error"
-          size="small"
-          :closable="false"
-          :pt="compactMessagePt"
-          class="shrink-0"
-        >
+        <AppMessage v-if="error" severity="error" :closable="false" class="shrink-0">
           {{ error }}
-        </Message>
+        </AppMessage>
         <section v-if="canEdit" class="space-y-3 pt-2">
           <FloatLabel variant="on">
             <Select
@@ -593,23 +557,12 @@
               <label for="schedule-cell-duration" class="text-xs">Длительность смены</label>
             </FloatLabel>
             <div class="grid grid-cols-2 gap-3">
-              <FloatLabel variant="on">
-                <DatePicker
-                  v-model="editStartTime"
-                  input-id="schedule-cell-start"
-                  time-only
-                  hour-format="24"
-                  :step-minute="5"
-                  :manual-input="true"
-                  size="small"
-                  class="w-full"
-                  :timepicker-button-props="timePickerButtonProps"
-                  :pt="timePickerInputPt"
-                  :disabled="busy"
-                  @show="initializeEditTime"
-                />
-                <label for="schedule-cell-start" class="text-xs">Начало смены</label>
-              </FloatLabel>
+              <TimePicker
+                v-model="editStartTime"
+                input-id="schedule-cell-start"
+                :disabled="busy"
+                @show="initializeEditTime"
+              />
               <FloatLabel variant="on">
                 <InputText
                   id="schedule-cell-end"
@@ -683,9 +636,9 @@
           />
         </div>
       </div>
-    </Dialog>
+    </AppDialog>
 
-    <Dialog
+    <AppDialog
       v-model:visible="bulkDeleteVisible"
       modal
       :dismissable-mask="!busy"
@@ -717,13 +670,13 @@
           @click="confirmClearSelectedCells"
         />
       </template>
-    </Dialog>
+    </AppDialog>
 
-    <Drawer
+    <AppDrawer
       v-model:visible="generateVisible"
       :dismissable="!busy"
       :close-on-escape="!busy"
-      :close-button-props="{ disabled: busy, severity: 'secondary', text: true, rounded: true }"
+      :close-button-props="{ disabled: busy, severity: 'secondary', text: true, rounded: false }"
       position="right"
       class="drawer-size-lg h-screen max-h-screen h-dvh max-h-dvh"
       :pt="{
@@ -753,9 +706,9 @@
       </template>
       <div class="flex min-h-0 flex-1 flex-col gap-4">
         <div v-if="error" class="shrink-0 pt-2">
-          <Message severity="error" size="small" :closable="false" :pt="compactMessagePt">
+          <AppMessage severity="error" :closable="false">
             {{ error }}
-          </Message>
+          </AppMessage>
         </div>
         <div
           class="grid grid-cols-1 gap-3 pt-2 sm:items-end"
@@ -790,14 +743,9 @@
             <label for="generation-template" class="text-xs">Шаблон смен</label>
           </FloatLabel>
           <FloatLabel v-if="generationMode === 'assign'" variant="on">
-            <DatePicker
+            <AppDatePicker
               v-model="generationStartDate"
               input-id="generation-start-date"
-              date-format="dd.mm.yy"
-              :manual-input="false"
-              size="small"
-              show-icon
-              icon-display="input"
               show-clear
               class="w-full"
             />
@@ -843,15 +791,13 @@
             @click="applyGenerationSettings"
           />
         </div>
-        <Message
+        <AppMessage
           v-if="!previewMode && generationSchedule.monthQuery.isError.value"
           severity="error"
-          size="small"
           :closable="false"
-          :pt="compactMessagePt"
         >
           Не удалось загрузить список сотрудников для выбранного месяца.
-        </Message>
+        </AppMessage>
         <div
           class="relative min-h-0 flex-1 overflow-hidden"
           :aria-busy="
@@ -876,7 +822,7 @@
             </Column>
             <Column header="Шаблон">
               <template #body="{ data }">
-                <Tag
+                <AppTag
                   v-if="
                     generationMode === 'extend'
                       ? data.assignedTemplateName
@@ -888,7 +834,6 @@
                       : data.previousTemplateName
                   "
                   severity="secondary"
-                  :pt="compactTagPt"
                 />
                 <span v-else class="text-xs text-color-secondary">
                   {{ generationMode === "extend" ? "Нет назначения" : "—" }}
@@ -908,17 +853,15 @@
                   v-if="generationAssignments[data.membershipId]"
                   class="flex flex-nowrap justify-end gap-1.5"
                 >
-                  <Tag
+                  <AppTag
                     :value="generationAssignments[data.membershipId]?.templateName"
                     severity="secondary"
-                    :pt="compactTagPt"
                   />
-                  <Tag
+                  <AppTag
                     :value="
                       formatShortDate(generationAssignments[data.membershipId]?.startDate ?? '')
                     "
                     severity="secondary"
-                    :pt="compactTagPt"
                   />
                 </div>
                 <span v-else class="text-xs text-color-secondary">—</span>
@@ -986,13 +929,13 @@
           />
         </div>
       </div>
-    </Drawer>
+    </AppDrawer>
 
-    <Drawer
+    <AppDrawer
       v-model:visible="templateVisible"
       :dismissable="!busy"
       :close-on-escape="!busy"
-      :close-button-props="{ disabled: busy, severity: 'secondary', text: true, rounded: true }"
+      :close-button-props="{ disabled: busy, severity: 'secondary', text: true, rounded: false }"
       position="right"
       class="drawer-size-xs h-screen max-h-screen h-dvh max-h-dvh"
       :pt="{
@@ -1005,20 +948,14 @@
       <template #header="{ class: titleClass }">
         <span :class="[titleClass, 'leading-none']">Шаблоны смен</span>
       </template>
-      <Message
-        v-if="error"
-        severity="error"
-        size="small"
-        :closable="false"
-        :pt="compactMessagePt"
-        >{{ error }}</Message
-      >
+      <AppMessage v-if="error" severity="error" :closable="false">{{ error }}</AppMessage>
       <div
         class="flex min-h-0 w-full max-w-full min-w-0 flex-1 flex-col gap-4 overflow-y-auto pt-1"
       >
         <form class="min-w-0 space-y-3 rounded-lg bg-surface-0" @submit.prevent="saveTemplate">
           <Message
             v-if="duplicateWarningVisible && duplicateTemplate"
+            data-ui-style-exception="message"
             severity="warn"
             size="small"
             :closable="false"
@@ -1046,6 +983,7 @@
             >
             <Message
               v-if="templateDayOptions.length <= 1"
+              data-ui-style-exception="message"
               severity="info"
               size="small"
               :closable="false"
@@ -1125,15 +1063,9 @@
         <div v-if="templateLoading" class="flex min-h-20 items-center justify-center">
           <LoadingIndicator class="w-auto" />
         </div>
-        <Message
-          v-else-if="templateLoadFailed"
-          severity="error"
-          size="small"
-          :closable="false"
-          :pt="compactMessagePt"
-        >
+        <AppMessage v-else-if="templateLoadFailed" severity="error" :closable="false">
           Не удалось загрузить шаблоны. Обновите страницу и попробуйте ещё раз.
-        </Message>
+        </AppMessage>
         <template v-else>
           <Divider class="!my-0" />
           <section
@@ -1156,12 +1088,7 @@
                 :key="template.id"
                 class="flex min-h-8 min-w-0 items-center gap-2 px-1 py-1 hover:bg-[var(--p-datatable-row-hover-background)]"
               >
-                <Tag
-                  :value="template.name"
-                  severity="secondary"
-                  :pt="compactTagPt"
-                  class="shrink-0"
-                />
+                <AppTag :value="template.name" severity="secondary" class="shrink-0" />
                 <div class="flex min-w-0 flex-wrap items-center gap-1">
                   <span
                     v-for="day in template.currentVersion.days"
@@ -1211,7 +1138,7 @@
                 class="flex flex-wrap items-center justify-center gap-2"
                 aria-label="Пример цикла 4 на 2"
               >
-                <Tag value="4|2" severity="secondary" :pt="compactTagPt" />
+                <AppTag value="4|2" severity="secondary" />
                 <div class="flex items-center gap-1" aria-hidden="true">
                   <span
                     v-for="shift in allShiftTypes"
@@ -1235,16 +1162,16 @@
           </section>
         </template>
       </div>
-    </Drawer>
+    </AppDrawer>
 
-    <Dialog
+    <AppDialog
       v-model:visible="templateDeleteVisible"
       modal
       :dismissable-mask="!busy"
       :closable="!busy"
       :close-on-escape="!busy"
       header="Удалить шаблон?"
-      class="w-full max-w-md"
+      class="dialog-size-sm"
       :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
       :draggable="false"
     >
@@ -1276,9 +1203,9 @@
           @click="deleteTemplate"
         />
       </div>
-    </Dialog>
+    </AppDialog>
 
-    <Dialog
+    <AppDialog
       v-model:visible="exportVisible"
       modal
       :dismissable-mask="!exportBusy"
@@ -1290,9 +1217,9 @@
       :draggable="false"
     >
       <div class="space-y-4">
-        <Message v-if="exportError" severity="error" :closable="false" :pt="compactMessagePt">{{
+        <AppMessage v-if="exportError" severity="error" :closable="false">{{
           exportError
-        }}</Message>
+        }}</AppMessage>
         <div class="space-y-2">
           <label for="schedule-export-period" class="text-sm">Месяц</label>
           <Select
@@ -1333,16 +1260,54 @@
           />
         </div>
       </div>
-    </Dialog>
+    </AppDialog>
+    <AppDialog
+      v-model:visible="taskTransfers.visible.value"
+      modal
+      header="Передача рабочих задач"
+      class="dialog-size-sm"
+      :draggable="false"
+      :close-button-props="{ severity: 'secondary', text: true, rounded: false }"
+      :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
+      @hide="taskTransfers.finish(false)"
+    >
+      <div class="space-y-3 pt-2">
+        <AppMessage severity="warn" :closable="false"
+          >Выберите исполнителя для задач сотрудника, чья смена снимается.</AppMessage
+        >
+        <div v-for="item in taskTransfers.transfers.value" :key="item.taskId" class="space-y-1">
+          <p class="text-sm">{{ item.title }}</p>
+          <Select
+            v-model="item.memberId"
+            :options="[
+              { id: 'none', label: 'Оставить без исполнителя' },
+              ...taskTransfers.candidates.value,
+            ]"
+            option-label="label"
+            option-value="id"
+            placeholder="Выберите исполнителя"
+            size="small"
+            class="w-full"
+          />
+        </div>
+        <Button
+          label="Применить"
+          size="small"
+          :disabled="taskTransfers.transfers.value.some((t) => !t.memberId)"
+          @click="taskTransfers.finish(true)"
+        />
+        <Button label="Отмена" size="small" variant="text" @click="taskTransfers.finish(false)" />
+      </div>
+    </AppDialog>
   </section>
 </template>
 
 <script setup lang="ts">
 import ButtonGroup from "primevue/buttongroup";
+import { useScheduleTaskTransfers } from "../composables/useScheduleTaskTransfers";
 import ScheduleLegendPopover from "./ScheduleLegendPopover.vue";
 import { sortByVenueRole } from "~/features/team/utils/venue-role-order";
 import { PREVIEW_TEAM_ROSTER } from "~/utils/preview-team-roster";
-import { compactMessagePt } from "~/utils/primevue-message";
 import type { Workspace } from "~/types/user-workspaces";
 import {
   useSchedule,
@@ -1387,6 +1352,27 @@ const generationSchedule = useSchedule(
   computed(() => generateVisible.value && !previewMode.value),
 );
 const canManage = computed(() => props.workspace.permissions.includes("manage_schedule"));
+const taskTransfers = useScheduleTaskTransfers(
+  props.workspace.company.id,
+  props.workspace.venue.id,
+  props.workspace.permissions.includes("manage_work_tasks"),
+);
+async function saveCellWithTasks(cell: {
+  membershipId: string;
+  date: string;
+  value: ScheduleValue;
+}) {
+  const cells = await taskTransfers.prepare([cell]);
+  if (!cells) throw new Error("Изменение отменено");
+  return schedule.updateCell(cells[0]!);
+}
+async function saveCellsWithTasks(
+  input: Array<{ membershipId: string; date: string; value: ScheduleValue }>,
+) {
+  const cells = await taskTransfers.prepare(input);
+  if (!cells) throw new Error("Изменение отменено");
+  return schedule.updateCells(cells);
+}
 const canEdit = computed(() => canManage.value);
 const busy = ref(false);
 const previewMonthLoading = ref(false);
@@ -1483,13 +1469,6 @@ const allShiftTypes = [
   { label: "Вечер", value: "EVENING" },
   { label: "Ночь", value: "NIGHT" },
 ] as const;
-const timePickerButtonProps = {
-  severity: "secondary" as const,
-  text: true,
-  rounded: true,
-  size: "small" as const,
-};
-const timePickerInputPt = { pcInputText: { root: { inputmode: "text" } } };
 const shiftSettings = ref<ShiftSettingView[]>([]);
 if (previewMode.value) {
   shiftSettings.value = [
@@ -1863,12 +1842,6 @@ const generationTablePt = {
   },
 };
 const weekendBackgroundStyle = { backgroundColor: "var(--p-highlight-background)" };
-const compactTagPt = {
-  root: {
-    style: { fontSize: "0.75rem", padding: "0.125rem 0.375rem" },
-  },
-  label: { style: { fontWeight: "400" } },
-};
 
 function weekday(day: number): string {
   return new Intl.DateTimeFormat("ru-RU", { weekday: "short" })
@@ -2640,7 +2613,7 @@ function saveCellChanges(): void {
       };
       try {
         if (previewMode.value) previewSetCell(cell.membershipId, cell.date, cell.value);
-        else await schedule.updateCell(cell);
+        else await saveCellWithTasks(cell);
         savedValueSignature.value = editValueSignature.value;
       } catch (cause) {
         valueSaveError =
@@ -2702,7 +2675,7 @@ function deleteCellValue(): void {
       value: valueFor("EMPTY"),
     };
     if (previewMode.value) previewSetCell(cell.membershipId, cell.date, cell.value);
-    else await schedule.updateCell(cell);
+    else await saveCellWithTasks(cell);
     cellVisible.value = false;
   });
 }
@@ -2732,7 +2705,7 @@ function saveBulkEdit(): void {
   void run(async () => {
     if (previewMode.value) {
       for (const cell of cells) previewSetCell(cell.membershipId, cell.date, cell.value);
-    } else await schedule.updateCells(cells);
+    } else await saveCellsWithTasks(cells);
     selectedCells.value = [];
     mobileBulkSelectionMode.value = false;
     cellVisible.value = false;
@@ -2756,7 +2729,7 @@ function clearSelectedCells(): void {
   void run(async () => {
     if (previewMode.value) {
       for (const cell of cells) previewSetCell(cell.membershipId, cell.date, cell.value);
-    } else await schedule.updateCells(cells);
+    } else await saveCellsWithTasks(cells);
     selectedCells.value = [];
     mobileBulkSelectionMode.value = false;
     bulkDeleteVisible.value = false;

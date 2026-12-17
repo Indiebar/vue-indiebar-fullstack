@@ -10,19 +10,19 @@
     size="small"
     @click="open"
   />
-  <Dialog
+  <AppDialog
     v-model:visible="visible"
     modal
     header="Поддержка"
     class="dialog-size-md"
     :draggable="false"
-    :close-button-props="{ disabled: sending, severity: 'secondary', text: true, rounded: true }"
+    :close-button-props="{ disabled: sending, severity: 'secondary', text: true, rounded: false }"
     :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
   >
     <form class="space-y-4 pt-2" @submit.prevent="submit">
-      <Message v-if="errorMessage" severity="error" :closable="false" :pt="compactMessagePt">
+      <AppMessage v-if="errorMessage" severity="error" :closable="false">
         {{ errorMessage }}
-      </Message>
+      </AppMessage>
       <Button
         v-if="storageUnavailable && files.length"
         type="button"
@@ -32,9 +32,9 @@
         :loading="sending"
         @click="submit(true)"
       />
-      <Message v-if="accepted" severity="success" :closable="false">
+      <AppMessage v-if="accepted" severity="success" :closable="false">
         Если обращение принято, мы отправили подтверждение на указанный адрес.
-      </Message>
+      </AppMessage>
       <template v-else>
         <FloatLabel variant="on">
           <Select
@@ -136,14 +136,13 @@
         <Button type="submit" label="Отправить обращение" size="small" :loading="sending" />
       </template>
     </form>
-  </Dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 import { ref } from "vue";
 import { identityControllerCsrf } from "@indiebar/api-client/identity";
 import { requestApi } from "~/utils/api-response";
-import { compactMessagePt } from "~/utils/primevue-message";
 
 const maxFiles = 5;
 const maxFileBytes = 10 * 1024 * 1024;

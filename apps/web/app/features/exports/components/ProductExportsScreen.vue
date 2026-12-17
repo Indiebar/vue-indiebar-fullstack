@@ -66,24 +66,17 @@
         />
       </div>
 
-      <Message
-        v-if="!canViewArchive"
-        severity="info"
-        :closable="false"
-        :pt="compactMessagePt"
-        class="mt-5"
-      >
+      <AppMessage v-if="!canViewArchive" severity="info" :closable="false" class="mt-5">
         Архивные карточки не отображаются: у вас нет доступа к архиву.
-      </Message>
-      <Message
+      </AppMessage>
+      <AppMessage
         v-if="productsQuery.isError.value"
         severity="error"
         :closable="false"
-        :pt="compactMessagePt"
         class="mt-5"
       >
         Не удалось загрузить данные. Попробуйте позже.
-      </Message>
+      </AppMessage>
       <div v-else-if="productsQuery.isLoading.value" class="mt-5">
         <LoadingIndicator screen />
       </div>
@@ -110,7 +103,7 @@
             </Column>
             <Column field="type" header="Категория" style="width: 1%; white-space: nowrap">
               <template #body="{ data }">
-                <Tag :value="productTypeLabel(data.type)" severity="secondary" :pt="compactTagPt" />
+                <AppTag :value="productTypeLabel(data.type)" severity="secondary" />
               </template>
             </Column>
             <Column
@@ -120,11 +113,7 @@
             />
             <Column field="status" header="Статус" style="width: 1%; white-space: nowrap">
               <template #body="{ data }">
-                <Tag
-                  :value="productStatusLabel(data)"
-                  :severity="productStatusSeverity(data)"
-                  :pt="compactTagPt"
-                />
+                <AppTag :value="productStatusLabel(data)" :severity="productStatusSeverity(data)" />
               </template>
             </Column>
           </DataTable>
@@ -183,7 +172,6 @@ import type {
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { useProductExports } from "../composables/useProductExports";
 import { requestApi } from "~/utils/api-response";
-import { compactMessagePt } from "~/utils/primevue-message";
 import IconField from "primevue/iconfield";
 import InputIcon from "primevue/inputicon";
 import ProductExportProgressDialog from "./ProductExportProgressDialog.vue";
@@ -219,10 +207,6 @@ const statusOptions = computed<{ label: string; value: ExportProductStatus }[]>(
   { label: "Проработка", value: "IN_DEVELOPMENT" as const },
   ...(canViewArchive.value ? [{ label: "В архиве", value: "ARCHIVED" as const }] : []),
 ]);
-const compactTagPt = {
-  root: { style: { fontSize: "0.75rem", padding: "0.125rem 0.375rem" } },
-  label: { style: { fontWeight: "400" } },
-};
 const exportTablePt = {
   root: {
     style: {

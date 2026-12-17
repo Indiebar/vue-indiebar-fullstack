@@ -1,6 +1,6 @@
 <template>
   <div v-if="showUpdatePrompt" class="fixed inset-x-4 top-24 z-50 mx-auto max-w-2xl">
-    <Message severity="info" :closable="true" @close="dismissUpdate">
+    <AppMessage severity="info" :closable="true" @close="dismissUpdate">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <span>
           {{
@@ -17,7 +17,7 @@
           @click="applyUpdate"
         />
       </div>
-    </Message>
+    </AppMessage>
   </div>
 </template>
 

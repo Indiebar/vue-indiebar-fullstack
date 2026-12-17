@@ -3,7 +3,7 @@
     <LoadingIndicator screen />
   </div>
   <div v-else-if="errorMessage" class="w-full pt-8">
-    <Message severity="error" :closable="false" :pt="compactMessagePt">{{ errorMessage }}</Message>
+    <AppMessage severity="error" :closable="false">{{ errorMessage }}</AppMessage>
   </div>
   <WorkspaceShell
     v-else-if="workspace && currentUser"
@@ -47,15 +47,9 @@
           <label for="archive-type-filter" class="text-xs">Тип продукции</label>
         </FloatLabel>
       </div>
-      <Message
-        v-if="listQuery.isError.value"
-        severity="error"
-        :closable="false"
-        :pt="compactMessagePt"
-        class="mt-5"
-      >
+      <AppMessage v-if="listQuery.isError.value" severity="error" :closable="false" class="mt-5">
         Не удалось загрузить архив. Попробуйте обновить страницу.
-      </Message>
+      </AppMessage>
       <div v-else-if="listQuery.isLoading.value" class="mt-5">
         <LoadingIndicator screen />
       </div>
@@ -85,10 +79,9 @@
               :pt="archiveColumnPt"
             >
               <template #body="{ data }">
-                <Tag
+                <AppTag
                   :value="productTypeLabels[data.type as keyof typeof productTypeLabels]"
                   severity="secondary"
-                  :pt="compactTagPt"
                 />
               </template>
             </Column>
@@ -138,7 +131,6 @@ import { useVenueWorkspace } from "~/features/workspace/composables/useVenueWork
 import { useProductArchive, type ArchiveItem } from "../composables/useProductArchive";
 import ArchiveProductDrawer from "./ArchiveProductDrawer.vue";
 import { productTypeLabels } from "../product-links";
-import { compactMessagePt } from "~/utils/primevue-message";
 import IconField from "primevue/iconfield";
 import InputIcon from "primevue/inputicon";
 import { paginatorCurrentPageReportTemplate, responsivePaginatorTemplate } from "~/utils/paginator";
@@ -191,10 +183,6 @@ const pageItems = computed(() =>
   archiveItems.value.slice(first.value, first.value + pageSize.value),
 );
 const selectedProductId = computed(() => props.selectedProductId);
-const compactTagPt = {
-  root: { style: { fontSize: "0.75rem", padding: "0.125rem 0.375rem" } },
-  label: { style: { fontWeight: "400" } },
-};
 const archiveTablePt = {
   root: {
     style: {

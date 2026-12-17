@@ -37,6 +37,7 @@ enum PermissionCode {
   VIEW_HISTORY
   VIEW_SCHEDULE
   MANAGE_SCHEDULE
+  MANAGE_WORK_TASKS
 }
 
 enum VenueStatus {
@@ -114,6 +115,7 @@ model CompanySlugAlias {
 }
 
 model Venue {
+  timeZone                String                          @default("Europe/Moscow")
   id                      String                          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   companyId               String                          @db.Uuid
   name                    String
@@ -139,6 +141,7 @@ model Venue {
   schedules               Schedule[]
   scheduleShiftSettings   VenueScheduleShiftSetting[]
   personalReminders       VenuePersonalReminder[]
+  workTasks               WorkTask[]
   announcements           VenueAnnouncement[]
   checklists              VenueChecklist[]
   slugAliases             VenueSlugAlias[]

@@ -95,8 +95,8 @@
           >
             <span class="roster-name-compact min-w-0 truncate">{{ employee.compactName }}</span>
             <span class="roster-name-full min-w-0 truncate">{{ employee.name }}</span>
-            <Tag :value="employee.role" severity="secondary" :pt="compactTagPt" />
-            <Tag :value="employee.shift" severity="secondary" :pt="compactTagPt" />
+            <AppTag :value="employee.role" severity="secondary" />
+            <AppTag :value="employee.shift" severity="secondary" />
             <span class="roster-hours hidden text-right text-xs tabular-nums md:block">{{
               employee.hours
             }}</span>
@@ -229,17 +229,15 @@
               <div class="mb-1 flex min-w-0 items-center justify-between gap-2">
                 <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                   <p class="break-words text-sm font-semibold">{{ announcement.title }}</p>
-                  <Tag
+                  <AppTag
                     v-if="announcement.eventDate"
                     :value="announcement.eventDate"
                     severity="secondary"
-                    :pt="compactTagPt"
                   />
-                  <Tag
+                  <AppTag
                     v-if="announcement.eventTime"
                     :value="announcement.eventTime"
                     severity="secondary"
-                    :pt="compactTagPt"
                   />
                 </div>
                 <div class="flex shrink-0 items-center gap-1" aria-hidden="true">
@@ -279,11 +277,6 @@ import IconField from "primevue/iconfield";
 import InputIcon from "primevue/inputicon";
 
 defineOptions({ name: "PublicHomeDemo" });
-
-const compactTagPt = {
-  root: { style: { fontSize: "0.75rem", padding: "0.125rem 0.375rem" } },
-  label: { style: { fontWeight: "400" } },
-};
 
 const roster = [
   {

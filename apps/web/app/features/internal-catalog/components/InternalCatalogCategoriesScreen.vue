@@ -11,15 +11,21 @@
     </header>
 
     <LoadingIndicator v-if="loadingSession" screen />
-    <Message v-else-if="!authorized" severity="error" :closable="false">
+    <AppMessage v-else-if="!authorized" severity="error" :closable="false">
       Нет разрешения на управление глобальным каталогом.
-    </Message>
+    </AppMessage>
     <LoadingIndicator v-else-if="categories.categoriesQuery.isLoading.value" screen />
-    <Message v-else-if="categories.categoriesQuery.error.value" severity="error" :closable="false">
+    <AppMessage
+      v-else-if="categories.categoriesQuery.error.value"
+      severity="error"
+      :closable="false"
+    >
       {{ errorMessage(categories.categoriesQuery.error.value) }}
-    </Message>
+    </AppMessage>
     <div v-else class="space-y-6">
-      <Message v-if="actionError" severity="error" :closable="false">{{ actionError }}</Message>
+      <AppMessage v-if="actionError" severity="error" :closable="false">{{
+        actionError
+      }}</AppMessage>
 
       <form
         class="grid gap-3 rounded-lg border border-surface p-4 sm:grid-cols-[1fr_1fr_auto]"
@@ -55,11 +61,11 @@
                 <span class="font-medium"
                   >{{ category.parentCode ? "↳ " : "" }}{{ category.name }}</span
                 >
-                <Tag
+                <AppTag
                   :value="category.isActive ? 'Активна' : 'Неактивна'"
                   :severity="category.isActive ? 'success' : 'secondary'"
                 />
-                <Tag v-if="category.code === 'other'" value="Системная" severity="info" />
+                <AppTag v-if="category.code === 'other'" value="Системная" severity="info" />
               </div>
               <span class="mt-1 block text-xs text-color-secondary">{{ category.code }}</span>
             </div>

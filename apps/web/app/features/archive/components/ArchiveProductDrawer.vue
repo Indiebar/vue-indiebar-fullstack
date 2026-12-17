@@ -1,5 +1,5 @@
 <template>
-  <Drawer
+  <AppDrawer
     :visible="visible"
     dismissable
     position="right"
@@ -17,25 +17,15 @@
           >{{ product?.name ?? "Карточка продукта" }}</span
         >
         <div class="flex max-w-full flex-wrap items-center gap-2 sm:contents">
-          <Tag
-            v-if="product"
-            :value="productTypeLabels[product.type]"
-            severity="secondary"
-            :pt="compactTagPt"
-          />
-          <Tag
-            v-if="product?.category"
-            :value="product.category"
-            severity="secondary"
-            :pt="compactTagPt"
-          />
-          <Tag v-if="product" value="В архиве" severity="secondary" :pt="compactTagPt" />
+          <AppTag v-if="product" :value="productTypeLabels[product.type]" severity="secondary" />
+          <AppTag v-if="product?.category" :value="product.category" severity="secondary" />
+          <AppTag v-if="product" value="В архиве" severity="secondary" />
         </div>
       </div>
     </template>
-    <Message v-if="cardQuery.isError.value" severity="error" :closable="false">
+    <AppMessage v-if="cardQuery.isError.value" severity="error" :closable="false">
       Карточка не найдена или недоступна в этом заведении.
-    </Message>
+    </AppMessage>
     <LoadingIndicator v-else-if="cardQuery.isLoading.value" />
     <article v-else-if="product" class="flex min-h-0 flex-1 flex-col gap-3">
       <div class="min-h-0 flex-1 overflow-y-auto">
@@ -235,7 +225,7 @@
         />
       </div>
     </article>
-  </Drawer>
+  </AppDrawer>
 </template>
 
 <script setup lang="ts">
@@ -270,10 +260,6 @@ const canDeletePermanently = computed(() =>
   props.workspace.permissions.includes("delete_products_permanently"),
 );
 const basePath = computed(() => venueRoute(props.workspace));
-const compactTagPt = {
-  root: { style: { fontSize: "0.75rem", padding: "0.125rem 0.375rem" } },
-  label: { style: { fontWeight: "400" } },
-};
 const cardPt = { body: { class: "!p-0" }, content: { class: "!p-0" } };
 const sectionHeadingStyle = { backgroundColor: "var(--p-surface-50)" };
 const sectionMarkerStyle = { backgroundColor: "var(--p-primary-color)" };

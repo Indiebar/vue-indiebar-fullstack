@@ -46,7 +46,7 @@
           <Column field="category" header="Категория" />
           <Column field="status" header="Статус">
             <template #body="{ data }">
-              <Tag :value="data.status" severity="success" :pt="compactTagPt" />
+              <AppTag :value="data.status" severity="success" />
             </template>
           </Column>
         </DataTable>
@@ -329,11 +329,6 @@ const cocktailTablePt = {
       borderBottom: "1px solid var(--p-content-border-color)",
     },
   },
-};
-
-const compactTagPt = {
-  root: { style: { fontSize: "0.75rem", padding: "0.125rem 0.375rem" } },
-  label: { style: { fontWeight: "400" } },
 };
 </script>
 

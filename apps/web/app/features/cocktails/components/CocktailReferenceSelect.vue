@@ -40,15 +40,9 @@
               />
               <label :for="`${inputId}-new-value`" class="text-xs">Новое значение</label>
             </FloatLabel>
-            <Message
-              v-if="errorMessage"
-              severity="error"
-              size="small"
-              :closable="false"
-              :pt="compactMessagePt"
-            >
+            <AppMessage v-if="errorMessage" severity="error" :closable="false">
               {{ errorMessage }}
-            </Message>
+            </AppMessage>
             <div class="flex w-full min-w-0 flex-wrap justify-end gap-2">
               <Button
                 label="Отмена"
@@ -85,7 +79,6 @@ import type {
   ProductsControllerCreateReferenceValueMutationBody as CreateLocalReferenceValueDto,
   ReferenceValueResponseDto,
 } from "@indiebar/api-client";
-import { compactMessagePt } from "~/utils/primevue-message";
 import {
   keepPrimeVueOverlayOpenOnScroll,
   keepPrimeVueOverlayWithinDrawer,

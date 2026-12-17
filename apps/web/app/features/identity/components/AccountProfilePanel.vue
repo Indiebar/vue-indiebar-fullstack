@@ -5,7 +5,7 @@
       <h1 class="text-xl mt-2 font-semibold">Профиль</h1>
     </header>
 
-    <Message v-if="showInstallAction" severity="info" :closable="false">
+    <AppMessage v-if="showInstallAction" severity="info" :closable="false">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <span>Установите IndieBar как приложение на это устройство.</span>
         <div class="flex flex-wrap gap-2">
@@ -26,11 +26,11 @@
           />
         </div>
       </div>
-    </Message>
+    </AppMessage>
 
-    <Message v-if="installError" severity="error" :closable="false">
+    <AppMessage v-if="installError" severity="error" :closable="false">
       {{ installError }}
-    </Message>
+    </AppMessage>
 
     <section class="rounded-xl border border-zinc-200 bg-white p-5">
       <h2 class="text-base font-semibold">Учётная запись</h2>
@@ -61,7 +61,7 @@
           </p>
           <ul class="mt-3 flex flex-wrap gap-2" :aria-label="`Права: ${workplace.venue.name}`">
             <li v-for="permission in workplace.permissions" :key="permission">
-              <Tag :value="permissionLabels[permission] ?? permission" severity="secondary" />
+              <AppTag :value="permissionLabels[permission] ?? permission" severity="secondary" />
             </li>
           </ul>
         </li>
@@ -101,9 +101,9 @@
           @click="$emit('logout-all')"
         />
       </div>
-      <Message v-if="errorMessage" severity="error" :closable="false" class="mt-4">
+      <AppMessage v-if="errorMessage" severity="error" :closable="false" class="mt-4">
         {{ errorMessage }}
-      </Message>
+      </AppMessage>
     </section>
   </section>
 </template>

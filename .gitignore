@@ -5,7 +5,11 @@
 
 # Локальные инструкции и настройки агентов
 AGENTS.md
-.agents/
+.agents/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/indiebar-git-delivery/
+!.agents/skills/indiebar-orchestration/
 .codex/
 
 **/node_modules/

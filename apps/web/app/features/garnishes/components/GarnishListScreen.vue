@@ -1,7 +1,7 @@
 <template>
   <div v-if="loading" class="w-full pt-8"><LoadingIndicator screen /></div>
   <div v-else-if="errorMessage" class="w-full pt-8">
-    <Message severity="error" :closable="false" :pt="compactMessagePt">{{ errorMessage }}</Message>
+    <AppMessage severity="error" :closable="false">{{ errorMessage }}</AppMessage>
   </div>
   <WorkspaceShell
     v-else-if="workspace && currentUser"
@@ -62,13 +62,8 @@
           />
         </div>
       </div>
-      <Message
-        v-if="listQuery.isError.value"
-        severity="error"
-        :closable="false"
-        :pt="compactMessagePt"
-        class="mt-5"
-        >Не удалось загрузить гарниры. Попробуйте обновить страницу.</Message
+      <AppMessage v-if="listQuery.isError.value" severity="error" :closable="false" class="mt-5"
+        >Не удалось загрузить гарниры. Попробуйте обновить страницу.</AppMessage
       >
       <div v-else-if="listQuery.isLoading.value" class="mt-5"><LoadingIndicator screen /></div>
       <div v-else-if="garnishes.length" class="mt-5 min-w-0">
@@ -96,10 +91,11 @@
               body-class="px-2"
               :pt="columnPt"
               ><template #body="{ data }"
-                ><Tag
+                ><AppTag
                   :value="data.workflowStatus === 'IN_DEVELOPMENT' ? 'Проработка' : 'Активен'"
-                  :severity="data.workflowStatus === 'IN_DEVELOPMENT' ? 'warn' : 'success'"
-                  :pt="compactTagPt" /></template
+                  :severity="
+                    data.workflowStatus === 'IN_DEVELOPMENT' ? 'warn' : 'success'
+                  " /></template
             ></Column>
             <Column
               v-if="hasActions"
@@ -213,7 +209,6 @@ import { useVenueWorkspace } from "~/features/workspace/composables/useVenueWork
 import GarnishFormDrawer from "./GarnishFormDrawer.vue";
 import GarnishCardDrawer from "./GarnishCardDrawer.vue";
 import { useGarnishes } from "../composables/useGarnishes";
-import { compactMessagePt } from "~/utils/primevue-message";
 import IconField from "primevue/iconfield";
 import InputIcon from "primevue/inputicon";
 import ArchiveActionButton from "~/features/archive/components/ArchiveActionButton.vue";
@@ -279,10 +274,6 @@ const workflowStatusOptions = [
   { label: "Активен", value: "ACTIVE" },
   { label: "Проработка", value: "IN_DEVELOPMENT" },
 ];
-const compactTagPt = {
-  root: { style: { fontSize: "0.75rem", padding: "0.125rem 0.375rem" } },
-  label: { style: { fontWeight: "400" } },
-};
 const paginatorPt = {
   root: {
     class: "mobile-single-row-paginator !flex-nowrap gap-1 border-0 bg-transparent p-0 text-sm",

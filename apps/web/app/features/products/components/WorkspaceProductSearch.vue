@@ -1,15 +1,11 @@
 <template>
-  <section v-if="mode === 'home'" ref="homeSearchRef" class="relative z-30 w-full min-w-0">
-    <SearchFields v-model:search-text="searchText" @focus="homeResultsVisible = true" />
-    <SearchResults
-      preview-enabled
-      overlay
+  <section v-if="mode === 'home'" class="relative z-30 w-full min-w-0">
+    <HomeProductSearch
+      v-model:search-text="searchText"
       :items="visibleItems"
       :loading="showLoading"
-      :active="searchText.trim().length >= 2 && homeResultsVisible"
       :error="productQuery.isError.value"
       :ready="isQueryCurrent"
-      :categories="page?.categories ?? []"
       @select="selectResult"
     />
   </section>
@@ -23,7 +19,7 @@
       size="small"
       @click="drawerVisible = true"
     />
-    <Drawer
+    <AppDrawer
       v-model:visible="drawerVisible"
       dismissable
       header="Поиск"
@@ -42,10 +38,9 @@
         :active="searchText.trim().length >= 2"
         :error="productQuery.isError.value"
         :ready="isQueryCurrent"
-        :categories="page?.categories ?? []"
         @select="selectResult"
       />
-    </Drawer>
+    </AppDrawer>
   </template>
 
   <CocktailCardDrawer
@@ -109,7 +104,7 @@
 </template>
 
 <script setup lang="ts">
-import { defineAsyncComponent, computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { defineAsyncComponent, computed, ref, watch } from "vue";
 import type { Workspace } from "~/types/user-workspaces";
 import {
   useWorkspaceProductSearch,
@@ -120,6 +115,7 @@ import type { CocktailCardResponseDto } from "~/features/cocktails/composables/u
 import type { PreparationCardResponseDto } from "~/features/preparations/composables/usePreparations";
 import type { GarnishCardResponseDto } from "~/features/garnishes/composables/useGarnishes";
 import SearchFields from "./WorkspaceProductSearchFields.vue";
+import HomeProductSearch from "./HomeProductSearch.vue";
 import SearchResults from "./WorkspaceProductSearchResults.vue";
 import { venueRoute } from "~/utils/workspace-route";
 
@@ -129,8 +125,6 @@ const props = withDefaults(defineProps<{ workspace: Workspace; mode?: "home" | "
 const { debouncedSearch, productQuery, searchText } = useWorkspaceProductSearch(
   () => props.workspace,
 );
-const homeSearchRef = ref<HTMLElement | null>(null);
-const homeResultsVisible = ref(false);
 const drawerVisible = ref(false);
 const previewItem = ref<WorkspaceSearchItem | null>(null);
 const editingProduct = ref<
@@ -154,24 +148,6 @@ const showLoading = computed(
   () =>
     searchText.value.trim().length >= 2 && (!isQueryCurrent.value || productQuery.isFetching.value),
 );
-watch(searchText, (value) => {
-  homeResultsVisible.value = value.trim().length >= 2;
-});
-
-function handleOutsidePointerDown(event: PointerEvent): void {
-  if (
-    props.mode === "home" &&
-    homeResultsVisible.value &&
-    event.target instanceof Node &&
-    !homeSearchRef.value?.contains(event.target)
-  ) {
-    homeResultsVisible.value = false;
-  }
-}
-
-onMounted(() => document.addEventListener("pointerdown", handleOutsidePointerDown));
-onBeforeUnmount(() => document.removeEventListener("pointerdown", handleOutsidePointerDown));
-
 function selectResult(item: WorkspaceSearchItem): void {
   if (
     item.scope === "VENUE" &&

@@ -14,11 +14,11 @@
       <InternalAccountMenu :auth="auth" />
     </header>
 
-    <Message v-if="!canAccess" severity="error" :closable="false">
+    <AppMessage v-if="!canAccess" severity="error" :closable="false">
       {{
         auth.state.user ? "У вас нет доступа к очереди поддержки." : "Внутренняя сессия недоступна."
       }}
-    </Message>
+    </AppMessage>
     <section
       v-else
       class="grid h-[calc(100dvh-7.5rem)] min-h-0 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]"
@@ -110,9 +110,9 @@
         </div>
 
         <LoadingIndicator v-if="queue.queueQuery.isLoading.value" screen />
-        <Message v-else-if="queue.queueQuery.isError.value" severity="error" :closable="false">
+        <AppMessage v-else-if="queue.queueQuery.isError.value" severity="error" :closable="false">
           {{ queueLoadErrorMessage }}
-        </Message>
+        </AppMessage>
         <div
           v-else-if="!items.length"
           class="rounded-lg border border-dashed border-surface p-6 text-center"
@@ -182,11 +182,7 @@
               body-class="whitespace-nowrap"
             >
               <template #body="{ data }">
-                <Tag
-                  :value="statusLabel(data.status)"
-                  :severity="statusSeverity(data.status)"
-                  :pt="compactTagPt"
-                />
+                <AppTag :value="statusLabel(data.status)" :severity="statusSeverity(data.status)" />
               </template>
             </Column>
           </DataTable>
@@ -234,8 +230,8 @@
             />
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex min-w-0 flex-wrap items-center gap-2 pt-2">
-                <Tag :value="selected.publicNumber" severity="secondary" :pt="detailTagPt" />
-                <Tag :value="reasonLabel(selected.reason)" severity="secondary" :pt="detailTagPt" />
+                <AppTag :value="selected.publicNumber" severity="secondary" />
+                <AppTag :value="reasonLabel(selected.reason)" severity="secondary" />
               </div>
               <div class="flex items-center gap-2 pt-2">
                 <FloatLabel variant="on">
@@ -256,16 +252,9 @@
           </div>
         </template>
         <template #content>
-          <Message
-            v-if="actionError"
-            severity="error"
-            size="small"
-            :closable="false"
-            :pt="compactMessagePt"
-            class="mb-3 shrink-0"
-          >
+          <AppMessage v-if="actionError" severity="error" :closable="false" class="mb-3 shrink-0">
             {{ actionError }}
-          </Message>
+          </AppMessage>
           <div
             ref="detailsContent"
             class="relative flex min-h-0 flex-1 flex-col"
@@ -378,9 +367,9 @@
               </div>
             </dl>
 
-            <Message v-if="hasActiveGrant" severity="warn" :closable="false" class="mt-3">
+            <AppMessage v-if="hasActiveGrant" severity="warn" :closable="false" class="mt-3">
               Сначала отзовите временный доступ, чтобы закрыть обращение.
-            </Message>
+            </AppMessage>
             <Divider class="!my-5 shrink-0" />
             <section
               ref="chatPanel"
@@ -526,15 +515,9 @@
                     />
                   </li>
                 </ul>
-                <Message
-                  v-if="replyStorageUnavailable"
-                  severity="error"
-                  size="small"
-                  :closable="false"
-                  :pt="compactMessagePt"
-                >
+                <AppMessage v-if="replyStorageUnavailable" severity="error" :closable="false">
                   Не удалось загрузить вложения. Ответ не отправлен.
-                </Message>
+                </AppMessage>
                 <div class="flex flex-wrap justify-end gap-2">
                   <Button
                     label="Прикрепить файл"
@@ -589,7 +572,7 @@
         Выберите обращение.
       </p>
     </section>
-    <Dialog
+    <AppDialog
       v-model:visible="closeConfirmationVisible"
       modal
       header="Закрыть обращение?"
@@ -622,7 +605,7 @@
           />
         </div>
       </div>
-    </Dialog>
+    </AppDialog>
   </main>
 </template>
 
@@ -634,7 +617,6 @@ import InternalAccountMenu from "~/features/internal-auth/components/InternalAcc
 import { useInternalAuth } from "~/features/internal-auth/composables/useInternalAuth";
 import { useInternalSupportQueue } from "../composables/useInternalSupportQueue";
 import { ApiRequestError } from "~/utils/api-response";
-import { compactMessagePt } from "~/utils/primevue-message";
 import { paginatorCurrentPageReportTemplate } from "~/utils/paginator";
 
 defineOptions({ name: "InternalSupportScreen" });
@@ -758,14 +740,6 @@ const supportQueueTablePt = {
       "aria-selected": request?.id === selectedId.value,
     };
   },
-};
-const compactTagPt = {
-  root: { style: { fontSize: "0.75rem", padding: "0.125rem 0.375rem" } },
-  label: { style: { fontWeight: "400" } },
-};
-const detailTagPt = {
-  root: { style: { fontSize: "0.75rem", padding: "0.125rem 0.375rem" } },
-  label: { style: { fontWeight: "600" } },
 };
 const canAccess = computed(() =>
   Boolean(auth.state.user?.permissions.includes("support_requests")),

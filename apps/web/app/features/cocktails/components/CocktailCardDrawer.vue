@@ -1,5 +1,5 @@
 <template>
-  <Drawer
+  <AppDrawer
     :visible="visible"
     dismissable
     position="right"
@@ -23,31 +23,24 @@
           >{{ cocktail?.name ?? "Карточка коктейля" }}</span
         >
         <div class="flex max-w-full flex-wrap items-center gap-2 sm:contents">
-          <Tag
+          <AppTag
             v-for="category in cocktail?.categories ?? []"
             :key="category.id"
             :value="category.label"
             severity="secondary"
-            :pt="compactTagPt"
           />
-          <Tag
+          <AppTag
             v-if="cocktail"
             :value="cocktail.workflowStatus === 'IN_DEVELOPMENT' ? 'Проработка' : 'Активен'"
             :severity="cocktail.workflowStatus === 'IN_DEVELOPMENT' ? 'warn' : 'success'"
-            :pt="compactTagPt"
           />
         </div>
       </div>
     </template>
 
-    <Message
-      v-if="cocktailQuery.isError.value"
-      severity="error"
-      :closable="false"
-      :pt="compactMessagePt"
-    >
+    <AppMessage v-if="cocktailQuery.isError.value" severity="error" :closable="false">
       Коктейль не найден или недоступен в этом заведении.
-    </Message>
+    </AppMessage>
     <LoadingIndicator v-else-if="cocktailQuery.isLoading.value" />
     <article v-else-if="cocktail" class="flex min-h-0 flex-1 flex-col gap-3">
       <div class="min-h-0 flex-1 overflow-y-auto">
@@ -188,7 +181,7 @@
         @deleted="emit('deleted', $event)"
       />
     </article>
-  </Drawer>
+  </AppDrawer>
 </template>
 
 <script setup lang="ts">
@@ -196,7 +189,6 @@ import { computed } from "vue";
 import type { Workspace } from "~/types/user-workspaces";
 import { useCocktails, type CocktailCardResponseDto } from "../composables/useCocktails";
 import ProductCardActions from "~/features/products/components/ProductCardActions.vue";
-import { compactMessagePt } from "~/utils/primevue-message";
 
 const props = defineProps<{
   visible: boolean;
@@ -229,10 +221,6 @@ const canArchive = computed(
 const canDeletePermanently = computed(
   () => !props.readOnly && props.workspace.permissions.includes("delete_products_permanently"),
 );
-const compactTagPt = {
-  root: { style: { fontSize: "0.75rem", padding: "0.125rem 0.375rem" } },
-  label: { style: { fontWeight: "400" } },
-};
 const cocktailCardPt = {
   body: { class: "!p-0" },
   content: { class: "!p-0" },

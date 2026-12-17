@@ -7,23 +7,23 @@
       <div v-if="identity.sessionState.value === 'loading'" class="mt-8">
         <LoadingIndicator screen />
       </div>
-      <Message
+      <AppMessage
         v-else-if="!identity.currentUser.value"
         severity="error"
         :closable="false"
         class="mt-8"
       >
         Войдите в аккаунт инициатора закрытия, чтобы открыть результат.
-      </Message>
+      </AppMessage>
       <LoadingIndicator v-else-if="operationQuery.isLoading.value" screen />
-      <Message
+      <AppMessage
         v-else-if="operationQuery.isError.value"
         severity="error"
         :closable="false"
         class="mt-8"
       >
         Операция недоступна. Проверьте аккаунт и адрес страницы.
-      </Message>
+      </AppMessage>
       <section v-else-if="operation" class="mt-8 rounded-xl border border-surface bg-surface-0 p-6">
         <p class="text-sm font-medium text-primary">Операция закрытия</p>
         <h1 class="text-xl mt-2 font-semibold">
@@ -37,25 +37,25 @@
           {{ operationStatusText }}
           <span v-if="operation.closedAt"> · {{ formatDate(operation.closedAt) }}</span>
         </p>
-        <Message v-if="!operation.export" severity="info" :closable="false" class="mt-5">
+        <AppMessage v-if="!operation.export" severity="info" :closable="false" class="mt-5">
           Для этой операции выгрузка не запрашивалась.
-        </Message>
-        <Message
+        </AppMessage>
+        <AppMessage
           v-else-if="operation.export.status === 'EXPIRED'"
           severity="warn"
           :closable="false"
           class="mt-5"
         >
           Срок хранения выгрузки завершён.
-        </Message>
-        <Message
+        </AppMessage>
+        <AppMessage
           v-else-if="operation.export.status === 'FAILED'"
           severity="error"
           :closable="false"
           class="mt-5"
         >
           Не удалось сформировать выгрузку.
-        </Message>
+        </AppMessage>
         <div
           v-else-if="operation.export.status === 'READY'"
           class="mt-5 flex flex-wrap items-center gap-3"
@@ -70,9 +70,9 @@
             Файл хранится до {{ formatDate(operation.export.expiresAt) }}
           </span>
         </div>
-        <Message v-if="errorMessage" severity="error" :closable="false" class="mt-4">
+        <AppMessage v-if="errorMessage" severity="error" :closable="false" class="mt-4">
           {{ errorMessage }}
-        </Message>
+        </AppMessage>
       </section>
     </section>
   </main>

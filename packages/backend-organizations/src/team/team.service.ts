@@ -592,13 +592,14 @@ export class TeamService {
     venueId: string,
     membershipId: string,
     terminationDateInput: string,
+    taskTransfers?: Array<{ taskId: string; memberId: string | null }>,
   ): Promise<{ accepted: true }> {
     const terminationDate = parseDate(terminationDateInput);
     await this.database.$transaction(async (transaction) => {
       const lockedVenues = await transaction.$queryRaw<Array<{ id: string }>>`
         SELECT "id" FROM "venues"
         WHERE "id" = ${venueId}::uuid AND "companyId" = ${companyId}::uuid AND "status" = 'ACTIVE'
-        FOR UPDATE
+        FOR NO KEY UPDATE
       `;
       if (!lockedVenues.length) throw new NotFoundException("Команда не найдена");
       const venue = await transaction.venue.findFirst({
@@ -672,6 +673,71 @@ export class TeamService {
       });
       if (!actorPermissions.includes("manage_team")) {
         throw new ForbiddenException("У вас нет доступа к управлению этой командой");
+      }
+      await transaction.$queryRaw`SELECT id FROM work_tasks WHERE "companyId" = ${companyId}::uuid AND "venueId" = ${venueId}::uuid AND status = 'OPEN' ORDER BY id FOR UPDATE`;
+      const tasks = await transaction.workTask.findMany({
+        where: {
+          companyId,
+          venueId,
+          status: "OPEN",
+          deletedAt: null,
+          assignment: "MEMBERS",
+          dueDate: { gte: terminationDate },
+          recipients: { some: { memberId: target.id, completedAt: null } },
+        },
+      });
+      if (tasks.length && !actorPermissions.includes("manage_work_tasks"))
+        throw new ForbiddenException(
+          "Для передачи рабочих задач требуется право управления задачами",
+        );
+      for (const task of tasks) {
+        const choice = taskTransfers?.find((item) => item.taskId === task.id);
+        if (!choice)
+          throw new ConflictException("Передайте рабочие задачи сотрудника или снимите назначение");
+        if (choice.memberId) {
+          const replacement = await transaction.venueMembership.findFirst({
+            where: {
+              id: choice.memberId,
+              companyId,
+              venueId,
+              endedOn: null,
+              role: { in: ["BARTENDER", "SENIOR_BARTENDER", "BARBACK", "TRAINEE"] },
+            },
+          });
+          if (!replacement || replacement.id === target.id)
+            throw new ConflictException("Недоступный исполнитель задачи");
+          await transaction.workTaskRecipient.upsert({
+            where: { taskId_memberId: { taskId: task.id, memberId: replacement.id } },
+            create: { taskId: task.id, memberId: replacement.id },
+            update: {},
+          });
+        }
+        await transaction.workTaskRecipient.deleteMany({
+          where: { taskId: task.id, memberId: target.id, completedAt: null },
+        });
+        await transaction.workTaskEvent.create({
+          data: {
+            taskId: task.id,
+            actorId,
+            kind: "transfer",
+            data: { previousMemberId: target.id, memberId: choice.memberId },
+          },
+        });
+        await transaction.auditEvent.create({
+          data: {
+            eventType: "work_task.transfer",
+            actorType: "USER",
+            actorId,
+            companyId,
+            venueId,
+            entityType: "work_task",
+            entityId: task.id,
+            metadata: {
+              name: task.title,
+              changes: [target.id + " → " + (choice.memberId ?? "Без исполнителя")],
+            },
+          },
+        });
       }
       const rolePeriod = target.rolePeriods.find(
         (period) =>

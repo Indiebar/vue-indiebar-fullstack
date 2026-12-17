@@ -20,6 +20,7 @@ export const permissionCatalog = {
   view_history: "Просмотр истории действий",
   view_schedule: "Просмотр графика сотрудников",
   manage_schedule: "Управление графиком сотрудников",
+  manage_work_tasks: "Управление рабочими задачами",
 } as const;
 
 export type PermissionCode = keyof typeof permissionCatalog;
@@ -40,6 +41,7 @@ export const VENUE_PERMISSION_CODES = [
   "manage_venue",
   "view_schedule",
   "manage_schedule",
+  "manage_work_tasks",
 ] as const satisfies readonly PermissionCode[];
 
 export const DELEGATABLE_PERMISSION_CODES = [
@@ -49,6 +51,7 @@ export const DELEGATABLE_PERMISSION_CODES = [
   "export_data",
   "invite_employees",
   "manage_schedule",
+  "manage_work_tasks",
 ] as const satisfies readonly PermissionCode[];
 
 const READ_PERMISSIONS: PermissionCode[] = [
@@ -70,6 +73,7 @@ export const FULL_VENUE_MANAGEMENT_PERMISSIONS: PermissionCode[] = [
   "create_venues",
   "manage_venue",
   "manage_schedule",
+  "manage_work_tasks",
 ];
 export const BAR_MANAGER_PERMISSIONS: PermissionCode[] = [
   ...FULL_VENUE_MANAGEMENT_PERMISSIONS,

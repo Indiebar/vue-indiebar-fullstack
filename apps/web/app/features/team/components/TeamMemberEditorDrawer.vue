@@ -1,8 +1,8 @@
 <template>
-  <Drawer
+  <AppDrawer
     v-model:visible="visible"
     :dismissable="!busy"
-    :close-button-props="{ disabled: busy, severity: 'secondary', text: true, rounded: true }"
+    :close-button-props="{ disabled: busy, severity: 'secondary', text: true, rounded: false }"
     position="right"
     class="drawer-size-sm"
     :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
@@ -12,15 +12,9 @@
     </template>
     <template v-if="member">
       <div class="space-y-3">
-        <Message
-          v-if="roleChanged"
-          severity="warn"
-          size="small"
-          :closable="false"
-          :pt="compactMessagePt"
-        >
+        <AppMessage v-if="roleChanged" severity="warn" :closable="false">
           При смене должности персональные права заменятся правами новой роли.
-        </Message>
+        </AppMessage>
         <header>
           <h2 class="text-sm font-medium text-color-secondary">{{ member.fullName }}</h2>
         </header>
@@ -102,9 +96,7 @@
             </p>
           </section>
 
-          <Message v-if="error" severity="error" :closable="false" :pt="compactMessagePt">{{
-            error
-          }}</Message>
+          <AppMessage v-if="error" severity="error" :closable="false">{{ error }}</AppMessage>
 
           <div class="flex justify-end gap-2">
             <Button
@@ -126,7 +118,7 @@
         </form>
       </div>
     </template>
-  </Drawer>
+  </AppDrawer>
 </template>
 
 <script setup lang="ts">
@@ -136,7 +128,6 @@ import type {
   UpdateTeamMemberInput,
   VenueRole,
 } from "../composables/useVenueTeam";
-import { compactMessagePt } from "~/utils/primevue-message";
 
 const props = defineProps<{
   member: TeamMember | null;
@@ -180,6 +171,7 @@ const permissionOptions = [
   { label: "Просмотр истории действий", value: "view_history" },
   { label: "Просмотр графика сотрудников", value: "view_schedule" },
   { label: "Управление графиком сотрудников", value: "manage_schedule" },
+  { label: "Управление рабочими задачами", value: "manage_work_tasks" },
 ] satisfies Array<{ label: string; value: PermissionCode }>;
 const roleChanged = computed(() => Boolean(props.member && role.value !== props.member.role));
 const canEditPermissions = computed(() => Boolean(props.member?.canManagePermissionOverrides));

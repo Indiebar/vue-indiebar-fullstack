@@ -1,26 +1,20 @@
 <template>
-  <Dialog
+  <AppDialog
     :visible="visible"
     modal
     :draggable="false"
     :dismissable-mask="!busy"
     :close-on-escape="!busy"
-    :close-button-props="{ disabled: busy, severity: 'secondary', text: true, rounded: true }"
+    :close-button-props="{ disabled: busy, severity: 'secondary', text: true, rounded: false }"
     :header="checklist ? 'Редактировать чек-лист' : 'Новый чек-лист'"
     class="dialog-size-md"
     :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
     @update:visible="emit('update:visible', $event)"
   >
     <form class="space-y-3" @submit.prevent="submit">
-      <Message
-        v-if="errorMessage"
-        severity="error"
-        size="small"
-        :closable="false"
-        :pt="compactMessagePt"
-      >
+      <AppMessage v-if="errorMessage" severity="error" :closable="false">
         {{ errorMessage }}
-      </Message>
+      </AppMessage>
       <div v-if="targetOptions" class="space-y-1 pt-2">
         <FloatLabel variant="on">
           <Select
@@ -38,15 +32,9 @@
           <label :for="targetSelectId" class="text-xs">Куда создать</label>
         </FloatLabel>
       </div>
-      <Message
-        v-if="targetInvalid"
-        severity="error"
-        size="small"
-        :closable="false"
-        :pt="compactMessagePt"
-      >
+      <AppMessage v-if="targetInvalid" severity="error" :closable="false">
         Выберите заведение или все заведения компании.
-      </Message>
+      </AppMessage>
       <div class="space-y-1 pt-2">
         <FloatLabel variant="on">
           <InputText
@@ -140,14 +128,13 @@
         @click="submit"
       />
     </template>
-  </Dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
 import { VueDraggable } from "vue-draggable-plus";
 import type { SaveVenueChecklistDto, VenueChecklistDto } from "@indiebar/api-client";
-import { compactMessagePt } from "~/utils/primevue-message";
 
 type ChecklistStepDraft = { id: number; text: string };
 

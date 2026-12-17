@@ -6,16 +6,14 @@
     role="group"
     aria-label="Создание ингредиента"
   >
-    <Message
+    <AppMessage
       v-if="errorMessage"
       :severity="errorSeverity"
-      size="small"
       :closable="false"
-      :pt="compactMessagePt"
       class="w-full min-w-0"
     >
       {{ errorMessage }}
-    </Message>
+    </AppMessage>
     <div :class="dialogLayout ? 'pt-2' : ''">
       <FloatLabel variant="on" class="w-full min-w-0">
         <InputText
@@ -87,15 +85,9 @@
           <p class="text-sm font-medium">Новый локальный ингредиент</p>
           <p class="mt-1 text-xs text-color-secondary">Он будет доступен только этому заведению.</p>
         </div>
-        <Message
-          v-if="errorMessage"
-          :severity="errorSeverity"
-          size="small"
-          :closable="false"
-          :pt="compactMessagePt"
-        >
+        <AppMessage v-if="errorMessage" :severity="errorSeverity" :closable="false">
           {{ errorMessage }}
-        </Message>
+        </AppMessage>
         <FloatLabel variant="on">
           <InputText
             id="local-ingredient-name"
@@ -143,7 +135,6 @@ import { computed, ref } from "vue";
 import type { ProductCreated } from "../types";
 import { ApiRequestError } from "~/utils/api-response";
 import { compareCategoryNames } from "~/utils/category-order";
-import { compactMessagePt } from "~/utils/primevue-message";
 import {
   keepPrimeVueOverlayOpenOnScroll,
   keepPrimeVueOverlayWithinDrawer,

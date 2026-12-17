@@ -14,26 +14,22 @@
       />
     </div>
   </section>
-  <Message
+  <AppMessage
     v-if="errorMessage && operationType === 'COMPANY' && !failedStatusText"
     severity="error"
-    size="small"
     :closable="false"
-    :pt="compactMessagePt"
     class="mt-3"
   >
     {{ errorMessage }}
-  </Message>
-  <Message
+  </AppMessage>
+  <AppMessage
     v-if="operationType === 'COMPANY' && failedStatusText"
     severity="error"
-    size="small"
     :closable="false"
-    :pt="compactMessagePt"
     class="mt-3"
   >
     {{ failedStatusText }}
-  </Message>
+  </AppMessage>
 </template>
 
 <script setup lang="ts">
@@ -46,7 +42,6 @@ import {
 } from "@indiebar/api-client/organizations";
 import type { ClosureOperationResponseDto, ProductExportResponseDto } from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
-import { compactMessagePt } from "~/utils/primevue-message";
 import { requestApi } from "~/utils/api-response";
 
 defineOptions({ name: "ClosureExportPicker" });

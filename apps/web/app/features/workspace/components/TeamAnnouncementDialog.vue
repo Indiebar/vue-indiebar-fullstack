@@ -1,26 +1,20 @@
 <template>
-  <Dialog
+  <AppDialog
     :visible="visible"
     modal
     :draggable="false"
     :dismissable-mask="!busy"
     :close-on-escape="!busy"
-    :close-button-props="{ disabled: busy, severity: 'secondary', text: true, rounded: true }"
+    :close-button-props="{ disabled: busy, severity: 'secondary', text: true, rounded: false }"
     :header="announcement ? 'Редактировать объявление' : 'Новое объявление'"
     class="dialog-size-md"
     :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
     @update:visible="emit('update:visible', $event)"
   >
     <form class="space-y-3" @submit.prevent="submit">
-      <Message
-        v-if="errorMessage"
-        severity="error"
-        size="small"
-        :closable="false"
-        :pt="compactMessagePt"
-      >
+      <AppMessage v-if="errorMessage" severity="error" :closable="false">
         {{ errorMessage }}
-      </Message>
+      </AppMessage>
       <div v-if="targetOptions" class="space-y-1 pt-2">
         <FloatLabel variant="on">
           <Select
@@ -38,15 +32,9 @@
           <label :for="targetSelectId" class="text-xs">Куда создать</label>
         </FloatLabel>
       </div>
-      <Message
-        v-if="targetInvalid"
-        severity="error"
-        size="small"
-        :closable="false"
-        :pt="compactMessagePt"
-      >
+      <AppMessage v-if="targetInvalid" severity="error" :closable="false">
         Выберите заведение или все заведения компании.
-      </Message>
+      </AppMessage>
       <div class="space-y-1 pt-2">
         <FloatLabel variant="on">
           <InputText
@@ -72,37 +60,16 @@
       </div>
       <div class="grid grid-cols-1 gap-2 pt-2 sm:grid-cols-2">
         <FloatLabel variant="on">
-          <DatePicker
+          <AppDatePicker
             v-model="eventDate"
             input-id="venue-announcement-event-date"
-            size="small"
-            date-format="dd.mm.yy"
-            :manual-input="false"
-            show-icon
-            icon-display="input"
             show-clear
             class="w-full"
             :disabled="busy"
           />
           <label for="venue-announcement-event-date" class="text-xs">Дата события</label>
         </FloatLabel>
-        <FloatLabel variant="on">
-          <DatePicker
-            v-model="eventTime"
-            input-id="venue-announcement-event-time"
-            size="small"
-            time-only
-            hour-format="24"
-            :step-minute="5"
-            :manual-input="true"
-            show-icon
-            icon-display="input"
-            show-clear
-            class="w-full"
-            :disabled="busy"
-          />
-          <label for="venue-announcement-event-time" class="text-xs">Время события</label>
-        </FloatLabel>
+        <TimePicker v-model="eventTime" input-id="venue-announcement-event-time" :disabled="busy" />
       </div>
       <div class="space-y-1 pt-2">
         <FloatLabel variant="on">
@@ -147,13 +114,12 @@
         @click="submit"
       />
     </template>
-  </Dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import type { SaveVenueAnnouncementDto, VenueAnnouncementDto } from "@indiebar/api-client";
-import { compactMessagePt } from "~/utils/primevue-message";
 
 const props = defineProps<{
   visible: boolean;

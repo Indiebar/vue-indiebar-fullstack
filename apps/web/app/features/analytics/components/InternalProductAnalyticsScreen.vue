@@ -11,9 +11,9 @@
     </header>
 
     <LoadingIndicator v-if="loadingSession" screen />
-    <Message v-else-if="!authorized" severity="error" :closable="false">
+    <AppMessage v-else-if="!authorized" severity="error" :closable="false">
       Нет разрешения на просмотр продуктовой аналитики.
-    </Message>
+    </AppMessage>
     <template v-else>
       <div class="mb-4 flex flex-wrap gap-2" aria-label="Период аналитики">
         <Button
@@ -27,9 +27,9 @@
         />
       </div>
       <LoadingIndicator v-if="analytics.query.isLoading.value" screen />
-      <Message v-else-if="analytics.query.isError.value" severity="error" :closable="false">
+      <AppMessage v-else-if="analytics.query.isError.value" severity="error" :closable="false">
         Не удалось загрузить данные. Попробуйте позже.
-      </Message>
+      </AppMessage>
       <div v-else-if="data" class="space-y-6">
         <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Основные показатели">
           <Card v-for="metric in metrics" :key="metric.label">

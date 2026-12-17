@@ -1,9 +1,9 @@
 <template>
-  <Dialog
+  <AppDialog
     :visible="visible"
     modal
     :draggable="false"
-    :close-button-props="{ severity: 'secondary', text: true, rounded: true }"
+    :close-button-props="{ severity: 'secondary', text: true, rounded: false }"
     :header="checklist?.title ?? 'Чек-лист'"
     class="dialog-size-md"
     :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
@@ -17,7 +17,7 @@
     <template #footer>
       <Button label="Закрыть" size="small" @click="emit('update:visible', false)" />
     </template>
-  </Dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">

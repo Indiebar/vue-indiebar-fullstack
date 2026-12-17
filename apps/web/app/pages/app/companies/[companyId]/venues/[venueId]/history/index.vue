@@ -3,7 +3,7 @@
     <LoadingIndicator />
   </div>
   <div v-else-if="errorMessage" class="mx-auto max-w-5xl pt-8">
-    <Message severity="error" :closable="false">{{ errorMessage }}</Message>
+    <AppMessage severity="error" :closable="false">{{ errorMessage }}</AppMessage>
   </div>
   <WorkspaceShell
     v-else-if="workspace && currentUser"

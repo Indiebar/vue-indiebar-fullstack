@@ -137,13 +137,17 @@ export function useVenueTeam(companyId: string, venueId: string) {
     await queryClient.invalidateQueries({ queryKey: ["workspace"] });
   }
 
-  async function endMembership(membershipId: string, terminationDate: string): Promise<void> {
+  async function endMembership(
+    membershipId: string,
+    terminationDate: string,
+    taskTransfers?: Array<{ taskId: string; memberId: string | null }>,
+  ): Promise<void> {
     await identity.refreshCsrf();
     const response = await teamControllerEndMembership(
       companyId,
       venueId,
       membershipId,
-      { terminationDate },
+      { terminationDate, taskTransfers },
       {
         credentials: "include",
         headers: { "x-csrf-token": identity.csrfToken.value },

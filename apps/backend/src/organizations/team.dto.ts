@@ -1,4 +1,5 @@
-import { ApiProperty } from "@nestjs/swagger";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { Type } from "class-transformer";
 import {
   ArrayMaxSize,
   ArrayUnique,
@@ -8,6 +9,7 @@ import {
   IsIn,
   IsOptional,
   IsUUID,
+  ValidateNested,
 } from "class-validator";
 import {
   permissionCatalog,
@@ -50,8 +52,21 @@ export class AddExistingTeamMemberDto {
   role!: "BAR_MANAGER" | "SENIOR_BARTENDER" | "BARTENDER";
 }
 
+export class TeamTaskTransferDto {
+  @ApiProperty({ format: "uuid" }) @IsUUID() taskId!: string;
+  @ApiProperty({ type: String, format: "uuid", nullable: true }) @IsOptional() @IsUUID() memberId!:
+    string | null;
+}
+
 export class EndTeamMemberDto {
   @ApiProperty({ format: "date", example: "2026-10-19", description: "Первый нерабочий день" })
   @IsDateString({ strict: true })
   terminationDate!: string;
+
+  @ApiPropertyOptional({ type: [TeamTaskTransferDto] })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => TeamTaskTransferDto)
+  taskTransfers?: TeamTaskTransferDto[];
 }

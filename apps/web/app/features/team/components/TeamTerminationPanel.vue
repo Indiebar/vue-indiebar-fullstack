@@ -1,29 +1,26 @@
 <template>
   <section class="space-y-4">
     <h2 class="text-base font-semibold">Увольнение сотрудника</h2>
-    <FloatLabel variant="on">
-      <Select
-        v-model="selectedMemberId"
-        input-id="team-page-termination-member"
-        :options="employeeOptions"
-        option-label="label"
-        option-value="id"
-        size="small"
-        class="w-full"
-        :disabled="busy || !employeeOptions.length"
-      />
-      <label for="team-page-termination-member" class="text-xs">Сотрудник</label>
-    </FloatLabel>
-    <div class="flex items-end gap-2">
+    <div class="pt-2">
+      <FloatLabel variant="on">
+        <Select
+          v-model="selectedMemberId"
+          input-id="team-page-termination-member"
+          :options="employeeOptions"
+          option-label="label"
+          option-value="id"
+          size="small"
+          class="w-full"
+          :disabled="busy || !employeeOptions.length"
+        />
+        <label for="team-page-termination-member" class="text-xs">Сотрудник</label>
+      </FloatLabel>
+    </div>
+    <div class="flex items-end gap-2 pt-2">
       <FloatLabel variant="on" class="min-w-0 flex-1">
-        <DatePicker
+        <AppDatePicker
           v-model="terminationDate"
           input-id="team-page-termination-date"
-          date-format="dd.mm.yy"
-          size="small"
-          :manual-input="false"
-          show-icon
-          icon-display="input"
           show-clear
           :min-date="today"
           class="w-full"
@@ -39,9 +36,7 @@
         @click="requestTermination"
       />
     </div>
-    <Message v-if="error" severity="error" :closable="false" :pt="compactMessagePt">{{
-      error
-    }}</Message>
+    <AppMessage v-if="error" severity="error" :closable="false">{{ error }}</AppMessage>
     <Divider />
     <section class="space-y-3">
       <h3 class="text-sm font-semibold">Ожидают увольнения</h3>
@@ -55,21 +50,21 @@
           class="flex flex-wrap items-center gap-2 p-3 text-sm"
         >
           <span class="min-w-0 flex-1 font-medium">{{ member.fullName }}</span>
-          <Tag :value="roleLabel(member.role)" severity="secondary" />
+          <AppTag :value="roleLabel(member.role)" severity="secondary" />
           <span class="w-full text-right text-color-secondary">
             {{ formatDate(member.terminationDate!) }}
           </span>
         </li>
       </ul>
     </section>
-    <Dialog
+    <AppDialog
       v-model:visible="confirmationVisible"
       modal
       :closable="!busy"
       :close-on-escape="!busy"
       :dismissable-mask="!busy"
       header="Подтвердить увольнение"
-      class="w-full max-w-md"
+      class="dialog-size-md"
       :pt="{
         title: { style: { fontSize: '1rem', fontWeight: '600' } },
         pcCloseButton: { root: { class: '!rounded-md' } },
@@ -82,9 +77,23 @@
           {{ formatDate(toDateKey(terminationDate)).replace(/г\.$/, "года") }}. Смены и статусы с
           этой даты будут очищены; комментарии и история сохраняются.
         </p>
-        <Message v-if="error" severity="error" :closable="false" :pt="compactMessagePt">{{
-          error
-        }}</Message>
+        <AppMessage v-if="taskChoices.length" severity="warn" :closable="false"
+          >У сотрудника есть рабочие задачи с даты увольнения. Выберите нового исполнителя или
+          снимите назначение.</AppMessage
+        >
+        <div v-for="task in taskChoices" :key="task.id" class="space-y-1">
+          <p class="text-sm">{{ task.title }}</p>
+          <Select
+            v-model="task.memberId"
+            :options="replacementOptions"
+            option-label="label"
+            option-value="id"
+            placeholder="Выберите исполнителя"
+            size="small"
+            class="w-full"
+          />
+        </div>
+        <AppMessage v-if="error" severity="error" :closable="false">{{ error }}</AppMessage>
         <div class="flex justify-end gap-2">
           <Button
             label="Отмена"
@@ -99,23 +108,44 @@
             severity="danger"
             size="small"
             :loading="busy"
-            :disabled="busy"
+            :disabled="busy || taskChoices.some((task) => !task.memberId)"
             @click="confirmTermination"
           />
         </div>
       </div>
-    </Dialog>
+    </AppDialog>
   </section>
 </template>
 
 <script setup lang="ts">
 import type { TeamMember, VenueRole } from "../composables/useVenueTeam";
-import { compactMessagePt } from "~/utils/primevue-message";
+import type { Workspace } from "~/types/user-workspaces";
+import { workTasksControllerList } from "@indiebar/api-client/work-tasks";
+import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
+import { requestApi } from "~/utils/api-response";
 
 const props = defineProps<{
   members: TeamMember[];
-  endMembership: (membershipId: string, terminationDate: string) => Promise<void>;
+  workspace: Workspace;
+  endMembership: (
+    membershipId: string,
+    terminationDate: string,
+    taskTransfers?: Array<{ taskId: string; memberId: string | null }>,
+  ) => Promise<void>;
 }>();
+const identity = useIdentityFlow();
+const taskChoices = ref<Array<{ id: string; title: string; memberId?: string }>>([]);
+const replacementOptions = computed(() => [
+  { id: "none", label: "Оставить без исполнителя" },
+  ...props.members
+    .filter(
+      (member) =>
+        member.id !== selectedMemberId.value &&
+        !member.terminationDate &&
+        member.role !== "BAR_MANAGER",
+    )
+    .map((member) => ({ id: member.id, label: member.fullName })),
+]);
 const selectedMemberId = ref<string | null>(null);
 const terminationDate = ref<Date | null>(null);
 const confirmationVisible = ref(false);
@@ -137,9 +167,40 @@ const scheduledDepartures = computed(() =>
   props.members.filter((member) => Boolean(member.terminationDate)),
 );
 
-function requestTermination(): void {
+async function requestTermination(): Promise<void> {
   if (!selectedMember.value || !terminationDate.value) return;
   error.value = "";
+  taskChoices.value = [];
+  if (props.workspace.permissions.includes("manage_work_tasks")) {
+    busy.value = true;
+    try {
+      const tasks = await requestApi(
+        workTasksControllerList(
+          props.workspace.company.id,
+          props.workspace.venue.id,
+          { credentials: "include" },
+          identity.apiFetch,
+        ),
+      );
+      taskChoices.value = tasks
+        .filter(
+          (task) =>
+            task.status === "OPEN" &&
+            task.assignment === "MEMBERS" &&
+            task.dueDate.slice(0, 10) >= toDateKey(terminationDate.value!) &&
+            task.recipients.some(
+              (recipient) =>
+                recipient.memberId === selectedMemberId.value && !recipient.completedAt,
+            ),
+        )
+        .map((task) => ({ id: task.id, title: task.title }));
+    } catch (cause) {
+      error.value = cause instanceof Error ? cause.message : "Не удалось загрузить рабочие задачи";
+      return;
+    } finally {
+      busy.value = false;
+    }
+  }
   confirmationVisible.value = true;
 }
 
@@ -148,7 +209,14 @@ async function confirmTermination(): Promise<void> {
   busy.value = true;
   error.value = "";
   try {
-    await props.endMembership(selectedMember.value.id, toDateKey(terminationDate.value));
+    await props.endMembership(
+      selectedMember.value.id,
+      toDateKey(terminationDate.value),
+      taskChoices.value.map((task) => ({
+        taskId: task.id,
+        memberId: task.memberId === "none" ? null : task.memberId!,
+      })),
+    );
     confirmationVisible.value = false;
     selectedMemberId.value = null;
     terminationDate.value = null;

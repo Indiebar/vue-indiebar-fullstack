@@ -3,7 +3,7 @@
     <LoadingIndicator screen />
   </div>
   <div v-else-if="errorMessage" class="mx-auto max-w-5xl pt-8">
-    <Message severity="error" :closable="false" :pt="compactMessagePt">{{ errorMessage }}</Message>
+    <AppMessage severity="error" :closable="false">{{ errorMessage }}</AppMessage>
   </div>
   <WorkspaceShell
     v-else-if="workspace && currentUser"
@@ -44,7 +44,11 @@
           <TodayShiftRoster :company-id="workspace.company.id" :venue-id="workspace.venue.id" />
         </div>
         <div class="order-2 min-w-0 lg:order-none">
-          <MyVenueReminders :company-id="workspace.company.id" :venue-id="workspace.venue.id" />
+          <VenueWorkTasks
+            :company-id="workspace.company.id"
+            :venue-id="workspace.venue.id"
+            :can-manage="workspace.permissions.includes('manage_work_tasks')"
+          />
         </div>
         <div
           v-if="workspace.permissions.includes('view_history')"
@@ -59,11 +63,10 @@
 
 <script setup lang="ts">
 import { useVenueWorkspace } from "~/features/workspace/composables/useVenueWorkspace";
-import { compactMessagePt } from "~/utils/primevue-message";
 import WorkspaceShell from "~/features/workspace/components/WorkspaceShell.vue";
 import WorkspaceProductSearch from "~/features/products/components/WorkspaceProductSearch.vue";
 import TodayShiftRoster from "~/features/workspace/components/TodayShiftRoster.vue";
-import MyVenueReminders from "~/features/workspace/components/MyVenueReminders.vue";
+import VenueWorkTasks from "~/features/workspace/components/VenueWorkTasks.vue";
 import RecentAuditEvents from "~/features/workspace/components/RecentAuditEvents.vue";
 import TeamAnnouncements from "~/features/workspace/components/TeamAnnouncements.vue";
 import VenueChecklists from "~/features/workspace/components/VenueChecklists.vue";

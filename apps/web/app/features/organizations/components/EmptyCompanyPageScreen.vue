@@ -4,14 +4,14 @@
       <LoadingIndicator screen />
     </div>
     <div v-else-if="identity.sessionState.value === 'error'" class="mx-auto max-w-5xl pt-8">
-      <Message severity="error" :closable="false">
+      <AppMessage severity="error" :closable="false">
         {{ identity.sessionErrorMessage.value }}
-      </Message>
+      </AppMessage>
     </div>
     <div v-else-if="!company" class="mx-auto max-w-5xl pt-8">
-      <Message severity="error" :closable="false">
+      <AppMessage severity="error" :closable="false">
         Компания недоступна или в ней уже появились заведения.
-      </Message>
+      </AppMessage>
     </div>
     <section v-else class="mx-auto max-w-5xl space-y-6">
       <header>
@@ -31,7 +31,7 @@
         </p>
       </header>
       <CompanyClosureBanner :company-id="company.id" />
-      <Message v-if="closure?.status === 'PENDING_CLOSURE'" severity="info" :closable="false">
+      <AppMessage v-if="closure?.status === 'PENDING_CLOSURE'" severity="info" :closable="false">
         <template v-if="closure.canCancel">
           Создайте новое заведение, чтобы продолжить работу. Компания восстановится вместе с его
           созданием.
@@ -39,7 +39,7 @@
         <template v-else>
           Продолжить работу можно после создания нового заведения шеф-барменом компании.
         </template>
-      </Message>
+      </AppMessage>
       <Button
         v-if="closure?.status === 'PENDING_CLOSURE' && closure.canCancel"
         type="button"
@@ -57,9 +57,9 @@
         <OrganizationLifecyclePanel :company="company" />
         <CompanyVenueInvitationScreen :company="company" :can-invite="true" />
       </template>
-      <Message v-if="hasClosureError" severity="error" :closable="false">
+      <AppMessage v-if="hasClosureError" severity="error" :closable="false">
         Не удалось проверить состояние компании. Обновите страницу.
-      </Message>
+      </AppMessage>
       <LoadingIndicator v-if="!isClosureReady && !hasClosureError" screen />
     </section>
   </main>

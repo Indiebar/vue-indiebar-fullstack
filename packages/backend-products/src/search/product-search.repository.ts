@@ -23,6 +23,7 @@ type ProductSearchInput = {
   types: string[];
   variants: string[];
   allowFuzzy: boolean;
+  workspaceOwnRecordsOnly?: boolean;
   brand?: string;
   categoryCode?: string;
 };
@@ -84,6 +85,7 @@ export class ProductSearchRepository {
     limit: number;
     categoryType?: "INGREDIENT" | "PREPARATION";
     categoryCode?: string;
+    workspaceOwnRecordsOnly?: boolean;
   }): Promise<{ items: ProductSearchItem[]; totalRecords: number; categories: SearchCategory[] }> {
     const searchInput: ProductSearchInput = {
       venueId: input.venueId,
@@ -92,6 +94,7 @@ export class ProductSearchRepository {
       types: input.types,
       variants: input.variants,
       allowFuzzy: input.allowFuzzy,
+      workspaceOwnRecordsOnly: input.workspaceOwnRecordsOnly,
     };
     const [page] = await this.database.$queryRaw<
       { items: ProductSearchItem[]; totalRecords: number; categories: SearchCategory[] }[]
@@ -298,7 +301,7 @@ function buildRankedSearchCte(input: ProductSearchInput): Prisma.Sql {
             SELECT 1 FROM query_variants qv WHERE qv.value <% p."searchTechnologyNormalized"
           ))
         )) AS technology_match,
-        (${workspaceSearch} AND EXISTS (
+        (${workspaceSearch && !input.workspaceOwnRecordsOnly} AND EXISTS (
           SELECT 1 FROM component_matches cm WHERE cm."parentProductId" = p.id
         )) AS component_match,
         (i."searchAttributesNormalized" = ANY(${input.variants}::text[])
@@ -327,10 +330,12 @@ function buildRankedSearchCte(input: ProductSearchInput): Prisma.Sql {
           COALESCE((SELECT max(word_similarity(qv.value, a."searchValueNormalized"))
             FROM product_aliases a CROSS JOIN query_variants qv
             WHERE a."productId" = p.id AND a."isConfirmed"), 0),
-          COALESCE((SELECT max(word_similarity(qv.value, p."searchTechnologyNormalized"))
-            FROM query_variants qv), 0),
-          COALESCE((SELECT max(word_similarity(qv.value, i."searchAttributesNormalized"))
-            FROM query_variants qv), 0)
+          CASE WHEN ${input.workspaceOwnRecordsOnly ?? false} THEN 0 ELSE
+            COALESCE((SELECT max(word_similarity(qv.value, p."searchTechnologyNormalized"))
+              FROM query_variants qv), 0) END,
+          CASE WHEN ${input.workspaceOwnRecordsOnly ?? false} THEN 0 ELSE
+            COALESCE((SELECT max(word_similarity(qv.value, i."searchAttributesNormalized"))
+              FROM query_variants qv), 0) END
         ) AS score
       FROM products p
       CROSS JOIN search_settings
@@ -338,7 +343,7 @@ function buildRankedSearchCte(input: ProductSearchInput): Prisma.Sql {
       LEFT JOIN ingredient_details i ON i."productId" = p.id
       LEFT JOIN ingredient_categories ON ingredient_categories.code = i."categoryCode"
       WHERE p.status = 'ACTIVE'
-        AND ((p."venueId" IS NULL AND p.type = 'INGREDIENT' AND 'INGREDIENT' = ANY(${input.types}::text[])) OR
+        AND ((${!input.workspaceOwnRecordsOnly} AND p."venueId" IS NULL AND p.type = 'INGREDIENT' AND 'INGREDIENT' = ANY(${input.types}::text[])) OR
           (${localProductPredicate} AND p.type::text = ANY(${input.types}::text[])))
     ),
     ranked AS (
@@ -355,7 +360,7 @@ function buildRankedSearchCte(input: ProductSearchInput): Prisma.Sql {
       END AS match_rank
       FROM signals
       WHERE exact_name OR exact_alias OR name_prefix OR name_substring OR name_text_match OR name_fuzzy_match
-        OR technology_match OR component_match OR attribute_match
+        OR (${!input.workspaceOwnRecordsOnly} AND (technology_match OR component_match OR attribute_match))
     )
   `;
 }

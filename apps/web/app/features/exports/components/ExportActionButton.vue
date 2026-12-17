@@ -15,9 +15,9 @@
       :disabled="loading || isPending"
       @click="create"
     />
-    <Message v-if="errorMessage" severity="error" :closable="false" size="small">
+    <AppMessage v-if="errorMessage" severity="error" :closable="false">
       {{ errorMessage }}
-    </Message>
+    </AppMessage>
     <ProductExportProgressDialog
       :visible="dialogVisible"
       :creating="loading"

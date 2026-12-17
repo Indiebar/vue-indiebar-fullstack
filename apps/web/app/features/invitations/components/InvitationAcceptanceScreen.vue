@@ -21,12 +21,12 @@
           </p>
           <p class="text-sm text-zinc-500">Приглашение для {{ invitation.email }}</p>
         </div>
-        <Message v-if="hasEmailMismatch" severity="warn" :closable="false">
+        <AppMessage v-if="hasEmailMismatch" severity="warn" :closable="false">
           Вы вошли под другим адресом. Выйдите из аккаунта, чтобы принять или отклонить приглашение.
-        </Message>
-        <Message v-if="error && !venueNameError" severity="error" :closable="false">
+        </AppMessage>
+        <AppMessage v-if="error && !venueNameError" severity="error" :closable="false">
           {{ error }}
-        </Message>
+        </AppMessage>
         <div v-if="stage === 'preview'" class="flex flex-wrap gap-2">
           <Button
             v-if="!hasEmailMismatch"
@@ -93,9 +93,9 @@
             />
             <label for="invite-full-name" class="text-xs">Имя и фамилия</label>
           </FloatLabel>
-          <Message v-if="fullNameError" severity="error" :closable="false">
+          <AppMessage v-if="fullNameError" severity="error" :closable="false">
             {{ fullNameError }}
-          </Message>
+          </AppMessage>
           <FloatLabel variant="on">
             <InputText
               id="invite-email"
@@ -120,9 +120,9 @@
             />
             <label for="invite-password" class="text-xs">Пароль</label>
           </FloatLabel>
-          <Message v-if="passwordError" severity="error" :closable="false">
+          <AppMessage v-if="passwordError" severity="error" :closable="false">
             {{ passwordError }}
-          </Message>
+          </AppMessage>
           <Button type="submit" label="Продолжить" size="small" :loading="busy" />
         </form>
         <form v-else-if="stage === 'verify'" class="space-y-3" @submit.prevent="verifyRegistration">
@@ -233,21 +233,21 @@
           :disabled="busy"
           @click="cancelAcceptance"
         />
-        <Message v-else-if="stage === 'done'" severity="info" :closable="false">
+        <AppMessage v-else-if="stage === 'done'" severity="info" :closable="false">
           Присоединение отменено. Для повторной попытки попросите отправителя создать новое
           приглашение.
-        </Message>
-        <Message v-else-if="stage === 'declined'" severity="info" :closable="false">
+        </AppMessage>
+        <AppMessage v-else-if="stage === 'declined'" severity="info" :closable="false">
           Приглашение отклонено.
-        </Message>
+        </AppMessage>
       </div>
-      <Message
+      <AppMessage
         v-else-if="error"
         :severity="stage === 'missing' ? 'info' : 'error'"
         :closable="false"
       >
         {{ error }}
-      </Message>
+      </AppMessage>
     </section>
   </main>
 </template>

@@ -8905,6 +8905,390 @@
         ]
       }
     },
+    "/api/v1/organizations/companies/{companyId}/venues/{venueId}/work-tasks/candidates": {
+      "get": {
+        "operationId": "WorkTasksController_candidates",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "work-tasks"
+        ]
+      }
+    },
+    "/api/v1/organizations/companies/{companyId}/venues/{venueId}/work-tasks/availability": {
+      "get": {
+        "operationId": "WorkTasksController_availability",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "memberId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkTaskAvailabilityDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "work-tasks"
+        ]
+      }
+    },
+    "/api/v1/organizations/companies/{companyId}/venues/{venueId}/work-tasks/time-zone": {
+      "get": {
+        "operationId": "WorkTasksController_timeZone",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VenueTimeZoneDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "work-tasks"
+        ]
+      },
+      "patch": {
+        "operationId": "WorkTasksController_setTimeZone",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VenueTimeZoneDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VenueTimeZoneDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "work-tasks"
+        ]
+      }
+    },
+    "/api/v1/organizations/companies/{companyId}/venues/{venueId}/work-tasks": {
+      "get": {
+        "operationId": "WorkTasksController_list",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkTaskDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Получить рабочие задачи",
+        "tags": [
+          "work-tasks"
+        ]
+      },
+      "post": {
+        "operationId": "WorkTasksController_create",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkTaskInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Создать рабочую задачу",
+        "tags": [
+          "work-tasks"
+        ]
+      }
+    },
+    "/api/v1/organizations/companies/{companyId}/venues/{venueId}/work-tasks/{id}": {
+      "patch": {
+        "operationId": "WorkTasksController_update",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkTaskInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Изменить рабочую задачу",
+        "tags": [
+          "work-tasks"
+        ]
+      }
+    },
+    "/api/v1/organizations/companies/{companyId}/venues/{venueId}/work-tasks/{id}/actions": {
+      "post": {
+        "operationId": "WorkTasksController_action",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkTaskActionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Выполнить действие с рабочей задачей",
+        "tags": [
+          "work-tasks"
+        ]
+      }
+    },
     "/api/v1/organizations/companies/{companyId}/venues/{venueId}/announcements": {
       "get": {
         "operationId": "AnnouncementsController_list",
@@ -11004,7 +11388,8 @@
                 "manage_company",
                 "view_history",
                 "view_schedule",
-                "manage_schedule"
+                "manage_schedule",
+                "manage_work_tasks"
               ]
             }
           },
@@ -11017,6 +11402,24 @@
           "permissions"
         ]
       },
+      "TeamTaskTransferDto": {
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "memberId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": [
+          "taskId",
+          "memberId"
+        ]
+      },
       "EndTeamMemberDto": {
         "type": "object",
         "properties": {
@@ -11025,6 +11428,12 @@
             "format": "date",
             "example": "2026-10-19",
             "description": "Первый нерабочий день"
+          },
+          "taskTransfers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeamTaskTransferDto"
+            }
           }
         },
         "required": [
@@ -15585,6 +15994,24 @@
           "kind"
         ]
       },
+      "ScheduleTaskTransferDto": {
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "memberId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": [
+          "taskId",
+          "memberId"
+        ]
+      },
       "ScheduleCellDto": {
         "type": "object",
         "properties": {
@@ -15598,6 +16025,12 @@
           },
           "value": {
             "$ref": "#/components/schemas/ScheduleValueDto"
+          },
+          "taskTransfers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduleTaskTransferDto"
+            }
           }
         },
         "required": [
@@ -15779,6 +16212,265 @@
         },
         "required": [
           "completed"
+        ]
+      },
+      "WorkTaskAvailabilityDto": {
+        "type": "object",
+        "properties": {
+          "working": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "working"
+        ]
+      },
+      "VenueTimeZoneDto": {
+        "type": "object",
+        "properties": {
+          "timeZone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "timeZone"
+        ]
+      },
+      "WorkTaskMemberDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "user": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "user"
+        ]
+      },
+      "WorkTaskRecipientDto": {
+        "type": "object",
+        "properties": {
+          "memberId": {
+            "type": "string"
+          },
+          "completedAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "memberId",
+          "completedAt"
+        ]
+      },
+      "WorkTaskEventDto": {
+        "type": "object",
+        "properties": {
+          "actorName": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "actorName",
+          "kind",
+          "data",
+          "createdAt"
+        ]
+      },
+      "WorkTaskDto": {
+        "type": "object",
+        "properties": {
+          "deadlineState": {
+            "type": "string",
+            "enum": [
+              "GREEN",
+              "YELLOW",
+              "RED"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "assignment": {
+            "type": "string"
+          },
+          "shiftCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "mode": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "dueDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "dueMinute": {
+            "type": "number",
+            "nullable": true
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "changed": {
+            "type": "boolean"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkTaskMemberDto"
+            }
+          },
+          "recipients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkTaskRecipientDto"
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkTaskEventDto"
+            }
+          }
+        },
+        "required": [
+          "deadlineState",
+          "id",
+          "title",
+          "description",
+          "assignment",
+          "shiftCode",
+          "mode",
+          "status",
+          "dueDate",
+          "dueMinute",
+          "timeZone",
+          "changed",
+          "members",
+          "recipients",
+          "events"
+        ]
+      },
+      "WorkTaskInputDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "assignment": {
+            "type": "string",
+            "enum": [
+              "ALL",
+              "DATE",
+              "SHIFT",
+              "MEMBERS"
+            ]
+          },
+          "shiftCode": {
+            "type": "string",
+            "enum": [
+              "MORNING",
+              "DAY",
+              "EVENING",
+              "NIGHT"
+            ]
+          },
+          "memberIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "EACH",
+              "ONE"
+            ]
+          },
+          "dueDate": {
+            "type": "string",
+            "example": "2026-12-16"
+          },
+          "dueMinute": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1439
+          },
+          "rescheduleReason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "assignment",
+          "mode",
+          "dueDate"
+        ]
+      },
+      "WorkTaskActionDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "seen",
+              "complete",
+              "undo",
+              "return",
+              "obstacle",
+              "not_completed",
+              "close",
+              "delete",
+              "transfer"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "memberId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "action"
         ]
       },
       "VenueAnnouncementDto": {

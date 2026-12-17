@@ -1,15 +1,14 @@
 <template>
   <main class="mx-auto max-w-5xl px-4 py-8 sm:px-6">
     <LoadingIndicator v-if="redirecting" screen />
-    <Message v-else severity="info" :closable="false" :pt="compactMessagePt">
+    <AppMessage v-else severity="info" :closable="false">
       Выберите рабочее пространство, чтобы открыть техподдержку.
       <NuxtLink to="/" class="ml-1 underline">Перейти к рабочим пространствам</NuxtLink>
-    </Message>
+    </AppMessage>
   </main>
 </template>
 
 <script setup lang="ts">
-import { compactMessagePt } from "~/utils/primevue-message";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { findWorkspaceByRoute, venueRoute } from "~/utils/workspace-route";
 

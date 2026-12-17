@@ -41,15 +41,9 @@
               />
               <label :for="`${inputId}-new-category`" class="text-xs">Название категории</label>
             </FloatLabel>
-            <Message
-              v-if="errorMessage"
-              severity="error"
-              size="small"
-              :closable="false"
-              :pt="compactMessagePt"
-            >
+            <AppMessage v-if="errorMessage" severity="error" :closable="false">
               {{ errorMessage }}
-            </Message>
+            </AppMessage>
             <div class="flex w-full min-w-0 flex-wrap justify-end gap-2">
               <Button
                 label="Отмена"
@@ -83,7 +77,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from "vue";
 import type { PreparationCategoryResponseDto } from "../composables/usePreparations";
-import { compactMessagePt } from "~/utils/primevue-message";
 import { compareCategoryNames } from "~/utils/category-order";
 import {
   keepPrimeVueOverlayOpenOnScroll,

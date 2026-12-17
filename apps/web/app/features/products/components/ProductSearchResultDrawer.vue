@@ -10,14 +10,9 @@
     />
     <div class="mt-4">
       <LoadingIndicator v-if="detailQuery.isLoading.value" />
-      <Message
-        v-else-if="detailQuery.isError.value"
-        severity="error"
-        :closable="false"
-        :pt="compactMessagePt"
-      >
+      <AppMessage v-else-if="detailQuery.isError.value" severity="error" :closable="false">
         Не удалось загрузить карточку продукции.
-      </Message>
+      </AppMessage>
       <article v-else-if="product" class="flex flex-col gap-5">
         <header>
           <p class="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
@@ -85,7 +80,6 @@ import type { companyProductsControllerGetCompanyProductResponse200 } from "@ind
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
 import type { WorkspaceSearchItem } from "../composables/useWorkspaceProductSearch";
-import { compactMessagePt } from "~/utils/primevue-message";
 
 const props = defineProps<{ companyId: string; item: WorkspaceSearchItem }>();
 const emit = defineEmits<{ back: [] }>();

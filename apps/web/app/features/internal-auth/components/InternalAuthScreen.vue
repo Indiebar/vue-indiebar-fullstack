@@ -8,9 +8,9 @@
         style="border-color: var(--p-content-border-color)"
       >
         <template #content>
-          <Message v-if="state.error" severity="error" :closable="false" class="mb-4">
+          <AppMessage v-if="state.error" severity="error" :closable="false" class="mb-4">
             {{ state.error }}
-          </Message>
+          </AppMessage>
 
           <section v-if="state.user" class="space-y-4">
             <div class="flex justify-end">

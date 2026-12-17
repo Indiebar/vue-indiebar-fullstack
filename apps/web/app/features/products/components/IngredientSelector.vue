@@ -74,9 +74,9 @@
         />
       </template>
     </AutoComplete>
-    <Message v-if="hasSearchError" severity="error" :closable="false" :pt="compactMessagePt">
+    <AppMessage v-if="hasSearchError" severity="error" :closable="false">
       Не удалось выполнить поиск. Попробуйте ещё раз.
-    </Message>
+    </AppMessage>
   </div>
 </template>
 
@@ -84,7 +84,6 @@
 import { computed, ref } from "vue";
 import { useProductSearch } from "../composables/useProductSearch";
 import type { ProductSearchItem } from "../types";
-import { compactMessagePt } from "~/utils/primevue-message";
 import {
   keepPrimeVueOverlayOpenOnScroll,
   keepPrimeVueOverlayWithinDrawer,

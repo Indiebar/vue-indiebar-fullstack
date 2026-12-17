@@ -1,6 +1,6 @@
 <template>
   <slot name="trigger" :open="open" :loading="loadingPlan" />
-  <Dialog
+  <AppDialog
     v-model:visible="visible"
     modal
     :draggable="false"
@@ -9,37 +9,23 @@
     :class="dialogClass"
     closable
     :close-on-escape="!busy"
-    :close-button-props="{ disabled: busy, severity: 'secondary', text: true, rounded: true }"
+    :close-button-props="{ disabled: busy, severity: 'secondary', text: true, rounded: false }"
     :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
   >
-    <Message
-      v-if="errorMessage"
-      severity="error"
-      size="small"
-      :closable="false"
-      :pt="compactMessagePt"
-      class="mb-3"
-    >
+    <AppMessage v-if="errorMessage" severity="error" :closable="false" class="mb-3">
       {{ errorMessage }}
       <p v-if="!plan" class="mt-1">
         Восстановление не выполнено. Закройте окно и откройте восстановление снова, чтобы получить
         актуальный план.
       </p>
-    </Message>
-    <Message
-      v-if="planChanged || warningMessage"
-      severity="warn"
-      size="small"
-      :closable="false"
-      :pt="compactMessagePt"
-      class="mb-4"
-    >
+    </AppMessage>
+    <AppMessage v-if="planChanged || warningMessage" severity="warn" :closable="false" class="mb-4">
       {{
         planChanged
           ? "Связи продукта были изменены. Восстановление не выполнено. План обновлён. Проверьте актуальный список и подтвердите действие ещё раз."
           : warningMessage
       }}
-    </Message>
+    </AppMessage>
     <template v-if="plan">
       <p class="text-sm text-color-secondary">
         {{
@@ -48,17 +34,15 @@
             : "Вместе с продуктом будут восстановлены все архивные продукты, необходимые для его состава."
         }}
       </p>
-      <Message
+      <AppMessage
         v-if="conflictingProducts.length && !warningMessage && !planChanged"
         severity="warn"
-        size="small"
         :closable="false"
-        :pt="compactMessagePt"
         class="mt-3"
       >
         Названия некоторых продуктов уже заняты. Измените названия конфликтующих продуктов, чтобы
         продолжить.
-      </Message>
+      </AppMessage>
       <div class="mt-3 max-h-72 overflow-auto">
         <DataTable
           :value="products"
@@ -79,10 +63,9 @@
             body-class="px-2"
           >
             <template #body="{ data }">
-              <Tag
+              <AppTag
                 :value="productTypeLabels[data.type as keyof typeof productTypeLabels]"
                 severity="secondary"
-                :pt="compactTagPt"
               />
             </template>
           </Column>
@@ -129,7 +112,7 @@
         @click="submit"
       />
     </template>
-  </Dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
@@ -142,7 +125,6 @@ import {
   type ProductAnalyticsType,
 } from "../composables/useProductArchive";
 import { activeProductPath, productTypeLabels } from "../product-links";
-import { compactMessagePt } from "~/utils/primevue-message";
 import { useToast } from "primevue/usetoast";
 import { venueRouteFromParams } from "~/utils/workspace-route";
 
@@ -165,10 +147,6 @@ const loadingPlan = ref(false);
 const errorMessage = ref("");
 const warningMessage = ref("");
 const planChanged = ref(false);
-const compactTagPt = {
-  root: { style: { fontSize: "0.75rem", padding: "0.125rem 0.375rem" } },
-  label: { style: { fontWeight: "400" } },
-};
 const dependencyTablePt = {
   root: {
     style: {

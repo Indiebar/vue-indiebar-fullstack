@@ -3,7 +3,7 @@
     <LoadingIndicator screen />
   </div>
   <div v-else-if="errorMessage" class="mx-auto max-w-5xl pt-8">
-    <Message severity="error" :closable="false" :pt="compactMessagePt">{{ errorMessage }}</Message>
+    <AppMessage severity="error" :closable="false">{{ errorMessage }}</AppMessage>
   </div>
   <WorkspaceShell
     v-else-if="workspace && currentUser"
@@ -37,7 +37,6 @@
 </template>
 
 <script setup lang="ts">
-import { compactMessagePt } from "~/utils/primevue-message";
 import WorkspaceShell from "~/features/workspace/components/WorkspaceShell.vue";
 import ScheduleLegendPopover from "~/features/schedule/components/ScheduleLegendPopover.vue";
 import { useVenueWorkspace } from "~/features/workspace/composables/useVenueWorkspace";

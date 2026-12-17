@@ -18,7 +18,12 @@ export type ScheduleValue =
   | { kind: "STATUS"; status: "VACATION" | "SICK_LEAVE" | "NO_SHOW" }
   | { kind: "EMPTY" };
 
-export type ScheduleCellInput = { membershipId: string; date: string; value: ScheduleValue };
+export type ScheduleCellInput = {
+  membershipId: string;
+  date: string;
+  value: ScheduleValue;
+  taskTransfers?: Array<{ taskId: string; memberId: string | null }>;
+};
 export type ScheduleTemplateInput = {
   name: string;
   days: Array<string | null>;
@@ -486,15 +491,23 @@ export class SchedulesService {
     });
   }
 
-  async setCell(venueId: string, userId: string, input: ScheduleCellInput) {
-    return this.database.$transaction((tx) => this.writeCell(tx, venueId, userId, input));
+  async setCell(venueId: string, userId: string, input: ScheduleCellInput, canManageTasks = false) {
+    return this.database.$transaction((tx) =>
+      this.writeCell(tx, venueId, userId, input, undefined, canManageTasks),
+    );
   }
 
-  async setCells(venueId: string, userId: string, cells: ScheduleCellInput[]) {
+  async setCells(
+    venueId: string,
+    userId: string,
+    cells: ScheduleCellInput[],
+    canManageTasks = false,
+  ) {
     if (!cells.length || cells.length > 500)
       throw new ConflictException("Выберите от 1 до 500 ячеек");
     return this.database.$transaction(async (tx) => {
-      for (const cell of cells) await this.writeCell(tx, venueId, userId, cell);
+      for (const cell of cells)
+        await this.writeCell(tx, venueId, userId, cell, undefined, canManageTasks);
       return { updated: cells.length };
     });
   }
@@ -801,8 +814,10 @@ export class SchedulesService {
     userId: string,
     input: ScheduleCellInput,
     scheduleId?: string,
+    canManageTasks = false,
   ) {
     const date = parseDate(input.date);
+    await tx.$queryRaw`SELECT id FROM work_tasks WHERE "venueId" = ${venueId}::uuid AND status = 'OPEN' ORDER BY id FOR UPDATE`;
     assertAvailableMonth(date.getUTCFullYear(), date.getUTCMonth() + 1);
     validateValue(input.value);
     if (input.value.kind === "SHIFT" && input.value.shiftSettingId) {
@@ -826,6 +841,74 @@ export class SchedulesService {
     const newValue = input.value.kind === "EMPTY" ? null : input.value;
     const oldValue = old && !isEmpty(old) ? toValue(old) : null;
     if (JSON.stringify(oldValue) === JSON.stringify(newValue)) return old ?? null;
+
+    if (old?.shiftCode && input.value.kind !== "SHIFT") {
+      const tasks = await tx.workTask.findMany({
+        where: {
+          venueId,
+          dueDate: date,
+          assignment: "MEMBERS",
+          status: "OPEN",
+          deletedAt: null,
+          recipients: { some: { memberId: membership.id, completedAt: null } },
+        },
+      });
+      for (const task of tasks) {
+        if (!canManageTasks)
+          throw new ForbiddenException(
+            "Для передачи задач требуется право управления рабочими задачами",
+          );
+        const transfer = input.taskTransfers?.find((item) => item.taskId === task.id);
+        if (!transfer)
+          throw new ConflictException(
+            "У сотрудника есть рабочие задачи на эту дату. Передайте их или снимите назначение",
+          );
+        if (transfer.memberId) {
+          const replacement = await tx.venueMembership.findFirst({
+            where: {
+              id: transfer.memberId,
+              venueId,
+              companyId: task.companyId,
+              endedOn: null,
+              role: { in: ["BARTENDER", "SENIOR_BARTENDER", "BARBACK", "TRAINEE"] },
+            },
+          });
+          if (!replacement || replacement.id === membership.id)
+            throw new ConflictException("Недоступный исполнитель задачи");
+          await tx.workTaskRecipient.upsert({
+            where: { taskId_memberId: { taskId: task.id, memberId: replacement.id } },
+            create: { taskId: task.id, memberId: replacement.id },
+            update: {},
+          });
+        }
+        await tx.workTaskRecipient.deleteMany({
+          where: { taskId: task.id, memberId: membership.id, completedAt: null },
+        });
+        await tx.workTaskEvent.create({
+          data: {
+            taskId: task.id,
+            actorId: userId,
+            kind: "transfer",
+            data: { previousMemberId: membership.id, memberId: transfer.memberId },
+          },
+        });
+        await tx.auditEvent.create({
+          data: {
+            eventType: "work_task.transfer",
+            actorType: "USER",
+            actorId: userId,
+            companyId: task.companyId,
+            venueId,
+            entityType: "work_task",
+            entityId: task.id,
+            metadata: {
+              name: task.title,
+              changes: [membership.id + " → " + (transfer.memberId ?? "Без исполнителя")],
+            },
+          },
+        });
+      }
+    }
 
     const month = date.getUTCMonth() + 1;
     const schedule = scheduleId

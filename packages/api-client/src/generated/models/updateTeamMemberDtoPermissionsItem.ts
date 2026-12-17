@@ -29,4 +29,5 @@ export const UpdateTeamMemberDtoPermissionsItem = {
   view_history: 'view_history',
   view_schedule: 'view_schedule',
   manage_schedule: 'manage_schedule',
+  manage_work_tasks: 'manage_work_tasks',
 } as const;

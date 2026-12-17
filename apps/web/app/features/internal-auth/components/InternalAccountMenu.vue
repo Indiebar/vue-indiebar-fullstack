@@ -25,7 +25,7 @@
       @hide="menuOpen = false"
     />
 
-    <Dialog
+    <AppDialog
       v-model:visible="accountDialog"
       modal
       header="Учётная запись"
@@ -35,7 +35,7 @@
         disabled: auth.state.busy,
         severity: 'secondary',
         text: true,
-        rounded: true,
+        rounded: false,
       }"
       :pt="{
         pcCloseButton: { root: { class: '!rounded-md' } },
@@ -44,9 +44,9 @@
       @hide="clearAccountForm"
     >
       <form class="space-y-3 pt-2" @submit.prevent="saveCredentials">
-        <Message v-if="auth.state.error" severity="error" :closable="false">
+        <AppMessage v-if="auth.state.error" severity="error" :closable="false">
           {{ auth.state.error }}
-        </Message>
+        </AppMessage>
         <FloatLabel variant="on">
           <Password
             v-model="auth.state.currentPassword"
@@ -118,7 +118,7 @@
           />
         </div>
       </form>
-    </Dialog>
+    </AppDialog>
   </div>
 </template>
 

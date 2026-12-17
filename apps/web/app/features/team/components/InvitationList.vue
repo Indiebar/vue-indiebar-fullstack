@@ -21,19 +21,14 @@
           />
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <Tag :value="roleLabel(invitation.role)" severity="contrast" :pt="compactTagPt" />
-          <Tag
+          <AppTag :value="roleLabel(invitation.role)" severity="secondary" />
+          <AppTag
             v-if="invitation.scope === 'newVenue'"
             value="Новое заведение"
             severity="secondary"
-            :pt="compactTagPt"
           />
           <div class="ml-auto flex items-center gap-2">
-            <Tag
-              :value="`до ${formatDate(invitation.expiresAt)}`"
-              severity="secondary"
-              :pt="compactTagPt"
-            />
+            <AppTag :value="`до ${formatDate(invitation.expiresAt)}`" severity="secondary" />
           </div>
         </div>
       </li>
@@ -56,12 +51,6 @@ type PendingInvitation = {
 
 defineProps<{ invitations: PendingInvitation[]; busyId: string }>();
 defineEmits<{ revoke: [invitation: PendingInvitation] }>();
-
-const compactTagPt = {
-  root: {
-    style: { fontSize: "0.6875rem", fontWeight: "500", padding: "0.125rem 0.375rem" },
-  },
-};
 
 function roleLabel(role: InviteRole): string {
   return {

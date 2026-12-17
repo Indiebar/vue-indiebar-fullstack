@@ -40,15 +40,9 @@
               >
                 <template #empty>
                   <LoadingIndicator v-if="searchLoading" class="w-auto" />
-                  <Message
-                    v-else-if="searchHasNoResults"
-                    severity="secondary"
-                    size="small"
-                    :closable="false"
-                    :pt="compactMessagePt"
-                  >
+                  <AppMessage v-else-if="searchHasNoResults" severity="secondary" :closable="false">
                     По вашему запросу ничего не найдено
-                  </Message>
+                  </AppMessage>
                 </template>
               </AutoComplete>
               <label for="cost-calculator-product" class="text-xs"
@@ -57,33 +51,15 @@
             </FloatLabel>
           </div>
 
-          <Message
-            v-if="searchError"
-            severity="error"
-            size="small"
-            :closable="false"
-            :pt="compactMessagePt"
-          >
+          <AppMessage v-if="searchError" severity="error" :closable="false">
             {{ searchError }}
-          </Message>
-          <Message
-            v-if="loadError"
-            severity="error"
-            size="small"
-            :closable="false"
-            :pt="compactMessagePt"
-          >
+          </AppMessage>
+          <AppMessage v-if="loadError" severity="error" :closable="false">
             Не удалось загрузить техкарту. Перезагрузите страницу и выберите продукт снова.
-          </Message>
-          <Message
-            v-if="mutationError"
-            severity="error"
-            size="small"
-            :closable="false"
-            :pt="compactMessagePt"
-          >
+          </AppMessage>
+          <AppMessage v-if="mutationError" severity="error" :closable="false">
             {{ mutationError }}
-          </Message>
+          </AppMessage>
           <LoadingIndicator v-if="recipeQuery.isLoading.value" />
 
           <template v-if="recipe">
@@ -115,11 +91,10 @@
                         >
                           {{ data.name }}
                         </span>
-                        <Tag
+                        <AppTag
                           v-if="resultLine(data.key)?.estimated"
                           value="Оценка"
                           severity="secondary"
-                          :pt="compactTagPt"
                           class="shrink-0"
                         />
                         <span
@@ -314,11 +289,10 @@
                         : "Стоимость выхода"
                       : "Сумма"
                   }}: {{ money(result.totalCost) }} ₽
-                  <Tag
+                  <AppTag
                     v-if="result.hasEstimates"
                     value="Есть оценки"
                     severity="secondary"
-                    :pt="compactTagPt"
                     class="ml-1 align-middle"
                   />
                 </p>
@@ -362,7 +336,6 @@ import {
   type WorkspaceSearchItem,
 } from "../composables/useWorkspaceProductSearch";
 import { requestApi } from "~/utils/api-response";
-import { compactMessagePt } from "~/utils/primevue-message";
 
 const props = defineProps<{ workspace: Workspace }>();
 const collapsed = ref(false);
@@ -838,10 +811,6 @@ function calculate(): void {
     quickGarnishes: quickGarnishInput,
   });
 }
-const compactTagPt = {
-  root: { style: { fontSize: "0.75rem", padding: "0.125rem 0.375rem" } },
-  label: { style: { fontWeight: "400" } },
-};
 function formatAmount(value: number): string {
   return new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 3 }).format(value);
 }

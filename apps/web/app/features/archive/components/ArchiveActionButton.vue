@@ -13,7 +13,7 @@
     :disabled="loadingPlan || busy"
     @click.stop="handleTrigger"
   />
-  <Dialog
+  <AppDialog
     v-model:visible="visible"
     modal
     :dismissable-mask="!busy && !productDrawerOpen"
@@ -22,21 +22,21 @@
     :class="dialogClass"
     closable
     :close-on-escape="!busy && !productDrawerOpen"
-    :close-button-props="{ disabled: busy, severity: 'secondary', text: true, rounded: true }"
+    :close-button-props="{ disabled: busy, severity: 'secondary', text: true, rounded: false }"
     :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
   >
     <div v-if="planChanged" class="pt-1">
-      <Message severity="warn" size="small" :closable="false" :pt="compactMessagePt" class="mb-4">
+      <AppMessage severity="warn" :closable="false" class="mb-4">
         Связи продукта были изменены. Архивация не выполнена. План обновлён. Проверьте актуальный
         список и подтвердите действие ещё раз.
-      </Message>
+      </AppMessage>
     </div>
-    <Message v-if="errorMessage" severity="error" :closable="false" class="mb-4">
+    <AppMessage v-if="errorMessage" severity="error" :closable="false" class="mb-4">
       {{ errorMessage }}
       <p v-if="!plan" class="mt-1">
         План архивации не загружен, действие не выполнено. Закройте окно и откройте проверку снова.
       </p>
-    </Message>
+    </AppMessage>
     <template v-if="plan">
       <template v-if="!hasActiveUsages">
         <p class="text-sm">
@@ -83,26 +83,24 @@
             >
               <template #body="{ data }">
                 <div class="flex items-center gap-1">
-                  <Tag
+                  <AppTag
                     :value="productTypeLabels[data.parentType as keyof typeof productTypeLabels]"
                     severity="secondary"
-                    :pt="compactTagPt"
                   />
-                  <Tag
+                  <AppTag
                     v-if="data.parentStatus === 'ARCHIVED'"
                     value="В архиве"
                     severity="secondary"
-                    :pt="compactTagPt"
                   />
                 </div>
               </template>
             </Column>
           </DataTable>
         </div>
-        <Message v-if="!plan.canReplace" severity="warn" :closable="false" class="mt-3">
+        <AppMessage v-if="!plan.canReplace" severity="warn" :closable="false" class="mt-3">
           Для всех активных связей нет общей допустимой замены. Доступна архивация связанных
           продуктов.
-        </Message>
+        </AppMessage>
         <div v-if="mode === 'REPLACE'">
           <div
             class="grid grid-cols-1 items-center gap-2 pt-2 sm:grid-cols-[minmax(12rem,1fr)_auto_minmax(12rem,1fr)]"
@@ -178,9 +176,14 @@
             </label>
           </FloatLabel>
         </div>
-        <Message v-if="plan.archivedUsages.length" severity="info" :closable="false" class="mt-3">
+        <AppMessage
+          v-if="plan.archivedUsages.length"
+          severity="info"
+          :closable="false"
+          class="mt-3"
+        >
           Связи с уже архивными продуктами сохранятся без изменений.
-        </Message>
+        </AppMessage>
         <div class="mt-4 flex flex-wrap justify-end gap-2">
           <Button
             label="Отмена"
@@ -243,7 +246,7 @@
         @click="submit('ARCHIVE')"
       />
     </template>
-  </Dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
@@ -253,7 +256,6 @@ import InputIcon from "primevue/inputicon";
 import { ArchiveRequestError, useProductArchive } from "../composables/useProductArchive";
 import type { ProductArchivePlan } from "../composables/useProductArchive";
 import { activeProductPath, productTypeLabels } from "../product-links";
-import { compactMessagePt } from "~/utils/primevue-message";
 import { useWorkspaceProductDrawer } from "~/composables/useWorkspaceProductDrawer";
 import { venueRouteFromParams } from "~/utils/workspace-route";
 
@@ -365,10 +367,6 @@ const usageTypeSummary = computed(() => {
   if (types.length < 2) return types[0] ?? "продуктах";
   return `${types.slice(0, -1).join(", ")} и ${types.at(-1)}`;
 });
-const compactTagPt = {
-  root: { style: { fontSize: "0.75rem", padding: "0.125rem 0.375rem" } },
-  label: { style: { fontWeight: "400" } },
-};
 const dependencyTablePt = {
   root: {
     style: {

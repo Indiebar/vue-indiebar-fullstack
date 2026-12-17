@@ -1,5 +1,5 @@
 <template>
-  <Dialog
+  <AppDialog
     :visible="visible"
     modal
     closable
@@ -8,7 +8,7 @@
     :draggable="false"
     header="Выгрузка продукции"
     class="dialog-size-sm"
-    :close-button-props="{ disabled: isPending, severity: 'secondary', text: true, rounded: true }"
+    :close-button-props="{ disabled: isPending, severity: 'secondary', text: true, rounded: false }"
     :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
     @update:visible="emit('close')"
   >
@@ -16,17 +16,17 @@
       <LoadingIndicator class="w-auto" />
       <p class="text-sm text-color-secondary">{{ pendingText }}</p>
     </div>
-    <Message v-else-if="statusError || errorMessage" severity="error" :closable="false">
+    <AppMessage v-else-if="statusError || errorMessage" severity="error" :closable="false">
       {{
         errorMessage || "Не удалось получить состояние выгрузки. Закройте окно и повторите запрос."
       }}
-    </Message>
-    <Message v-else-if="request?.status === 'FAILED'" severity="error" :closable="false">
+    </AppMessage>
+    <AppMessage v-else-if="request?.status === 'FAILED'" severity="error" :closable="false">
       Не удалось подготовить файл. Закройте окно и создайте новую выгрузку.
-    </Message>
-    <Message v-else-if="request?.status === 'EXPIRED'" severity="warn" :closable="false">
+    </AppMessage>
+    <AppMessage v-else-if="request?.status === 'EXPIRED'" severity="warn" :closable="false">
       Срок хранения завершён. Создайте новую выгрузку.
-    </Message>
+    </AppMessage>
     <div v-else-if="request?.status === 'READY'" class="space-y-2">
       <p v-if="request.expiresAt" class="text-xs text-color-secondary">
         Файл хранится до <strong class="font-semibold">{{ formatDate(request.expiresAt) }}</strong
@@ -43,7 +43,7 @@
         />
       </div>
     </template>
-  </Dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">

@@ -23,7 +23,7 @@
       body-class="whitespace-nowrap text-right"
     >
       <template #body="{ data }">
-        <Tag :value="roleLabel(data.role)" severity="secondary" :pt="compactTagPt" />
+        <AppTag :value="roleLabel(data.role)" />
       </template>
     </Column>
   </DataTable>
@@ -72,12 +72,6 @@ function onRowClick(event: { data: TeamMemberRow }): void {
   if (member) emit("edit", member);
 }
 
-const compactTagPt = {
-  root: {
-    style: { fontSize: "0.75rem", padding: "0.125rem 0.375rem" },
-  },
-  label: { style: { fontWeight: "400" } },
-};
 function roleLabel(role: VenueRole): string {
   return {
     BARTENDER: "Бармен",

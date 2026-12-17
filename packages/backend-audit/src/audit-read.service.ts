@@ -67,6 +67,40 @@ export class AuditReadService {
           ? (row.internalUser?.email ?? null)
           : (row.serviceSession?.internalUser.email ?? null),
       );
+      if (row.eventType.startsWith("work_task.")) {
+        const taskMetadata = row.metadata;
+        if (taskMetadata && typeof taskMetadata === "object" && !Array.isArray(taskMetadata)) {
+          if (typeof taskMetadata.reason === "string" && taskMetadata.reason.trim())
+            details.push(`Причина: ${taskMetadata.reason}`);
+          const before = taskMetadata.before;
+          const after = taskMetadata.after;
+          if (
+            before &&
+            typeof before === "object" &&
+            !Array.isArray(before) &&
+            after &&
+            typeof after === "object" &&
+            !Array.isArray(after)
+          ) {
+            const labels: Record<string, string> = {
+              title: "Название",
+              description: "Описание",
+              dueDate: "Дата",
+              dueMinute: "Время (минуты от начала дня)",
+              assignment: "Назначение",
+              shiftCode: "Тип смены",
+              mode: "Режим выполнения",
+              memberNames: "Исполнители",
+            };
+            const display = (value: unknown) =>
+              Array.isArray(value) ? value.join(", ") : String(value ?? "—");
+            for (const [key, label] of Object.entries(labels)) {
+              if (display(before[key]) !== display(after[key]))
+                details.push(`${label}: ${display(before[key])} → ${display(after[key])}`);
+            }
+          }
+        }
+      }
       if (product.usesCurrentName) details.push("Показано текущее название продукта");
       return {
         id: row.id,
@@ -245,6 +279,19 @@ function eventSummary(
   reason: string | null,
 ): string {
   const actions: Record<string, string> = {
+    "work_task.created": "Создана рабочая задача",
+    "work_task.updated": "Изменена рабочая задача",
+    "work_task.rescheduled": "Перенесена рабочая задача",
+    "work_task.composition_completed": "Задача выполнена текущим составом",
+    "work_task.complete": "Выполнена рабочая задача",
+    "work_task.undo": "Отменено выполнение задачи",
+    "work_task.return": "Задача возвращена в работу",
+    "work_task.obstacle": "Сообщено о препятствии",
+    "work_task.not_completed": "Сообщено о невыполнении задачи",
+    "work_task.close": "Задача закрыта без выполнения",
+    "work_task.delete": "Рабочая задача удалена",
+    "work_task.transfer": "Изменён исполнитель задачи",
+    "venue.time_zone_changed": "Изменён часовой пояс заведения",
     "support.access_granted": "Выдача доступа техподдержке",
     "support.access_revoked": "Отзыв доступа техподдержке",
     "support.request_created": "Создано обращение в техподдержку",

@@ -53,14 +53,9 @@
     </div>
 
     <LoadingIndicator v-if="historyQuery.isLoading.value" screen />
-    <Message
-      v-else-if="historyQuery.isError.value"
-      severity="error"
-      :closable="false"
-      :pt="compactMessagePt"
-    >
+    <AppMessage v-else-if="historyQuery.isError.value" severity="error" :closable="false">
       Не удалось загрузить данные. Попробуйте позже.
-    </Message>
+    </AppMessage>
     <p v-else-if="!items.length" class="mt-6 text-xs text-color-secondary">
       За выбранный период действий не найдено.
     </p>
@@ -137,7 +132,6 @@
 <script setup lang="ts">
 import { computed, onActivated, ref, watch } from "vue";
 import type { AuditControllerListParams } from "@indiebar/api-client";
-import { compactMessagePt } from "~/utils/primevue-message";
 import { useAuditHistory, type AuditEvent } from "../composables/useAuditHistory";
 import { paginatorCurrentPageReportTemplate, responsivePaginatorTemplate } from "~/utils/paginator";
 
@@ -199,6 +193,18 @@ watch(
   },
 );
 const commonEventOptions = [
+  { label: "Создание рабочей задачи", value: "work_task.created" },
+  { label: "Изменение рабочей задачи", value: "work_task.updated" },
+  { label: "Перенос рабочей задачи", value: "work_task.rescheduled" },
+  { label: "Выполнение рабочей задачи", value: "work_task.complete" },
+  { label: "Выполнение текущим составом", value: "work_task.composition_completed" },
+  { label: "Отмена выполнения задачи", value: "work_task.undo" },
+  { label: "Возврат задачи в работу", value: "work_task.return" },
+  { label: "Препятствие по задаче", value: "work_task.obstacle" },
+  { label: "Невыполнение задачи", value: "work_task.not_completed" },
+  { label: "Закрытие задачи без выполнения", value: "work_task.close" },
+  { label: "Удаление рабочей задачи", value: "work_task.delete" },
+  { label: "Передача задачи", value: "work_task.transfer" },
   { label: "Создание", value: "product.created" },
   { label: "Изменение", value: "product.updated" },
   { label: "Архивирование", value: "product.archived" },

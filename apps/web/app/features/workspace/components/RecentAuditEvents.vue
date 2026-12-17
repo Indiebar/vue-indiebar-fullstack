@@ -25,9 +25,9 @@
         <div class="space-y-2">
           <LoadingIndicator v-if="historyQuery.isLoading.value" />
           <div v-else-if="historyQuery.isError.value" class="p-1">
-            <Message severity="error" :closable="false" :pt="compactMessagePt">
+            <AppMessage severity="error" :closable="false">
               Не удалось загрузить данные. Попробуйте позже.
-            </Message>
+            </AppMessage>
           </div>
           <p v-else-if="!events.length" class="text-xs text-color-secondary" aria-live="polite">
             Пока изменений нет.
@@ -53,7 +53,6 @@
 import { computed, ref } from "vue";
 import type { AuditControllerListParams } from "@indiebar/api-client";
 import { useAuditHistory } from "~/features/history/composables/useAuditHistory";
-import { compactMessagePt } from "~/utils/primevue-message";
 
 const props = defineProps<{ companyId: string; venueId: string }>();
 const headingId = useId();

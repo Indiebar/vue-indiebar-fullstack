@@ -1,0 +1,25 @@
+name: Improvement
+description: Предложить улучшение существующего поведения.
+title: "[Improvement] "
+labels: ["improvement"]
+body:
+  - type: textarea
+    id: current
+    attributes:
+      label: Текущее поведение
+      description: Как это работает сейчас?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Предлагаемое улучшение
+      description: Что стоит изменить?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Ожидаемый результат
+    validations:
+      required: true

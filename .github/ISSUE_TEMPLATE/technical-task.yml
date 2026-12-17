@@ -1,0 +1,27 @@
+name: Technical task
+description: Запланировать техническую работу.
+title: "[Technical task] "
+labels: ["technical-task"]
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: Описание задачи
+      description: Что нужно сделать?
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Причина изменений
+      description: Зачем нужна эта работа?
+    validations:
+      required: true
+  - type: textarea
+    id: completion
+    attributes:
+      label: Критерии готовности
+      placeholder: |
+        - [ ] ...
+    validations:
+      required: true

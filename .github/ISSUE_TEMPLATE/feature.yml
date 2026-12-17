@@ -1,0 +1,28 @@
+name: Feature
+description: Предложить новую функциональность.
+title: "[Feature] "
+labels: ["feature"]
+body:
+  - type: textarea
+    id: functionality
+    attributes:
+      label: Описание функциональности
+      description: Что должно появиться и для кого?
+    validations:
+      required: true
+  - type: textarea
+    id: business-value
+    attributes:
+      label: Бизнес-ценность
+      description: Какую задачу пользователя решает эта функциональность?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Критерии приёмки
+      description: По каким признакам можно проверить результат?
+      placeholder: |
+        - [ ] ...
+    validations:
+      required: true

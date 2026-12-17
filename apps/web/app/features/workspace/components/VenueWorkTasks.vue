@@ -204,31 +204,8 @@
               {{ new Date(event.createdAt).toLocaleString("ru-RU") }} {{ event.data.reason }}
             </p>
           </div>
-          <p
-            v-if="
-              selected.status === 'OPEN' &&
-              selected.members.some(
-                (m) =>
-                  m.userId === userId &&
-                  !selected.recipients.some((r) => r.memberId === m.id && r.completedAt),
-              )
-            "
-            class="text-sm font-medium"
-          >
-            Сообщить о препятствии
-          </p>
-          <FloatLabel
-            v-if="
-              selected.status === 'OPEN' &&
-              confirmAction !== 'close' &&
-              selected.members.some(
-                (m) =>
-                  m.userId === userId &&
-                  !selected.recipients.some((r) => r.memberId === m.id && r.completedAt),
-              )
-            "
-            variant="on"
-          >
+          <p v-if="canReportTask" class="text-sm font-medium">Сообщить о препятствии</p>
+          <FloatLabel v-if="canReportTask && confirmAction !== 'close'" variant="on">
             <Textarea
               id="task-obstacle-reason"
               v-model="reason"
@@ -243,14 +220,7 @@
         </div>
         <div v-if="!confirmAction" class="flex flex-wrap justify-end gap-2">
           <Button
-            v-if="
-              selected.status === 'OPEN' &&
-              selected.members.some(
-                (m) =>
-                  m.userId === userId &&
-                  !selected.recipients.some((r) => r.memberId === m.id && r.completedAt),
-              )
-            "
+            v-if="canReportTask"
             label="Не могу выполнить"
             size="small"
             severity="secondary"
@@ -258,14 +228,7 @@
             @click="act(selected.id, 'obstacle', reason)"
           />
           <Button
-            v-if="
-              selected.status === 'OPEN' &&
-              selected.members.some(
-                (m) =>
-                  m.userId === userId &&
-                  !selected.recipients.some((r) => r.memberId === m.id && r.completedAt),
-              )
-            "
+            v-if="canReportTask"
             label="Не выполнено"
             size="small"
             severity="secondary"
@@ -585,6 +548,19 @@ const originalDate = ref("");
 const originalTime = ref("");
 const selectedId = ref<string>();
 const selected = computed(() => tasks.value.find((t) => t.id === selectedId.value));
+const canReportTask = computed(() => {
+  const task = selected.value;
+  return (
+    task?.status === "OPEN" &&
+    task.members.some(
+      (member) =>
+        member.userId === userId.value &&
+        !task.recipients.some(
+          (recipient) => recipient.memberId === member.id && recipient.completedAt,
+        ),
+    )
+  );
+});
 const reason = ref("");
 const error = ref("");
 const confirmAction = ref<"close" | "delete" | "">("");

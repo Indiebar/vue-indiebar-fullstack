@@ -8,12 +8,12 @@ if (!sha || !/^[a-f0-9]{40}$/i.test(sha)) {
 }
 
 const requiredWorkflows = [".github/workflows/ci.yml", ".github/workflows/codeql.yml"];
-const api = "https://api.github.com/repos/0xInle/vue-bartech-fullstack";
+const api = "https://api.github.com/repos/0xInle/vue-indiebar-fullstack";
 const deadline = Date.now() + 30 * 60 * 1000;
 
 try {
   const credentials = execFileSync("git", ["credential", "fill"], {
-    input: "protocol=https\nhost=github.com\npath=0xInle/vue-bartech-fullstack.git\n\n",
+    input: "protocol=https\nhost=github.com\npath=0xInle/vue-indiebar-fullstack.git\n\n",
     encoding: "utf8",
     env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
     stdio: ["pipe", "pipe", "pipe"],

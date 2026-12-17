@@ -44,8 +44,8 @@ pnpm --version
 1. Склонируйте репозиторий и перейдите в его каталог.
 
    ```sh
-   git clone https://github.com/0xInle/vue-bartech-fullstack.git
-   cd vue-bartech-fullstack
+   git clone https://github.com/0xInle/vue-indiebar-fullstack.git
+   cd vue-indiebar-fullstack
    ```
 
 2. Подготовьте локальные настройки. Если `.env.local` уже существует, сохраните его

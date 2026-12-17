@@ -24,6 +24,9 @@ export interface WorkTaskInputDto {
      * @maximum 1439
      */
   dueMinute?: number;
-  /** @maxLength 500 */
+  /**
+     * Причина изменения срока задачи
+     * @maxLength 500
+     */
   rescheduleReason?: string;
 }

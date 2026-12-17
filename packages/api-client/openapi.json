@@ -16432,7 +16432,8 @@
           },
           "rescheduleReason": {
             "type": "string",
-            "maxLength": 500
+            "maxLength": 500,
+            "description": "Причина изменения срока задачи"
           }
         },
         "required": [

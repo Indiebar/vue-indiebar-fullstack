@@ -1,0 +1,42 @@
+/* Статический снимок не запускает анимации и обработчики прокрутки. */
+.public-page [data-landing-reveal],
+.public-page .landing-showcase-viewport,
+.public-page .public-entry-footer,
+.public-page .landing-service-card,
+.public-page .landing-motion-word {
+  visibility: visible !important;
+  opacity: 1 !important;
+  translate: none !important;
+  transform: none !important;
+  animation: none !important;
+  transition: none !important;
+}
+
+.public-page .landing-showcase {
+  height: auto !important;
+}
+
+.public-page .landing-showcase .landing-showcase-viewport {
+  position: static !important;
+  overflow: visible !important;
+  top: auto !important;
+}
+
+.public-page .landing-showcase .landing-showcase-track {
+  display: block !important;
+  transform: none !important;
+  will-change: auto !important;
+}
+
+.public-page .landing-showcase .landing-home-section {
+  width: auto !important;
+  min-height: calc(100dvh - 8rem) !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  padding: 2rem 0 !important;
+}
+
+@media (max-width: 63.999rem) {
+  .public-page .landing-showcase .landing-home-section {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}

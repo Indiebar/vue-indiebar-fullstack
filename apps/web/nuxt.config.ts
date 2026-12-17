@@ -6,6 +6,7 @@ const vueQueryRequire = createRequire(
   createRequire(import.meta.url).resolve("@tanstack/vue-query"),
 );
 const applicationShellAssets = new Set<string>();
+const landingPreview = process.env.LANDING_PREVIEW === "1";
 const normalizeNuxtAsset = (asset: string) => asset.replace(/^\/?_nuxt\//, "");
 
 export default defineNuxtConfig({
@@ -228,6 +229,7 @@ export default defineNuxtConfig({
     },
   },
   nitro: {
+    ...(landingPreview ? { prerender: { crawlLinks: false, routes: ["/"] } } : {}),
     devProxy: {
       "/api": "http://localhost:3001/api",
     },

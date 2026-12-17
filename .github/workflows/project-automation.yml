@@ -1,0 +1,189 @@
+name: Автоматизация Kanban
+
+on:
+  pull_request_target:
+    types: [closed]
+    branches: [master]
+  workflow_run:
+    workflows: ["Событие проверки PR"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "Номер PR для повторной проверки"
+        required: true
+        type: number
+      dry_run:
+        description: "Только показать планируемые изменения"
+        default: true
+        type: boolean
+
+permissions: {}
+
+concurrency:
+  group: indiebar-kanban
+  cancel-in-progress: false
+
+jobs:
+  update-project:
+    if: >-
+      (github.event_name == 'pull_request_target' && github.event.pull_request.merged == true) ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request_review') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PROJECT_TOKEN: ${{ secrets.PROJECT_AUTOMATION_TOKEN }}
+    steps:
+      # No checkout, artifacts, dependencies or code from a PR.
+      - name: Обновить связанные Issue
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          OWNER = "Indiebar"
+          REPO = "vue-indiebar-fullstack"
+          PROJECT = 1
+          token = os.environ.get("PROJECT_TOKEN")
+          if not token:
+              raise SystemExit("PROJECT_AUTOMATION_TOKEN is not configured")
+
+          def graphql(query, **variables):
+              request = urllib.request.Request(
+                  "https://api.github.com/graphql",
+                  data=json.dumps({"query": query, "variables": variables}).encode(),
+                  headers={
+                      "Authorization": "Bearer " + token,
+                      "Content-Type": "application/json",
+                      "User-Agent": "indiebar-project-automation",
+                  },
+              )
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  result = json.load(response)
+              if result.get("errors"):
+                  raise RuntimeError(json.dumps(result["errors"]))
+              return result["data"]
+
+          with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as file:
+              event = json.load(file)
+
+          kind = os.environ["GITHUB_EVENT_NAME"]
+          dry_run = False
+          if kind == "pull_request_target":
+              numbers = [event["pull_request"]["number"]]
+          elif kind == "workflow_run":
+              run = event["workflow_run"]
+              if run.get("path") != ".github/workflows/project-review-signal.yml":
+                  raise SystemExit("Unexpected source workflow")
+              if (run.get("head_repository") or {}).get("full_name", "").lower() != (OWNER + "/" + REPO).lower():
+                  print("Skipping review signal from a fork")
+                  raise SystemExit(0)
+              numbers = sorted({
+                  pr["number"] for pr in run.get("pull_requests", [])
+                  if pr.get("base", {}).get("repo", {}).get("id") == event["repository"]["id"]
+              })
+              if not numbers:
+                  print("No associated PR; use manual dispatch if necessary")
+          else:
+              number = int(event["inputs"]["pr_number"])
+              if number <= 0:
+                  raise SystemExit("Invalid PR number")
+              numbers = [number]
+              dry_run = str(event["inputs"]["dry_run"]).lower() == "true"
+
+          if not numbers:
+              raise SystemExit(0)
+
+          project = graphql("""
+            query($owner: String!, $number: Int!) {
+              organization(login: $owner) {
+                projectV2(number: $number) {
+                  id
+                  field(name: "Status") {
+                    ... on ProjectV2SingleSelectField {
+                      id
+                      options { id name }
+                    }
+                  }
+                }
+              }
+            }
+          """, owner=OWNER, number=PROJECT)["organization"]["projectV2"]
+          field = project["field"]
+          options = {option["name"]: option["id"] for option in field["options"]}
+
+          for number in numbers:
+              cursor = None
+              while True:
+                  pr = graphql("""
+                    query($owner: String!, $repo: String!, $number: Int!, $cursor: String) {
+                      repository(owner: $owner, name: $repo) {
+                        pullRequest(number: $number) {
+                          state merged baseRefName reviewDecision
+                          closingIssuesReferences(first: 50, after: $cursor) {
+                            pageInfo { hasNextPage endCursor }
+                            nodes { id number state repository { nameWithOwner } }
+                          }
+                        }
+                      }
+                    }
+                  """, owner=OWNER, repo=REPO, number=number, cursor=cursor)["repository"]["pullRequest"]
+                  if not pr or pr["baseRefName"] != "master":
+                      break
+                  if pr["merged"] and kind != "workflow_run":
+                      target, allowed = "Testing", {"Code review", "In progress"}
+                  elif pr["state"] == "OPEN" and pr["reviewDecision"] == "CHANGES_REQUESTED" and kind != "pull_request_target":
+                      target, allowed = "In progress", {"Code review"}
+                  else:
+                      break
+                  connection = pr["closingIssuesReferences"]
+                  for issue in connection["nodes"]:
+                      if issue["state"] != "OPEN" or issue["repository"]["nameWithOwner"].lower() != (OWNER + "/" + REPO).lower():
+                          continue
+                      item_cursor = None
+                      while True:
+                          items = graphql("""
+                            query($id: ID!, $cursor: String) {
+                              node(id: $id) {
+                                ... on Issue {
+                                  projectItems(first: 50, after: $cursor) {
+                                    pageInfo { hasNextPage endCursor }
+                                    nodes {
+                                      id isArchived project { id }
+                                      fieldValueByName(name: "Status") {
+                                        ... on ProjectV2ItemFieldSingleSelectValue { name }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          """, id=issue["id"], cursor=item_cursor)["node"]["projectItems"]
+                          for item in items["nodes"]:
+                              if item["project"]["id"] != project["id"] or item["isArchived"]:
+                                  continue
+                              current = (item["fieldValueByName"] or {}).get("name")
+                              if current not in allowed:
+                                  print(f"Issue #{issue['number']}: skip status {current}")
+                                  continue
+                              print(f"Issue #{issue['number']}: {current} -> {target}; dry_run={dry_run}")
+                              if not dry_run:
+                                  graphql("""
+                                    mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) {
+                                      updateProjectV2ItemFieldValue(input: {
+                                        projectId: $project, itemId: $item, fieldId: $field,
+                                        value: { singleSelectOptionId: $option }
+                                      }) { projectV2Item { id } }
+                                    }
+                                  """, project=project["id"], item=item["id"], field=field["id"], option=options[target])
+                          if not items["pageInfo"]["hasNextPage"]:
+                              break
+                          item_cursor = items["pageInfo"]["endCursor"]
+                  if not connection["pageInfo"]["hasNextPage"]:
+                      break
+                  cursor = connection["pageInfo"]["endCursor"]
+          PY

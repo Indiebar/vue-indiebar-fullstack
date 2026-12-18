@@ -10,6 +10,9 @@ import type { ArchiveGarnishDtoStatus } from './archiveGarnishDtoStatus';
 import type { ArchiveGarnishDtoType } from './archiveGarnishDtoType';
 
 export interface ArchiveGarnishDto {
+  amount: number;
+  unitId: string;
+  unit: string;
   id: string;
   type: ArchiveGarnishDtoType;
   name: string;

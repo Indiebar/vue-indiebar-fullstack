@@ -70,15 +70,10 @@
             </template>
           </IngredientSelector>
         </div>
-        <Button
+        <AppCrossButton
           v-if="modelValue.length > 1"
-          icon="pi pi-times"
-          severity="secondary"
-          variant="text"
-          rounded
-          size="small"
+          label="Удалить компонент"
           class="self-center justify-self-end sm:order-last"
-          aria-label="Удалить компонент"
           @click="remove(index)"
         />
         <div

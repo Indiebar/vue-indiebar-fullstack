@@ -107,20 +107,29 @@
                   Гарниры:
                 </h2>
                 <ul class="space-y-2 text-sm">
-                  <li v-for="garnish in product.garnishes" :key="garnish.id">
-                    <NuxtLink
-                      v-if="garnishPath(garnish.id, garnish.type, garnish.status)"
-                      :to="garnishPath(garnish.id, garnish.type, garnish.status)!"
-                      class="text-primary hover:underline"
-                    >
-                      {{ garnish.name }}
-                    </NuxtLink>
-                    <span v-else>{{ garnish.name }}</span>
-                    <span
-                      v-if="garnish.status === 'ARCHIVED'"
-                      class="ml-2 text-xs text-color-secondary"
-                    >
-                      В архиве
+                  <li
+                    v-for="garnish in product.garnishes"
+                    :key="garnish.id"
+                    class="flex items-start justify-between gap-4"
+                  >
+                    <span>
+                      <NuxtLink
+                        v-if="garnishPath(garnish.id, garnish.type, garnish.status)"
+                        :to="garnishPath(garnish.id, garnish.type, garnish.status)!"
+                        class="text-primary hover:underline"
+                      >
+                        {{ garnish.name }}
+                      </NuxtLink>
+                      <span v-else>{{ garnish.name }}</span>
+                      <span
+                        v-if="garnish.status === 'ARCHIVED'"
+                        class="ml-2 text-xs text-color-secondary"
+                      >
+                        В архиве
+                      </span>
+                    </span>
+                    <span class="whitespace-nowrap text-color-secondary">
+                      {{ garnish.amount }} {{ garnish.unit }}
                     </span>
                   </li>
                 </ul>

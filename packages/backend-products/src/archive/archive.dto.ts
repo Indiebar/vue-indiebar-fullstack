@@ -23,8 +23,10 @@ export type ArchiveCard = ArchiveProductSummary & {
   externalIdentifier: string | null;
   components: ArchiveLink[];
   garnishes: Array<
-    | (ArchiveProductSummary & { kind: "PRODUCT"; status: ProductStatus })
-    | { id: string; type: "QUICK"; name: string; kind: "QUICK"; status: null }
+    (
+      | (ArchiveProductSummary & { kind: "PRODUCT"; status: ProductStatus })
+      | { id: string; type: "QUICK"; name: string; kind: "QUICK"; status: null }
+    ) & { amount: number; unitId: string; unit: string }
   >;
   output: { amount: number; unitId: string; unit: string } | null;
   glass: string | null;

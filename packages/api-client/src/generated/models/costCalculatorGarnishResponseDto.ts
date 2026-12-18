@@ -6,11 +6,12 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { CostCalculatorGarnishResponseDtoKind } from './costCalculatorGarnishResponseDtoKind';
-import type { CostCalculatorProductResponseDto } from './costCalculatorProductResponseDto';
+import type { CostCalculatorUnitResponseDto } from './costCalculatorUnitResponseDto';
 
 export interface CostCalculatorGarnishResponseDto {
+  amount: number;
+  unit: CostCalculatorUnitResponseDto;
   id: string;
   name: string;
   kind: CostCalculatorGarnishResponseDtoKind;
-  product?: CostCalculatorProductResponseDto;
 }

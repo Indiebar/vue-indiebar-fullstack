@@ -56,6 +56,10 @@ export class ArchiveComponentDto {
 }
 
 export class ArchiveGarnishDto {
+  @ApiProperty() amount!: number;
+  @ApiProperty({ format: "uuid" }) unitId!: string;
+  @ApiProperty() unit!: string;
+
   @ApiProperty({ format: "uuid" }) id!: string;
 
   @ApiProperty({ enum: [...productTypes, "QUICK"] })

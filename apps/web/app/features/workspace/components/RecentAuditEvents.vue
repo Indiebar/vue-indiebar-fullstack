@@ -24,7 +24,7 @@
       <div v-if="!collapsed" class="dashboard-collapse">
         <div class="space-y-2">
           <LoadingIndicator v-if="historyQuery.isLoading.value" />
-          <div v-else-if="historyQuery.isError.value" class="p-1">
+          <div v-else-if="historyQuery.isError.value" class="min-w-0">
             <AppMessage severity="error" :closable="false">
               Не удалось загрузить данные. Попробуйте позже.
             </AppMessage>

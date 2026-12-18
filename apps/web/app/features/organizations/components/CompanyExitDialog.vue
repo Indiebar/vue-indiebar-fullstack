@@ -11,7 +11,7 @@
     :draggable="false"
   >
     <form class="space-y-3 pt-2" novalidate @submit.prevent="submit">
-      <div v-if="errorMessage" class="p-1">
+      <div v-if="errorMessage" class="min-w-0">
         <AppMessage severity="error" :closable="false" class="w-full">
           {{ errorMessage }}
         </AppMessage>

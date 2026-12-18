@@ -114,11 +114,21 @@ export class CocktailReadRepository {
         },
         cocktailGarnishes: {
           orderBy: { position: "asc" },
-          select: { position: true, garnish: { select: { id: true, name: true } } },
+          select: {
+            position: true,
+            amount: true,
+            unitId: true,
+            garnish: { select: { id: true, name: true } },
+          },
         },
         cocktailQuickGarnishes: {
           orderBy: { position: "asc" },
-          select: { position: true, referenceValue: { select: { id: true, label: true } } },
+          select: {
+            position: true,
+            amount: true,
+            unitId: true,
+            referenceValue: { select: { id: true, label: true } },
+          },
         },
       },
     });
@@ -156,6 +166,8 @@ export class CocktailReadRepository {
                   name: item.garnish.name,
                   kind: "PRODUCT" as const,
                   position: item.position,
+                  amount: Number(item.amount),
+                  unitId: item.unitId,
                 },
               ]
             : [],
@@ -165,10 +177,12 @@ export class CocktailReadRepository {
           name: item.referenceValue.label,
           kind: "QUICK" as const,
           position: item.position,
+          amount: Number(item.amount),
+          unitId: item.unitId,
         })),
       ]
         .sort((a, b) => a.position - b.position)
-        .map(({ id, name, kind }) => ({ id, name, kind })),
+        .map(({ id, name, kind, amount, unitId }) => ({ id, name, kind, amount, unitId })),
       categories: cocktail.cocktailCategories.flatMap(({ referenceValue }) =>
         referenceValue ? [referenceValue] : [],
       ),

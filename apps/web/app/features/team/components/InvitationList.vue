@@ -8,13 +8,9 @@
       <li v-for="invitation in invitations" :key="invitation.id" class="space-y-2 p-3 text-sm">
         <div class="flex items-center gap-2">
           <p class="min-w-0 flex-1 truncate font-medium">{{ invitation.email }}</p>
-          <Button
+          <AppCrossButton
             v-if="invitation.canRevoke"
-            icon="pi pi-times"
-            aria-label="Отозвать приглашение"
-            severity="secondary"
-            variant="text"
-            size="small"
+            label="Отозвать приглашение"
             :disabled="busyId === invitation.id"
             :loading="busyId === invitation.id"
             @click="$emit('revoke', invitation)"

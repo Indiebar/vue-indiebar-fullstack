@@ -228,6 +228,16 @@ export class GarnishImpactResponseDto {
 }
 
 export class CocktailGarnishSelectionDto {
+  @ApiProperty({ minimum: 0.001, maximum: 999_999_999.999 })
+  @IsNumber({ maxDecimalPlaces: 3 })
+  @Min(0.001)
+  @Max(999_999_999.999)
+  amount!: number;
+
+  @ApiProperty({ format: "uuid" })
+  @IsUUID()
+  unitId!: string;
+
   @ApiProperty({ format: "uuid" })
   @IsUUID()
   id!: string;
@@ -254,26 +264,10 @@ export class CreateCocktailDto extends CreateCompositeProductDto {
   @IsUUID()
   preparationMethodId!: string;
 
-  @ApiPropertyOptional({ type: [String], format: "uuid", maxItems: 20 })
+  @ApiPropertyOptional({ type: [CocktailGarnishSelectionDto], maxItems: 10 })
   @IsOptional()
   @IsArray()
-  @ArrayMaxSize(20)
-  @ArrayUnique()
-  @IsUUID("all", { each: true })
-  garnishIds?: string[];
-
-  @ApiPropertyOptional({ type: [String], format: "uuid", maxItems: 20 })
-  @IsOptional()
-  @IsArray()
-  @ArrayMaxSize(20)
-  @ArrayUnique()
-  @IsUUID("all", { each: true })
-  quickGarnishIds?: string[];
-
-  @ApiPropertyOptional({ type: [CocktailGarnishSelectionDto], maxItems: 20 })
-  @IsOptional()
-  @IsArray()
-  @ArrayMaxSize(20)
+  @ArrayMaxSize(10)
   @ValidateNested({ each: true })
   @Type(() => CocktailGarnishSelectionDto)
   garnishSelections?: CocktailGarnishSelectionDto[];
@@ -801,6 +795,12 @@ export class CocktailListResponseDto {
 }
 
 export class CocktailGarnishOptionResponseDto {
+  @ApiPropertyOptional()
+  amount?: number;
+
+  @ApiPropertyOptional({ format: "uuid" })
+  unitId?: string;
+
   @ApiProperty({ format: "uuid" })
   id!: string;
 
@@ -1240,6 +1240,12 @@ export class CostCalculatorProductComponentResponseDto {
 }
 
 export class CostCalculatorGarnishResponseDto {
+  @ApiProperty()
+  amount!: number;
+
+  @ApiProperty({ type: CostCalculatorUnitResponseDto })
+  unit!: CostCalculatorUnitResponseDto;
+
   @ApiProperty({ format: "uuid" })
   id!: string;
 
@@ -1248,9 +1254,6 @@ export class CostCalculatorGarnishResponseDto {
 
   @ApiProperty({ enum: ["PRODUCT", "QUICK"] })
   kind!: "PRODUCT" | "QUICK";
-
-  @ApiPropertyOptional({ type: () => CostCalculatorProductResponseDto })
-  product?: CostCalculatorProductResponseDto;
 }
 
 export class CostCalculatorRecipeResponseDto {

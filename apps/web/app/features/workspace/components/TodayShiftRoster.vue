@@ -59,7 +59,7 @@
     <Transition name="dashboard-collapse">
       <div v-if="!collapsed" class="dashboard-collapse">
         <div class="space-y-2">
-          <div v-if="isError" class="p-1">
+          <div v-if="isError" class="min-w-0">
             <AppMessage severity="error" :closable="false">
               Не удалось загрузить смены. Обновите страницу и попробуйте ещё раз.
             </AppMessage>

@@ -1,6 +1,6 @@
 <template>
   <section class="space-y-4">
-    <div v-if="error || chefError || newVenueError" class="space-y-3 p-1">
+    <div v-if="error || chefError || newVenueError" class="space-y-3">
       <AppMessage v-if="error" severity="error" :closable="false">{{ error }}</AppMessage>
       <AppMessage v-if="chefError" severity="error" :closable="false">
         Не удалось загрузить приглашения шеф-барменов.

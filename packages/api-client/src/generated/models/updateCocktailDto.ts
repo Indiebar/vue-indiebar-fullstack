@@ -27,11 +27,7 @@ export interface UpdateCocktailDto {
   glassId: string;
   iceId: string;
   preparationMethodId: string;
-  /** @maxItems 20 */
-  garnishIds?: string[];
-  /** @maxItems 20 */
-  quickGarnishIds?: string[];
-  /** @maxItems 20 */
+  /** @maxItems 10 */
   garnishSelections?: CocktailGarnishSelectionDto[];
   /** @maxItems 20 */
   categoryIds?: string[];

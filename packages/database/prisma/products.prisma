@@ -159,6 +159,9 @@ model CocktailGarnish {
   garnishId       String  @db.Uuid
   garnishVenueId  String  @db.Uuid
   position        Int
+  amount          Decimal @default(1) @db.Decimal(12, 3)
+  unitId          String @db.Uuid
+  unit            Unit @relation("CocktailGarnishUnit", fields: [unitId], references: [id], onDelete: Restrict)
   cocktail        Product @relation("CocktailGarnishCocktail", fields: [cocktailId, cocktailVenueId], references: [id, venueId], onDelete: Cascade, map: "cocktail_garnishes_cocktail_fkey")
   garnish         Product @relation("CocktailGarnishGarnish", fields: [garnishId, garnishVenueId], references: [id, venueId], map: "cocktail_garnishes_garnish_fkey")
 
@@ -174,6 +177,9 @@ model CocktailQuickGarnish {
   referenceValueId      String         @db.Uuid
   referenceValueVenueId String         @db.Uuid
   position              Int
+  amount                Decimal @default(1) @db.Decimal(12, 3)
+  unitId                String @db.Uuid
+  unit                  Unit @relation("CocktailQuickGarnishUnit", fields: [unitId], references: [id], onDelete: Restrict)
   cocktail              Product        @relation("CocktailQuickGarnishCocktail", fields: [cocktailId, cocktailVenueId], references: [id, venueId], onDelete: Cascade, map: "cocktail_quick_garnishes_cocktail_fkey")
   referenceValue        ReferenceValue @relation(fields: [referenceValueId, referenceValueVenueId], references: [id, venueId], map: "cocktail_quick_garnishes_reference_value_fkey")
 
@@ -207,6 +213,8 @@ model Unit {
   createdBy       User?              @relation("UnitCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
   outputProducts  Product[]          @relation("ProductOutputUnit")
   components      ProductComponent[]
+  cocktailGarnishes CocktailGarnish[] @relation("CocktailGarnishUnit")
+  cocktailQuickGarnishes CocktailQuickGarnish[] @relation("CocktailQuickGarnishUnit")
 
   @@unique([id, venueId], map: "units_id_venue_id_key")
   @@unique([venueId, code], map: "units_venue_code_key", where: raw("(\"venueId\" IS NOT NULL)"))

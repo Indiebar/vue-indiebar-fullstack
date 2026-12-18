@@ -953,13 +953,10 @@
         class="flex min-h-0 w-full max-w-full min-w-0 flex-1 flex-col gap-4 overflow-y-auto pt-1"
       >
         <form class="min-w-0 space-y-3 rounded-lg bg-surface-0" @submit.prevent="saveTemplate">
-          <Message
+          <AppMessage
             v-if="duplicateWarningVisible && duplicateTemplate"
-            data-ui-style-exception="message"
             severity="warn"
-            size="small"
             :closable="false"
-            class="mx-px w-[calc(100%_-_2px)] min-w-0 max-w-full"
             :pt="{
               contentWrapper: { class: 'min-w-0 max-w-full' },
               content: { class: 'min-w-0 max-w-full' },
@@ -970,7 +967,7 @@
             }"
           >
             Цикл {{ formatCycleName(templateName) }} уже задан
-          </Message>
+          </AppMessage>
           <div class="flex flex-col gap-3">
             <FloatLabel variant="on"
               ><InputText
@@ -1020,14 +1017,9 @@
                 />
                 <label :for="`template-day-${index + 1}`" class="text-xs">День цикла</label>
               </FloatLabel>
-              <Button
+              <AppCrossButton
                 v-if="templateForm.days.length > 1"
-                icon="pi pi-times"
-                severity="secondary"
-                variant="text"
-                rounded
-                size="small"
-                :aria-label="`Удалить день ${index + 1}`"
+                :label="`Удалить день ${index + 1}`"
                 @click="removeTemplateDay(index)"
               />
             </div>

@@ -14,8 +14,15 @@ export function normalizeReferenceCode(value: string): string {
 }
 
 export function assertPositiveAmount(amount: number): void {
-  if (!Number.isFinite(amount) || amount <= 0) {
-    throw new BadRequestException("Количество должно быть больше нуля");
+  if (
+    !Number.isFinite(amount) ||
+    amount < 0.001 ||
+    amount > 999999999.999 ||
+    (amount.toString().split(".")[1]?.length ?? 0) > 3
+  ) {
+    throw new BadRequestException(
+      "Количество должно быть от 0,001 до 999 999 999,999 с точностью до трёх знаков",
+    );
   }
 }
 

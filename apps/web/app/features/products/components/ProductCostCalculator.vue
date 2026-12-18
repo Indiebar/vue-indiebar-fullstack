@@ -67,12 +67,12 @@
               <div class="cost-calculator-rows text-sm">
                 <div
                   class="cost-calculator-grid cost-calculator-header text-xs text-color-secondary"
-                  :class="{ 'cost-calculator-grid-with-sum': result }"
+                  :class="{ 'cost-calculator-grid-with-sum': hasCalculated }"
                 >
                   <span>Ингредиент</span>
                   <span>Цена</span>
                   <span>Ед. изм.</span>
-                  <span v-if="result">Сумма</span>
+                  <span v-if="hasCalculated">Сумма</span>
                 </div>
                 <div v-if="tableRows.length === 0" class="py-2 text-xs text-color-secondary">
                   В техкарте нет ингредиентов.
@@ -80,7 +80,7 @@
                 <template v-for="data in tableRows" :key="data.key">
                   <div
                     class="cost-calculator-grid cost-calculator-row"
-                    :class="{ 'cost-calculator-grid-with-sum': result }"
+                    :class="{ 'cost-calculator-grid-with-sum': hasCalculated }"
                   >
                     <div class="cost-calculator-item min-w-0">
                       <div class="flex min-w-0 items-center gap-1">
@@ -98,13 +98,10 @@
                           class="shrink-0"
                         />
                         <span
-                          v-if="
-                            data.kind === 'QUICK_GARNISH' &&
-                            quickInputs[data.id]!.mode === 'UNIT_PRICE'
-                          "
+                          v-if="data.kind === 'QUICK_GARNISH'"
                           class="cost-calculator-mobile-amount shrink-0 text-xs text-color-secondary"
                         >
-                          1 шт
+                          {{ garnishAmount(data) }}
                         </span>
                         <Button
                           v-if="data.kind === 'QUICK_GARNISH' || unsupportedIngredient(data)"
@@ -132,12 +129,10 @@
                       </div>
                       <template v-if="data.kind === 'QUICK_GARNISH'">
                         <span
-                          v-if="quickInputs[data.id]!.mode === 'UNIT_PRICE'"
                           class="cost-calculator-desktop-amount block text-xs text-color-secondary"
                         >
-                          1 шт
+                          {{ garnishAmount(data) }}
                         </span>
-                        <span v-else class="cost-calculator-desktop-amount" />
                       </template>
                       <span
                         v-else-if="data.amount !== null"
@@ -174,6 +169,7 @@
                         :max-fraction-digits="2"
                         locale="ru-RU"
                         class="w-[110px] max-w-full"
+                        @input="updateIngredientPrice(data.key, 'unitPrice', $event.value)"
                       />
                       <InputNumber
                         v-else-if="
@@ -188,6 +184,7 @@
                         locale="ru-RU"
                         :invalid="calculationAttempted && ingredientEstimateInvalid(data)"
                         class="w-[110px] max-w-full"
+                        @input="updateIngredientPrice(data.key, 'estimatedCost', $event.value)"
                       />
                       <InputNumber
                         v-else-if="quickUnitPriceEnabled(data)"
@@ -199,6 +196,12 @@
                         :max-fraction-digits="2"
                         locale="ru-RU"
                         class="w-[110px] max-w-full"
+                        @input="
+                          updateQuickInputPrice(
+                            data,
+                            typeof $event.value === 'number' ? $event.value : null,
+                          )
+                        "
                         @update:model-value="updateQuickInputPrice(data, $event)"
                       />
                       <InputNumber
@@ -211,6 +214,12 @@
                         :max-fraction-digits="2"
                         locale="ru-RU"
                         class="w-[110px] max-w-full"
+                        @input="
+                          updateQuickInputPrice(
+                            data,
+                            typeof $event.value === 'number' ? $event.value : null,
+                          )
+                        "
                         @update:model-value="updateQuickInputPrice(data, $event)"
                       />
                       <span v-else />
@@ -221,40 +230,38 @@
                         class="cost-calculator-mobile-label mb-1 text-xs text-color-secondary"
                         >Ед. изм.</span
                       >
-                      <Select
+                      <InputText
                         v-if="data.kind === 'INGREDIENT' && ingredientMode(data) === 'UNIT_PRICE'"
-                        v-model="ingredientInputs[data.key]!.priceUnitId"
-                        :options="priceUnits"
-                        option-label="label"
-                        option-value="id"
+                        :model-value="priceUnitLabel(ingredientInputs[data.key]?.priceUnitId)"
                         :aria-label="`Единица измерения цены: ${data.name}`"
                         size="small"
-                        :invalid="calculationAttempted && ingredientUnitInvalid(data)"
+                        readonly
                         class="w-[90px] max-w-full"
                       />
-                      <Select
+                      <InputText
                         v-else-if="quickUnitPriceEnabled(data)"
-                        :model-value="quickPriceUnitId(data)"
-                        :options="quickPriceUnitOptions(data)"
-                        option-label="label"
-                        option-value="id"
+                        :model-value="priceUnitLabel(quickPriceUnitId(data))"
                         :aria-label="`Единица измерения цены: ${data.name}`"
                         size="small"
-                        :invalid="calculationAttempted && quickGarnishUnitInvalid(data)"
+                        readonly
                         class="w-[90px] max-w-full"
-                        @update:model-value="updateQuickPriceUnitForRow(data, $event)"
                       />
                       <span v-else />
                     </div>
                     <div
-                      v-if="result"
+                      v-if="hasCalculated"
                       class="cost-calculator-sum flex min-w-0 items-center justify-start whitespace-nowrap"
                     >
                       <span class="cost-calculator-mobile-label mb-1 text-xs text-color-secondary"
                         >Сумма</span
                       >
+                      <Skeleton
+                        v-if="recalculating && showResultValue(data)"
+                        width="6rem"
+                        height="2rem"
+                      />
                       <InputNumber
-                        v-if="showResultValue(data)"
+                        v-else-if="showResultValue(data)"
                         :model-value="resultLine(data.key)?.cost ?? null"
                         :aria-label="`Сумма: ${data.name}`"
                         size="small"
@@ -262,7 +269,7 @@
                         locale="ru-RU"
                         :min-fraction-digits="2"
                         :max-fraction-digits="2"
-                        class="w-20"
+                        class="w-24"
                       />
                     </div>
                   </div>
@@ -278,32 +285,82 @@
             </div>
 
             <div
-              class="flex items-center justify-between gap-3 border-t border-[var(--p-content-border-color)] pt-2"
+              class="flex flex-wrap items-start gap-3 border-t border-[var(--p-content-border-color)] pt-2"
             >
-              <div v-if="result" class="min-w-0">
-                <p class="text-sm font-semibold">
-                  {{
-                    result.complete
-                      ? recipe.product.type === "COCKTAIL"
-                        ? "Себестоимость"
-                        : "Стоимость выхода"
-                      : "Сумма"
-                  }}: {{ money(result.totalCost) }} ₽
-                  <AppTag
-                    v-if="result.hasEstimates"
-                    value="Есть оценки"
-                    severity="secondary"
-                    class="ml-1 align-middle"
-                  />
-                </p>
+              <div v-if="hasCalculated" class="flex min-w-0 flex-wrap items-start gap-3">
+                <div class="text-sm font-semibold" :aria-busy="recalculating">
+                  <p class="flex min-h-8 items-center gap-1">
+                    Себестоимость:
+                    <span class="flex w-24 shrink-0 items-center">
+                      <Skeleton v-if="recalculating" width="100%" height="1rem" />
+                      <template v-else-if="result"
+                        >{{ result.hasEstimates ? "≈ " : ""
+                        }}{{ displayPrice(result.totalCost) }} ₽</template
+                      >
+                      <template v-else>—</template>
+                    </span>
+                  </p>
+                  <template v-if="markup !== null">
+                    <p class="flex min-h-8 items-center gap-1">
+                      С наценкой:
+                      <span class="flex w-24 shrink-0 items-center">
+                        <Skeleton v-if="recalculating" width="100%" height="1rem" />
+                        <template v-else-if="result"
+                          >{{ result.hasEstimates ? "≈ " : ""
+                          }}{{ displayPrice(result.totalCost, markup) }} ₽</template
+                        >
+                        <template v-else>—</template>
+                      </span>
+                    </p>
+                    <p class="flex min-h-8 items-center gap-1">
+                      Маржа:
+                      <span class="flex w-24 shrink-0 items-center">
+                        <Skeleton v-if="recalculating" width="100%" height="1rem" />
+                        <template v-else-if="result"
+                          >{{ result.hasEstimates && result.totalCost !== 0 ? "≈ " : ""
+                          }}{{ marginPercent(result.totalCost, markup) }}</template
+                        >
+                        <template v-else>—</template>
+                      </span>
+                    </p>
+                  </template>
+                </div>
+                <div class="flex min-h-8 flex-wrap items-center gap-2">
+                  <FloatLabel variant="on">
+                    <InputNumber
+                      :model-value="markup"
+                      input-id="cost-calculator-markup"
+                      size="small"
+                      :min="0"
+                      :max="10000"
+                      :min-fraction-digits="0"
+                      :max-fraction-digits="2"
+                      suffix=" %"
+                      locale="ru-RU"
+                      class="w-24"
+                      @input="updateMarkupInput"
+                      @update:model-value="markup = $event"
+                    />
+                    <label for="cost-calculator-markup" class="text-xs">Наценка</label>
+                  </FloatLabel>
+                  <div class="flex items-center gap-2">
+                    <Checkbox
+                      v-model="noRounding"
+                      input-id="cost-calculator-no-rounding"
+                      binary
+                      size="small"
+                    />
+                    <label for="cost-calculator-no-rounding" class="text-xs">Не округлять</label>
+                  </div>
+                </div>
               </div>
               <Button
-                label="Рассчитать"
+                :label="hasCalculated ? 'Сбросить' : 'Рассчитать'"
                 size="small"
                 class="ml-auto shrink-0"
-                :loading="calculateMutation.isPending.value"
-                :disabled="calculateMutation.isPending.value"
-                @click="calculate"
+                :loading="calculateMutation.isPending.value && !hasCalculated"
+                :disabled="calculateMutation.isPending.value && !hasCalculated"
+                @click="hasCalculated ? resetCalculation() : calculate()"
               />
             </div>
           </template>
@@ -314,7 +371,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useQuery, useMutation } from "@tanstack/vue-query";
 import type {
   CostCalculationRequestDto,
@@ -329,6 +386,7 @@ import {
   productsControllerGetCostCalculatorRecipe,
 } from "@indiebar/api-client/products";
 import Menu from "primevue/menu";
+import Skeleton from "primevue/skeleton";
 import type { Workspace } from "~/types/user-workspaces";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import {
@@ -371,7 +429,7 @@ type TemporaryIngredient = {
   estimatedCost?: number;
 };
 type TemporaryQuickGarnish = {
-  mode: "UNIT_PRICE" | "ESTIMATE" | "OMIT";
+  mode?: "UNIT_PRICE" | "ESTIMATE" | "OMIT";
   amount?: number;
   unitId?: string;
   unitPrice?: number;
@@ -387,7 +445,9 @@ const activeCalculationMenu = ref<{ kind: "INGREDIENT" | "QUICK_GARNISH"; id: st
 const calculationMenuItems = computed(() =>
   activeCalculationMenu.value?.kind === "QUICK_GARNISH"
     ? [
-        { label: "Цена за ед. изм.", command: () => setQuickGarnishMode("UNIT_PRICE") },
+        ...(requiresGarnishEstimate(activeCalculationMenu.value.id)
+          ? []
+          : [{ label: "Цена за ед. изм.", command: () => setQuickGarnishMode("UNIT_PRICE") }]),
         { label: "Примерная цена", command: () => setQuickGarnishMode("ESTIMATE") },
         { label: "Не учитывать", command: () => setQuickGarnishMode("OMIT") },
       ]
@@ -428,6 +488,13 @@ const ingredientInputs = ref<Record<string, TemporaryIngredient>>({});
 const quickInputs = ref<Record<string, TemporaryQuickGarnish>>({});
 const calculationAttempted = ref(false);
 const result = ref<CostCalculationResponseDto | null>(null);
+const hasCalculated = ref(false);
+const recalculating = ref(false);
+let calculationRevision = 0;
+let calculationStarted = false;
+let calculationTimer: ReturnType<typeof setTimeout> | undefined;
+const markup = ref<number | null>(null);
+const noRounding = ref(false);
 const resultLines = computed(
   () => new Map(result.value?.lines.map((line) => [line.lineKey, line]) ?? []),
 );
@@ -467,29 +534,29 @@ const recipe = computed(() => recipeQuery.data.value);
 const priceUnits = computed(() => recipe.value?.priceUnits ?? []);
 const loadError = computed(() => recipeQuery.isError.value);
 const calculateMutation = useMutation({
-  mutationFn: async (input: CostCalculationRequestDto): Promise<CostCalculationResponseDto> => {
+  mutationFn: async (request: {
+    companyId: string;
+    venueId: string;
+    productId: string;
+    input: CostCalculationRequestDto;
+  }): Promise<CostCalculationResponseDto> => {
     await identity.refreshCsrf();
     return requestApi(
       Promise.resolve(
         await productsControllerCalculateCost(
-          props.workspace.company.id,
-          props.workspace.venue.id,
-          selectedId.value,
-          input,
+          request.companyId,
+          request.venueId,
+          request.productId,
+          request.input,
           { credentials: "include", headers: { "x-csrf-token": identity.csrfToken.value } },
           identity.apiFetch,
         ),
       ),
     );
   },
-  onSuccess: (value) => (result.value = value),
-  onError: (error) =>
-    (mutationError.value = error instanceof Error ? error.message : "Не удалось выполнить расчёт."),
 });
 
-const quickGarnishRows = computed(
-  () => recipe.value?.product.garnishes.filter((item) => item.kind === "QUICK") ?? [],
-);
+const quickGarnishRows = computed(() => recipe.value?.product.garnishes ?? []);
 const componentRows = computed<ComponentRow[]>(() => {
   if (!recipe.value) return [];
   const rows: ComponentRow[] = [];
@@ -535,23 +602,6 @@ const componentRows = computed<ComponentRow[]>(() => {
     }
   };
   walk(recipe.value.product, 1, []);
-  for (const garnish of recipe.value.product.garnishes) {
-    const product = garnish.product;
-    if (garnish.kind !== "PRODUCT" || !product) continue;
-    const output = product.output;
-    if (!output || output.unit.kind !== "COUNT") {
-      rows.push({
-        key: `garnish-${garnish.id}`,
-        name: garnish.name,
-        amount: null,
-        unit: null,
-        issue: "Укажите фактический выход в штуках",
-        kind: "ISSUE",
-      });
-      continue;
-    }
-    walk(product, 1 / output.amount, [`garnish-${garnish.id}`]);
-  }
   return rows;
 });
 const tableRows = computed<CalculatorTableRow[]>(() => [
@@ -568,6 +618,11 @@ watch(
   () => clearProduct(),
 );
 watch(selectedId, () => {
+  calculationStarted = false;
+  cancelCalculation();
+  hasCalculated.value = false;
+  markup.value = null;
+  noRounding.value = false;
   result.value = null;
   calculationAttempted.value = false;
   mutationError.value = "";
@@ -575,7 +630,10 @@ watch(selectedId, () => {
   quickInputs.value = {};
 });
 watch(recipe, (value) => {
-  if (!value) return;
+  if (value) initializeInputs(value);
+});
+
+function initializeInputs(value: CostCalculatorRecipeResponseDto): void {
   const ingredients: Record<string, TemporaryIngredient> = {};
   const visit = (node: CostCalculatorProductResponseDto, path: string[]) => {
     for (const component of node.components) {
@@ -589,17 +647,91 @@ watch(recipe, (value) => {
     }
   };
   visit(value.product, []);
-  for (const garnish of value.product.garnishes) {
-    if (garnish.kind === "PRODUCT" && garnish.product)
-      visit(garnish.product, [`garnish-${garnish.id}`]);
-  }
   ingredientInputs.value = ingredients;
   quickInputs.value = Object.fromEntries(
-    value.product.garnishes
-      .filter((item) => item.kind === "QUICK")
-      .map((item) => [item.id, { mode: "OMIT" }]),
+    value.product.garnishes.map((item) => {
+      const priceUnit = requiresGarnishEstimate(item.id)
+        ? undefined
+        : compatiblePriceUnit(item.unit);
+      return [
+        item.id,
+        priceUnit
+          ? {
+              mode: "UNIT_PRICE",
+              amount: item.amount,
+              unitId: item.unit.id,
+              priceUnitId: priceUnit.id,
+            }
+          : {},
+      ];
+    }),
   );
-});
+}
+
+function resetCalculation(): void {
+  calculationStarted = false;
+  cancelCalculation();
+  hasCalculated.value = false;
+  result.value = null;
+  markup.value = null;
+  noRounding.value = false;
+  calculationAttempted.value = false;
+  mutationError.value = "";
+  ingredientInputs.value = {};
+  quickInputs.value = {};
+  if (recipe.value) initializeInputs(recipe.value);
+}
+
+function cancelCalculation(): void {
+  recalculating.value = false;
+  calculationRevision++;
+  if (calculationTimer !== undefined) clearTimeout(calculationTimer);
+  calculationTimer = undefined;
+}
+
+watch(
+  [ingredientInputs, quickInputs],
+  () => {
+    cancelCalculation();
+    if (!hasCalculated.value && !calculationStarted) return;
+    recalculating.value = true;
+    result.value = null;
+    calculationTimer = setTimeout(() => {
+      calculationTimer = undefined;
+      calculate();
+    }, 400);
+  },
+  { deep: true, flush: "sync" },
+);
+
+onBeforeUnmount(cancelCalculation);
+
+function marginPercent(cost: number, percent: number): string {
+  const price = cost * (1 + percent / 100);
+  if (price === 0) return "—";
+  return (
+    new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 }).format(
+      ((price - cost) / price) * 100,
+    ) + " %"
+  );
+}
+
+function updateMarkupInput(event: { value: string | number | undefined }): void {
+  const value = typeof event.value === "number" ? event.value : null;
+  markup.value =
+    value !== null && Number.isFinite(value) && value >= 0 && value <= 10000 ? value : null;
+}
+
+function displayPrice(cost: number, percent = 0): string {
+  const cents = Math.round(cost * 100);
+  const hundredthsOfPercent = Math.round(percent * 100);
+  const priceInMillionths = cents * (10000 + hundredthsOfPercent);
+  return noRounding.value
+    ? money(priceInMillionths / 1000000)
+    : new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 }).format(
+        Math.ceil(priceInMillionths / 1000000),
+      );
+}
 
 function updateProductSearch(value: SearchItem | string | null): void {
   if (typeof value !== "string") return;
@@ -624,17 +756,17 @@ function openCalculationMenu(event: MouseEvent, row: CalculatorTableRow): void {
     activeCalculationMenu.value = { kind: "INGREDIENT", id: row.key };
   quickGarnishMenu.value?.toggle(event);
 }
-function setQuickGarnishMode(mode: TemporaryQuickGarnish["mode"]): void {
+function setQuickGarnishMode(mode: NonNullable<TemporaryQuickGarnish["mode"]>): void {
   const garnishId = activeCalculationMenu.value?.id ?? "";
   const input = quickInputs.value[garnishId];
   if (!input) return;
   if (mode === "UNIT_PRICE") {
-    const piece = priceUnits.value.find((unit) => unit.code === "pc" && unit.kind === "COUNT");
+    const garnish = recipe.value?.product.garnishes.find((item) => item.id === garnishId);
     Object.assign(input, {
       mode,
-      amount: 1,
-      unitId: piece?.id,
-      priceUnitId: piece?.id,
+      amount: garnish?.amount,
+      unitId: garnish?.unit.id,
+      priceUnitId: garnish ? compatiblePriceUnit(garnish.unit)?.id : undefined,
       unitPrice: undefined,
     });
   } else if (mode === "ESTIMATE") {
@@ -647,7 +779,6 @@ function setQuickGarnishMode(mode: TemporaryQuickGarnish["mode"]): void {
   } else {
     Object.assign(input, { mode, amount: undefined, unitPrice: undefined, priceUnitId: undefined });
   }
-  result.value = null;
   quickGarnishMenu.value?.hide();
 }
 function setIngredientMode(mode: "ESTIMATE" | "OMIT"): void {
@@ -661,7 +792,6 @@ function setIngredientMode(mode: "ESTIMATE" | "OMIT"): void {
     estimatedCost: undefined,
   });
   calculationAttempted.value = false;
-  result.value = null;
   quickGarnishMenu.value?.hide();
 }
 function ingredientMode(row: CalculatorTableRow): TemporaryIngredient["mode"] {
@@ -677,9 +807,19 @@ function ingredientEstimateInvalid(row: CalculatorTableRow): boolean {
   return row.kind === "INGREDIENT" && ingredientInputs.value[row.key]?.estimatedCost === undefined;
 }
 function showResultValue(row: CalculatorTableRow): boolean {
-  if (row.kind === "INGREDIENT")
-    return ingredientMode(row) !== "ESTIMATE" && ingredientMode(row) !== "OMIT";
-  return row.kind !== "QUICK_GARNISH" || quickInputs.value[row.id]!.mode === "UNIT_PRICE";
+  if (row.kind === "INGREDIENT") {
+    const input = ingredientInputs.value[row.key];
+    return (
+      input?.mode === "UNIT_PRICE" && input.unitPrice !== undefined && Boolean(input.priceUnitId)
+    );
+  }
+  if (row.kind === "QUICK_GARNISH") {
+    const input = quickInputs.value[row.id];
+    return (
+      input?.mode === "UNIT_PRICE" && input.unitPrice !== undefined && Boolean(input.priceUnitId)
+    );
+  }
+  return false;
 }
 function quickUnitPriceEnabled(row: CalculatorTableRow): boolean {
   return row.kind === "QUICK_GARNISH" && quickInputs.value[row.id]!.mode === "UNIT_PRICE";
@@ -693,14 +833,17 @@ function quickInputPrice(row: CalculatorTableRow): number | undefined {
 function quickPriceUnitId(row: CalculatorTableRow): string | undefined {
   return row.kind === "QUICK_GARNISH" ? quickInputs.value[row.id]?.priceUnitId : undefined;
 }
-function quickPriceUnitOptions(row: CalculatorTableRow) {
-  return row.kind === "QUICK_GARNISH" ? quickPriceUnits(row.id) : [];
+function updateIngredientPrice(
+  key: string,
+  field: "unitPrice" | "estimatedCost",
+  value: string | number | undefined,
+): void {
+  const input = ingredientInputs.value[key];
+  if (input) input[field] = typeof value === "number" && Number.isFinite(value) ? value : undefined;
 }
+
 function updateQuickInputPrice(row: CalculatorTableRow, value: number | null): void {
   if (row.kind === "QUICK_GARNISH") updateQuickPrice(row.id, value);
-}
-function updateQuickPriceUnitForRow(row: CalculatorTableRow, value: string | null): void {
-  if (row.kind === "QUICK_GARNISH") updateQuickPriceUnit(row.id, value);
 }
 function hasPriceInput(row: CalculatorTableRow): boolean {
   if (row.kind === "INGREDIENT")
@@ -717,20 +860,19 @@ function hasPriceUnitInput(row: CalculatorTableRow): boolean {
     quickUnitPriceEnabled(row)
   );
 }
-function quickPriceUnits(id: string): CostCalculatorRecipeResponseDto["units"] {
-  const input = quickInputs.value[id];
-  return input?.unitId ? priceUnits.value.filter((unit) => unit.id === input.unitId) : [];
+function garnishAmount(row: CalculatorTableRow): string {
+  if (row.kind !== "QUICK_GARNISH") return "";
+  const garnish = recipe.value?.product.garnishes.find((item) => item.id === row.id);
+  return garnish ? `${formatAmount(garnish.amount)} ${garnish.unit.label}` : "";
 }
 function updateQuickPrice(id: string, value: number | null): void {
   quickInputs.value[id]!.unitPrice = value ?? undefined;
-  result.value = null;
-}
-function updateQuickPriceUnit(id: string, unitId: string | null): void {
-  quickInputs.value[id]!.priceUnitId = unitId ?? undefined;
-  result.value = null;
 }
 function resultLine(key: string) {
   return resultLines.value.get(key);
+}
+function priceUnitLabel(id?: string): string {
+  return priceUnits.value.find((unit) => unit.id === id)?.label ?? "";
 }
 function compatiblePriceUnit(unit: { id: string; code: string; kind: string | null }) {
   return priceUnits.value.find((priceUnit) => automaticFactor(unit, priceUnit) !== null);
@@ -741,12 +883,17 @@ function ingredientUnitInvalid(row: CalculatorTableRow): boolean {
   const selectedUnit = priceUnits.value.find((unit) => unit.id === selectedUnitId);
   return Boolean(selectedUnit && automaticFactor(row.unit, selectedUnit) === null);
 }
+function requiresGarnishEstimate(id: string): boolean {
+  const unit = recipe.value?.product.garnishes.find((item) => item.id === id)?.unit;
+  return !unit || unit.kind === "COUNT" || !compatiblePriceUnit(unit);
+}
 function quickGarnishUnitInvalid(row: CalculatorTableRow): boolean {
   if (row.kind !== "QUICK_GARNISH" || quickInputs.value[row.id]?.mode !== "UNIT_PRICE")
     return false;
   const input = quickInputs.value[row.id];
-  const piece = priceUnits.value.find((unit) => unit.code === "pc" && unit.kind === "COUNT");
-  return !piece || input?.unitId !== piece.id || input.priceUnitId !== piece.id;
+  const garnish = recipe.value?.product.garnishes.find((item) => item.id === row.id);
+  const priceUnit = priceUnits.value.find((unit) => unit.id === input?.priceUnitId);
+  return Boolean(garnish && priceUnit && automaticFactor(garnish.unit, priceUnit) === null);
 }
 function calculate(): void {
   mutationError.value = "";
@@ -763,8 +910,10 @@ function calculate(): void {
     quickGarnishRows.value.some((garnish) =>
       quickGarnishUnitInvalid({ ...garnish, key: `garnish-${garnish.id}`, kind: "QUICK_GARNISH" }),
     )
-  )
+  ) {
+    recalculating.value = false;
     return;
+  }
   const ingredientInput = Object.entries(
     ingredientInputs.value,
   ).flatMap<CostCalculatorIngredientInputDto>(([lineKey, value]) =>
@@ -788,6 +937,7 @@ function calculate(): void {
   const quickGarnishInput = Object.entries(
     quickInputs.value,
   ).flatMap<CostCalculatorQuickGarnishDto>(([id, value]) => {
+    if (!value.mode) return [];
     if (value.mode === "OMIT") return [{ id, mode: "OMIT" as const }];
     if (value.mode === "ESTIMATE")
       return value.unitPrice === undefined
@@ -806,10 +956,26 @@ function calculate(): void {
       },
     ];
   });
-  calculateMutation.mutate({
-    ingredientInputs: ingredientInput,
-    quickGarnishes: quickGarnishInput,
-  });
+  calculationStarted = true;
+  const revision = ++calculationRevision;
+  calculateMutation
+    .mutateAsync({
+      companyId: props.workspace.company.id,
+      venueId: props.workspace.venue.id,
+      productId: selectedId.value,
+      input: { ingredientInputs: ingredientInput, quickGarnishes: quickGarnishInput },
+    })
+    .then((value) => {
+      if (revision !== calculationRevision) return;
+      result.value = value;
+      recalculating.value = false;
+      hasCalculated.value = true;
+    })
+    .catch((error: unknown) => {
+      if (revision !== calculationRevision) return;
+      recalculating.value = false;
+      mutationError.value = error instanceof Error ? error.message : "Не удалось выполнить расчёт.";
+    });
 }
 function formatAmount(value: number): string {
   return new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 3 }).format(value);
@@ -840,7 +1006,7 @@ function automaticFactor(
 }
 
 .cost-calculator-grid-with-sum {
-  grid-template-columns: minmax(0, 1fr) 110px 90px 80px;
+  grid-template-columns: minmax(0, 1fr) 110px 90px 96px;
 }
 
 .cost-calculator-header {
@@ -882,12 +1048,12 @@ function automaticFactor(
   }
 
   .cost-calculator-grid {
-    grid-template-columns: 110px 90px 80px;
+    grid-template-columns: 110px 90px 96px;
     gap: 0.375rem;
   }
 
   .cost-calculator-grid-with-sum {
-    grid-template-columns: 110px 90px 80px;
+    grid-template-columns: 110px 90px 96px;
   }
 
   .cost-calculator-item {

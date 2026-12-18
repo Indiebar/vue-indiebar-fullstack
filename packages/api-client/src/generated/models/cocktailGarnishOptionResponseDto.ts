@@ -8,6 +8,8 @@
 import type { CocktailGarnishOptionResponseDtoKind } from './cocktailGarnishOptionResponseDtoKind';
 
 export interface CocktailGarnishOptionResponseDto {
+  amount?: number;
+  unitId?: string;
   id: string;
   name: string;
   kind: CocktailGarnishOptionResponseDtoKind;

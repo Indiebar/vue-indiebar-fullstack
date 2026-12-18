@@ -113,16 +113,76 @@
         </div>
       </div>
 
-      <div class="flex flex-col gap-2">
-        <CocktailGarnishSelect
-          v-model="garnishIds"
-          input-id="cocktail-garnishes"
-          :options="garnishesQuery.data.value ?? []"
-          :can-create="canManage"
-          :loading="garnishesQuery.isFetching.value"
-          :create="createLocalReferenceValue"
-          :invalid="Boolean(errors.garnishIds)"
-          @update:model-value="markDirty"
+      <div class="flex flex-col gap-4">
+        <div
+          v-for="row in garnishRows"
+          :key="row.key"
+          class="flex flex-col gap-2 rounded-lg border p-3"
+          :style="{
+            borderColor: 'var(--p-content-border-color)',
+            backgroundColor: 'var(--p-surface-100)',
+          }"
+        >
+          <div
+            class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-4 sm:grid-cols-[minmax(0,1fr)_4.5rem_max-content_auto] sm:gap-2"
+          >
+            <div class="min-w-0">
+              <CocktailGarnishSelect
+                :model-value="row.selection"
+                :input-id="`cocktail-garnish-${row.key}`"
+                :options="garnishesQuery.data.value ?? []"
+                :excluded-keys="garnishIds.filter((key) => key !== row.selection)"
+                :can-create="canManage"
+                :loading="garnishesQuery.isFetching.value"
+                :create="createLocalReferenceValue"
+                :invalid="validationAttempted && !row.selection"
+                @update:model-value="updateGarnishSelection(row.key, $event)"
+              />
+            </div>
+            <AppCrossButton
+              class="self-center justify-self-end sm:order-last"
+              label="Удалить гарнир"
+              @click="removeGarnish(row.key)"
+            />
+            <div class="col-span-2 grid grid-cols-[minmax(0,1fr)_6rem] gap-2 sm:contents">
+              <FloatLabel variant="on">
+                <InputNumber
+                  v-model="row.amount"
+                  :input-id="`garnish-amount-${row.key}`"
+                  size="small"
+                  fluid
+                  :min="0.001"
+                  :max="999999999.999"
+                  :max-fraction-digits="3"
+                  :invalid="validationAttempted && !row.amount"
+                  @update:model-value="markDirty"
+                />
+                <label :for="`garnish-amount-${row.key}`" class="text-xs">Кол-во</label>
+              </FloatLabel>
+              <FloatLabel variant="on">
+                <Select
+                  v-model="row.unitId"
+                  append-to="self"
+                  :pt="{ overlay: { class: 'w-max min-w-full' } }"
+                  :input-id="`garnish-unit-${row.key}`"
+                  :options="cocktailUnits"
+                  option-label="label"
+                  option-value="id"
+                  size="small"
+                  class="w-full sm:w-24"
+                  @update:model-value="markDirty"
+                />
+                <label :for="`garnish-unit-${row.key}`" class="text-xs">Ед. изм.</label>
+              </FloatLabel>
+            </div>
+          </div>
+        </div>
+        <Button
+          label="Добавить гарнир"
+          size="small"
+          class="w-full"
+          :disabled="garnishRows.length >= 10"
+          @click="addGarnish"
         />
       </div>
 
@@ -343,6 +403,38 @@ const [outputUnitId] = defineField("outputUnitId");
 const [garnishIds] = defineField("garnishIds");
 const [categoryIds] = defineField("categoryIds");
 const components = ref<CocktailComponentRow[]>([emptyComponent()]);
+const garnishRows = ref<
+  Array<{ key: string; selection: string; amount: number | null; unitId: string }>
+>([]);
+
+function syncGarnishSelections(): void {
+  garnishIds.value = garnishRows.value.map((row) => row.selection).filter(Boolean);
+  markDirty();
+}
+
+function addGarnish(): void {
+  if (garnishRows.value.length >= 10) return;
+  garnishRows.value.push({
+    key: crypto.randomUUID(),
+    selection: "",
+    amount: 1,
+    unitId: references.value.units.find((unit) => unit.code === "pc")?.id ?? "",
+  });
+  markDirty();
+}
+
+function removeGarnish(key: string): void {
+  garnishRows.value = garnishRows.value.filter((row) => row.key !== key);
+  syncGarnishSelections();
+}
+
+function updateGarnishSelection(key: string, selection: string): void {
+  const row = garnishRows.value.find((item) => item.key === key);
+  if (!row) return;
+  row.selection = selection;
+  syncGarnishSelections();
+}
+
 const dirty = ref(false);
 const saving = ref(false);
 const closeConfirmationVisible = ref(false);
@@ -458,6 +550,12 @@ function handleComponentsUpdate(rows: CocktailComponentRow[]): void {
 function reset(): void {
   const cocktail = props.mode === "edit" ? props.cocktail : null;
   resetForm({ values: cocktail ? valuesFromCocktail(cocktail) : initialValues() });
+  garnishRows.value = (cocktail?.garnishes ?? []).map((item) => ({
+    key: crypto.randomUUID(),
+    selection: `${item.kind}:${item.id}`,
+    amount: item.amount ?? 1,
+    unitId: item.unitId ?? "",
+  }));
   components.value = cocktail ? componentRowsFromCocktail(cocktail) : [emptyComponent()];
   dirty.value = false;
   saveError.value = "";
@@ -541,6 +639,23 @@ const submit = handleSubmit(async (values) => {
   if (saving.value) return;
   saveError.value = "";
   componentErrors.value = [];
+  garnishRows.value = garnishRows.value.filter((row) => row.selection);
+  syncGarnishSelections();
+  if (
+    garnishRows.value.some((row) => {
+      return (
+        !row.selection ||
+        !row.unitId ||
+        row.amount === null ||
+        row.amount < 0.001 ||
+        row.amount > 999999999.999
+      );
+    })
+  ) {
+    validationAttempted.value = true;
+    saveError.value = "Укажите количество и единицу каждого гарнира.";
+    return;
+  }
   const parsed = cocktailSchema.safeParse({
     ...values,
     components: components.value.map((component) => ({
@@ -624,7 +739,7 @@ const cocktailSchema = z
     outputUnitId: z.string(),
     garnishIds: z
       .array(z.string().min(1, "Выберите гарнир."))
-      .max(20, "Можно выбрать не более 20 гарниров."),
+      .max(10, "Можно выбрать не более 10 гарниров."),
     categoryIds: z.array(z.string().uuid("Выберите категорию коктейля.")).max(20),
     components: cocktailComponentsSchema,
   })
@@ -732,7 +847,13 @@ function toCreateDto(value: z.infer<typeof cocktailSchema>): CreateCocktailDto {
     preparationMethodId: value.preparationMethodId,
     garnishSelections: value.garnishIds.map((key) => {
       const [kind, id] = key.split(":", 2);
-      return { id: id!, kind: kind as "PRODUCT" | "QUICK" };
+      const consumption = garnishRows.value.find((row) => row.selection === key);
+      return {
+        id: id!,
+        kind: kind as "PRODUCT" | "QUICK",
+        amount: consumption?.amount ?? 0,
+        unitId: consumption?.unitId ?? "",
+      };
     }),
     categoryIds: value.categoryIds,
     output: hasOutput

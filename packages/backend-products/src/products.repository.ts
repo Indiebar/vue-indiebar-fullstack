@@ -187,9 +187,23 @@ export class ProductsRepository {
           },
         },
         cocktailCategories: { select: { referenceValueId: true } },
-        cocktailGarnishes: { select: { garnishId: true, garnish: { select: { name: true } } } },
+        cocktailGarnishes: {
+          select: {
+            garnishId: true,
+            amount: true,
+            unitId: true,
+            unit: { select: { label: true } },
+            garnish: { select: { name: true } },
+          },
+        },
         cocktailQuickGarnishes: {
-          select: { referenceValueId: true, referenceValue: { select: { label: true } } },
+          select: {
+            referenceValueId: true,
+            amount: true,
+            unitId: true,
+            unit: { select: { label: true } },
+            referenceValue: { select: { label: true } },
+          },
         },
       },
     });
@@ -327,7 +341,12 @@ export class ProductsRepository {
         amount: number;
         position: number;
       }>;
-      garnishSelections?: Array<{ id: string; kind: "PRODUCT" | "QUICK" }>;
+      garnishSelections?: Array<{
+        id: string;
+        kind: "PRODUCT" | "QUICK";
+        amount: number;
+        unitId: string;
+      }>;
       categoryIds?: Array<{ id: string }>;
     },
   ) {
@@ -365,16 +384,19 @@ export class ProductsRepository {
           input.type === "COCKTAIL" &&
           input.garnishSelections?.some(({ kind }) => kind === "PRODUCT")
             ? {
-                create: input.garnishSelections.flatMap(({ id: garnishId, kind }, position) =>
-                  kind === "PRODUCT"
-                    ? [
-                        {
-                          garnishId,
-                          garnishVenueId: input.venueId,
-                          position,
-                        },
-                      ]
-                    : [],
+                create: input.garnishSelections.flatMap(
+                  ({ id: garnishId, kind, amount, unitId }, position) =>
+                    kind === "PRODUCT"
+                      ? [
+                          {
+                            garnishId,
+                            amount,
+                            unitId,
+                            garnishVenueId: input.venueId,
+                            position,
+                          },
+                        ]
+                      : [],
                 ),
               }
             : undefined,
@@ -382,11 +404,13 @@ export class ProductsRepository {
           input.type === "COCKTAIL" && input.garnishSelections?.some(({ kind }) => kind === "QUICK")
             ? {
                 create: input.garnishSelections.flatMap(
-                  ({ id: referenceValueId, kind }, position) =>
+                  ({ id: referenceValueId, kind, amount, unitId }, position) =>
                     kind === "QUICK"
                       ? [
                           {
                             referenceValueId,
+                            amount,
+                            unitId,
                             referenceValueVenueId: input.venueId,
                             position,
                           },
@@ -434,7 +458,12 @@ export class ProductsRepository {
         amount: number;
         position: number;
       }>;
-      garnishSelections: Array<{ id: string; kind: "PRODUCT" | "QUICK" }>;
+      garnishSelections: Array<{
+        id: string;
+        kind: "PRODUCT" | "QUICK";
+        amount: number;
+        unitId: string;
+      }>;
       categoryIds: Array<{ id: string }>;
     },
   ) {
@@ -464,30 +493,36 @@ export class ProductsRepository {
         },
         cocktailGarnishes: {
           deleteMany: { cocktailId: input.id, cocktailVenueId: input.venueId },
-          create: input.garnishSelections.flatMap(({ id: garnishId, kind }, position) =>
-            kind === "PRODUCT"
-              ? [
-                  {
-                    garnishId,
-                    garnishVenueId: input.venueId,
-                    position,
-                  },
-                ]
-              : [],
+          create: input.garnishSelections.flatMap(
+            ({ id: garnishId, kind, amount, unitId }, position) =>
+              kind === "PRODUCT"
+                ? [
+                    {
+                      garnishId,
+                      amount,
+                      unitId,
+                      garnishVenueId: input.venueId,
+                      position,
+                    },
+                  ]
+                : [],
           ),
         },
         cocktailQuickGarnishes: {
           deleteMany: { cocktailId: input.id, cocktailVenueId: input.venueId },
-          create: input.garnishSelections.flatMap(({ id: referenceValueId, kind }, position) =>
-            kind === "QUICK"
-              ? [
-                  {
-                    referenceValueId,
-                    referenceValueVenueId: input.venueId,
-                    position,
-                  },
-                ]
-              : [],
+          create: input.garnishSelections.flatMap(
+            ({ id: referenceValueId, kind, amount, unitId }, position) =>
+              kind === "QUICK"
+                ? [
+                    {
+                      referenceValueId,
+                      amount,
+                      unitId,
+                      referenceValueVenueId: input.venueId,
+                      position,
+                    },
+                  ]
+                : [],
           ),
         },
         cocktailCategories: {

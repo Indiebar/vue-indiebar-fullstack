@@ -30,11 +30,21 @@ const productSelect = {
   },
   cocktailGarnishes: {
     orderBy: { position: "asc" },
-    select: { garnishId: true, garnishVenueId: true },
+    select: {
+      garnishId: true,
+      garnishVenueId: true,
+      garnish: { select: { name: true, status: true, type: true } },
+      amount: true,
+      unit: { select: { id: true, code: true, label: true, kind: true } },
+    },
   },
   cocktailQuickGarnishes: {
     orderBy: { position: "asc" },
-    select: { referenceValue: { select: { id: true, label: true, venueId: true } } },
+    select: {
+      amount: true,
+      unit: { select: { id: true, code: true, label: true, kind: true } },
+      referenceValue: { select: { id: true, label: true, venueId: true } },
+    },
   },
 } satisfies Prisma.ProductSelect;
 const accountingPriceUnits = {
@@ -99,9 +109,7 @@ export class ProductCostCalculatorService {
     const ingredientInputs = new Map(input.ingredientInputs.map((entry) => [entry.lineKey, entry]));
     const quickInputs = new Map(input.quickGarnishes.map((entry) => [entry.id, entry]));
     const validIngredientKeys = new Set<string>();
-    const validQuickIds = new Set(
-      recipe.garnishes.filter((item) => item.kind === "QUICK").map((item) => item.id),
-    );
+    const validQuickIds = new Set(recipe.garnishes.map((item) => item.id));
     const lines: ResultLine[] = [];
     const issues: string[] = [];
 
@@ -203,25 +211,6 @@ export class ProductCostCalculatorService {
     }
     if (recipe.type === "COCKTAIL") {
       for (const garnish of recipe.garnishes) {
-        if (garnish.kind === "PRODUCT") {
-          const output = garnish.product.output;
-          if (!output || output.unit.kind !== "COUNT") {
-            const issue = `${garnish.name}: укажите фактический выход в штуках`;
-            lines.push({
-              lineKey: `garnish-${garnish.id}`,
-              name: garnish.name,
-              amount: null,
-              unit: null,
-              cost: null,
-              estimated: false,
-              issue,
-            });
-            issues.push(issue);
-          } else {
-            visit(garnish.product, 1 / output.amount, [`garnish-${garnish.id}`]);
-          }
-          continue;
-        }
         const garnishInput = quickInputs.get(garnish.id);
         if (!garnishInput || garnishInput.mode === "OMIT") {
           const issue = `${garnish.name}: стоимость не учтена`;
@@ -246,14 +235,17 @@ export class ProductCostCalculatorService {
             issue: null,
           });
         } else {
-          const recipeUnit = units.get(garnishInput.unitId);
+          const recipeUnit = garnish.unit;
           const priceUnit = units.get(garnishInput.priceUnitId);
+          if (recipeUnit.kind === "COUNT")
+            throw new BadRequestException(
+              "Для штучного гарнира укажите примерную цену или исключите его",
+            );
           const converted =
-            recipeUnit &&
             priceUnit &&
             recipeUnit.kind === priceUnit.kind &&
-            (recipeUnit.kind === "MASS" || recipeUnit.kind === "COUNT")
-              ? convertAmount(garnishInput.amount, recipeUnit, priceUnit)
+            (recipeUnit.kind === "MASS" || recipeUnit.kind === "VOLUME")
+              ? convertAmount(garnish.amount, recipeUnit, priceUnit)
               : null;
           const issue =
             converted === null
@@ -262,7 +254,7 @@ export class ProductCostCalculatorService {
           lines.push({
             lineKey: `garnish-${garnish.id}`,
             name: garnish.name,
-            amount: garnishInput.amount,
+            amount: garnish.amount,
             unit: recipeUnit ?? null,
             cost: converted === null ? null : roundMoney(converted * garnishInput.unitPrice),
             estimated: false,
@@ -358,8 +350,15 @@ export class ProductCostCalculatorService {
       for (const garnish of record.cocktailGarnishes) {
         if (garnish.garnishVenueId !== venueId)
           throw new NotFoundException("Гарнир недоступен в текущем заведении");
-        const product = await this.loadProduct(venueId, garnish.garnishId, false, nextAncestors);
-        garnishes.push({ id: garnish.garnishId, name: product.name, kind: "PRODUCT", product });
+        if (garnish.garnish.status !== "ACTIVE" || garnish.garnish.type !== "GARNISH")
+          throw new NotFoundException("Гарнир недоступен для расчёта");
+        garnishes.push({
+          id: garnish.garnishId,
+          name: garnish.garnish.name,
+          kind: "PRODUCT",
+          amount: Number(garnish.amount),
+          unit: unitDto(garnish.unit),
+        });
       }
       for (const garnish of record.cocktailQuickGarnishes) {
         if (garnish.referenceValue.venueId !== null && garnish.referenceValue.venueId !== venueId) {
@@ -369,6 +368,8 @@ export class ProductCostCalculatorService {
           id: garnish.referenceValue.id,
           name: garnish.referenceValue.label,
           kind: "QUICK",
+          amount: Number(garnish.amount),
+          unit: unitDto(garnish.unit),
         });
       }
     }

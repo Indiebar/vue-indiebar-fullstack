@@ -11,10 +11,10 @@ export type ArchiveDatabase = PrismaClient | Prisma.TransactionClient;
 
 const archiveProductInclude = {
   parentComponents: { orderBy: { position: "asc" }, include: { unit: true } },
-  cocktailGarnishes: { orderBy: { position: "asc" }, include: { garnish: true } },
+  cocktailGarnishes: { orderBy: { position: "asc" }, include: { garnish: true, unit: true } },
   cocktailQuickGarnishes: {
     orderBy: { position: "asc" },
-    include: { referenceValue: true },
+    include: { referenceValue: true, unit: true },
   },
   outputUnit: true,
   ingredient: { include: { category: true } },
@@ -144,6 +144,9 @@ export class ArchiveReadRepository {
             status: garnish.status,
             kind: "PRODUCT" as const,
             position: row.position,
+            amount: Number(row.amount),
+            unitId: row.unitId,
+            unit: row.unit.label,
           };
         }),
         ...product.cocktailQuickGarnishes.map((row) => ({
@@ -153,6 +156,9 @@ export class ArchiveReadRepository {
           status: null,
           kind: "QUICK" as const,
           position: row.position,
+          amount: Number(row.amount),
+          unitId: row.unitId,
+          unit: row.unit.label,
         })),
       ]
         .sort((a, b) => a.position - b.position)
@@ -164,6 +170,9 @@ export class ArchiveReadRepository {
                 name: garnish.name,
                 status: null,
                 kind: "QUICK" as const,
+                amount: garnish.amount,
+                unitId: garnish.unitId,
+                unit: garnish.unit,
               }
             : {
                 id: garnish.id,
@@ -171,6 +180,9 @@ export class ArchiveReadRepository {
                 name: garnish.name,
                 status: garnish.status,
                 kind: "PRODUCT" as const,
+                amount: garnish.amount,
+                unitId: garnish.unitId,
+                unit: garnish.unit,
               },
         ),
       output:

@@ -11,6 +11,8 @@ export type CocktailGarnishOption = {
   id: string;
   name: string;
   kind: "PRODUCT" | "QUICK";
+  amount?: number;
+  unitId?: string;
 };
 
 export type CocktailCard = {

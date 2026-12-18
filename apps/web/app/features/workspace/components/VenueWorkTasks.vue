@@ -93,11 +93,9 @@
     >
       <div v-if="selected" class="flex min-h-0 flex-1 flex-col gap-3">
         <div class="min-h-0 flex-1 space-y-3 overflow-y-auto">
-          <Message
+          <AppMessage
             v-if="confirmAction === 'close'"
-            data-ui-style-exception="message"
             severity="warn"
-            size="small"
             :closable="false"
             :pt="{
               ...compactMessagePt,
@@ -109,14 +107,14 @@
               <Textarea
                 id="task-close-reason"
                 v-model="reason"
+                size="small"
                 rows="3"
                 maxlength="500"
                 class="w-full resize-none"
-                size="small"
               />
               <label for="task-close-reason" class="text-xs">Причина</label>
             </FloatLabel>
-          </Message>
+          </AppMessage>
           <div v-if="selected.description" class="flex justify-between gap-2 text-sm">
             <span>Описание:</span
             ><span class="whitespace-pre-wrap text-right">{{ selected.description }}</span>

@@ -8,6 +8,12 @@
 import type { CocktailGarnishSelectionDtoKind } from './cocktailGarnishSelectionDtoKind';
 
 export interface CocktailGarnishSelectionDto {
+  /**
+     * @minimum 0.001
+     * @maximum 999999999.999
+     */
+  amount: number;
+  unitId: string;
   id: string;
   kind: CocktailGarnishSelectionDtoKind;
 }

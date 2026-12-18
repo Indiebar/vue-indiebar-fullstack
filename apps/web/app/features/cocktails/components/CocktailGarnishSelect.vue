@@ -1,14 +1,13 @@
 <template>
   <FloatLabel variant="on">
-    <MultiSelect
+    <Select
       ref="multiSelect"
-      v-model="selectedKeys"
+      v-model="selectedKey"
       :input-id="inputId"
       append-to="self"
       :options="availableOptions"
       option-label="name"
       option-value="key"
-      :show-toggle-all="false"
       size="small"
       fluid
       filter
@@ -16,25 +15,10 @@
       reset-filter-on-hide
       :invalid="invalid"
       :loading="loading"
-      :pt="{
-        overlay: { class: 'w-max min-w-full' },
-        pcOptionCheckbox: { root: { class: '!hidden' } },
-      }"
+      :pt="{ overlay: { class: 'w-max min-w-full' } }"
       @show="handleShow"
       @hide="handleHide"
     >
-      <template #option="{ option, selected }">
-        <div class="flex items-center gap-2">
-          <Checkbox
-            :model-value="selected"
-            binary
-            size="small"
-            class="pointer-events-none"
-            :pt="{ root: { 'aria-hidden': true }, input: { tabindex: -1 } }"
-          />
-          <span class="whitespace-nowrap">{{ option.name }}</span>
-        </div>
-      </template>
       <template #empty>
         <span class="text-xs text-color-secondary">Нет гарниров для выбора.</span>
       </template>
@@ -91,7 +75,7 @@
           />
         </div>
       </template>
-    </MultiSelect>
+    </Select>
     <label :for="inputId" class="text-xs">Гарнир</label>
   </FloatLabel>
 </template>
@@ -116,10 +100,11 @@ const props = defineProps<{
   canCreate: boolean;
   loading: boolean;
   invalid?: boolean;
+  excludedKeys?: string[];
   create: (input: CreateLocalReferenceValueDto) => Promise<ReferenceValueResponseDto>;
 }>();
 const multiSelect = ref<PrimeVueOverlayRef | null>(null);
-const selectedKeys = defineModel<string[]>({ default: () => [] });
+const selectedKey = defineModel<string>({ default: "" });
 const creating = ref(false);
 const saving = ref(false);
 const newName = ref("");
@@ -132,7 +117,9 @@ const availableOptions = computed(() => {
     const key = `${option.kind}:${option.id}`;
     options.set(key, { ...option, key });
   }
-  return [...options.values()].sort((first, second) => first.name.localeCompare(second.name, "ru"));
+  return [...options.values()]
+    .filter((option) => !props.excludedKeys?.includes(option.key))
+    .sort((first, second) => first.name.localeCompare(second.name, "ru"));
 });
 
 function beginCreate(): void {
@@ -176,7 +163,7 @@ async function save(): Promise<void> {
       ...createdOptions.value.filter((item) => item.id !== option.id),
       option,
     ];
-    selectedKeys.value = [...selectedKeys.value, `QUICK:${option.id}`];
+    selectedKey.value = `QUICK:${option.id}`;
     resetCreateForm();
     await nextTick();
     multiSelect.value?.hide?.();

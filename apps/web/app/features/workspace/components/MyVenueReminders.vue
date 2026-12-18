@@ -53,12 +53,12 @@
           </form>
 
           <div class="space-y-2">
-            <div v-if="errorMessage" class="p-1">
+            <div v-if="errorMessage" class="min-w-0">
               <AppMessage severity="error" :closable="false">
                 {{ errorMessage }}
               </AppMessage>
             </div>
-            <div v-if="remindersQuery.isError.value" class="p-1">
+            <div v-if="remindersQuery.isError.value" class="min-w-0">
               <AppMessage severity="error" :closable="false">
                 Не удалось загрузить задачи. Обновите страницу и попробуйте ещё раз.
               </AppMessage>

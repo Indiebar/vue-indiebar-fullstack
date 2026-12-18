@@ -17,8 +17,14 @@ export type CostCalculatorProduct = {
     product: CostCalculatorProduct;
   }>;
   garnishes: Array<
-    | { id: string; name: string; kind: "PRODUCT"; product: CostCalculatorProduct }
-    | { id: string; name: string; kind: "QUICK" }
+    | {
+        id: string;
+        name: string;
+        amount: number;
+        unit: CostCalculatorUnit;
+        kind: "PRODUCT";
+      }
+    | { id: string; name: string; amount: number; unit: CostCalculatorUnit; kind: "QUICK" }
   >;
 };
 

@@ -51,7 +51,7 @@
   >
     <LoadingIndicator v-if="preparingOperation" class="py-8" />
     <template v-else>
-      <div v-if="errorMessage" class="mb-3 p-1">
+      <div v-if="errorMessage" class="mb-3">
         <AppMessage severity="error" :closable="false">
           {{ formatDialogError(errorMessage) }}
         </AppMessage>
@@ -147,7 +147,7 @@
     :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
     :draggable="false"
   >
-    <div v-if="selfLeaveError" class="mb-3 p-1">
+    <div v-if="selfLeaveError" class="mb-3">
       <AppMessage severity="error" :closable="false">
         {{ formatDialogError(selfLeaveError) }}
       </AppMessage>

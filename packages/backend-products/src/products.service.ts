@@ -290,7 +290,7 @@ export class ProductsService {
     return this.createComposite(context, "COCKTAIL", input, {
       workflowStatus: input.workflowStatus,
       cocktailDetails,
-      garnishSelections: normalizeGarnishSelections(input),
+      garnishSelections: input.garnishSelections ?? [],
       categoryIds: await this.validateCocktailCategories(context.venueId, input.categoryIds ?? []),
     });
   }
@@ -302,6 +302,7 @@ export class ProductsService {
     if (!nameNormalized) throw new BadRequestException("Укажите название продукции");
     assertNonEmptyRecipe(input.technology, input.components);
     for (const component of input.components) assertPositiveAmount(component.amount);
+    for (const garnish of input.garnishSelections ?? []) assertPositiveAmount(garnish.amount);
     if (input.output) assertPositiveAmount(input.output.amount);
 
     try {
@@ -345,7 +346,7 @@ export class ProductsService {
         );
 
         const componentIds = [...new Set(input.components.map(({ productId }) => productId))];
-        const garnishSelections = normalizeGarnishSelections(input);
+        const garnishSelections = input.garnishSelections ?? [];
         const garnishIds = garnishSelections
           .filter(({ kind }) => kind === "PRODUCT")
           .map(({ id }) => id);
@@ -354,11 +355,11 @@ export class ProductsService {
           .filter(({ kind }) => kind === "QUICK")
           .map(({ id }) => id);
         if (
-          garnishSelections.length > 20 ||
+          garnishSelections.length > 10 ||
           new Set(garnishSelections.map(({ kind, id }) => `${kind}:${id}`)).size !==
             garnishSelections.length
         )
-          throw new BadRequestException("Гарниры не должны повторяться");
+          throw new BadRequestException("Можно выбрать до 10 гарниров без повторений");
         const [products, units] = await Promise.all([
           this.repository.findAllowedProducts(transaction, context.venueId, [
             ...componentIds,
@@ -368,6 +369,7 @@ export class ProductsService {
           ]),
           this.repository.findAllowedUnits(transaction, context.venueId, [
             ...input.components.map(({ unitId }) => unitId),
+            ...(input.garnishSelections ?? []).map(({ unitId }) => unitId),
             ...cocktail.parentComponents.map(({ unitId }) => unitId),
             ...(input.output ? [input.output.unitId] : []),
             ...(cocktail.outputUnitId ? [cocktail.outputUnitId] : []),
@@ -387,6 +389,7 @@ export class ProductsService {
         const unitIds = new Set(units.map(({ id }) => id));
         if (
           input.components.some(({ unitId }) => !unitIds.has(unitId)) ||
+          (input.garnishSelections ?? []).some(({ unitId }) => !unitIds.has(unitId)) ||
           (input.output && !unitIds.has(input.output.unitId))
         ) {
           throw new NotFoundException("Единица измерения не найдена в этом заведении");
@@ -562,7 +565,12 @@ export class ProductsService {
         iceId?: string;
         preparationMethodId?: string;
       };
-      garnishSelections?: Array<{ id: string; kind: "PRODUCT" | "QUICK" }>;
+      garnishSelections?: Array<{
+        id: string;
+        kind: "PRODUCT" | "QUICK";
+        amount: number;
+        unitId: string;
+      }>;
       categoryIds?: Array<{ id: string }>;
     } = {},
   ) {
@@ -573,6 +581,7 @@ export class ProductsService {
     for (const component of input.components) assertPositiveAmount(component.amount);
     if (input.output) assertPositiveAmount(input.output.amount);
 
+    for (const garnish of options.garnishSelections ?? []) assertPositiveAmount(garnish.amount);
     const productId = randomUUID();
     try {
       return await this.database().$transaction(async (transaction) => {
@@ -588,16 +597,17 @@ export class ProductsService {
           ]),
           this.repository.findAllowedUnits(transaction, context.venueId, [
             ...input.components.map(({ unitId }) => unitId),
+            ...(options.garnishSelections ?? []).map(({ unitId }) => unitId),
             ...(input.output ? [input.output.unitId] : []),
           ]),
         ]);
         const garnishSelections = options.garnishSelections ?? [];
         if (
-          garnishSelections.length > 20 ||
+          garnishSelections.length > 10 ||
           new Set(garnishSelections.map(({ kind, id }) => `${kind}:${id}`)).size !==
             garnishSelections.length
         ) {
-          throw new BadRequestException("Гарниры не должны повторяться");
+          throw new BadRequestException("Можно выбрать до 10 гарниров без повторений");
         }
         const quickGarnishIds = garnishSelections
           .filter(({ kind }) => kind === "QUICK")
@@ -619,6 +629,7 @@ export class ProductsService {
         const unitIds = new Set(units.map(({ id }) => id));
         if (
           input.components.some(({ unitId }) => !unitIds.has(unitId)) ||
+          (options.garnishSelections ?? []).some(({ unitId }) => !unitIds.has(unitId)) ||
           (input.output && !unitIds.has(input.output.unitId))
         ) {
           throw new NotFoundException("Единица измерения не найдена в этом заведении");
@@ -768,21 +779,18 @@ export class ProductsService {
   }
 }
 
-function normalizeGarnishSelections(input: CocktailInput) {
-  if (input.garnishSelections) return input.garnishSelections;
-  return [
-    ...(input.garnishIds ?? []).map((id) => ({ id, kind: "PRODUCT" as const })),
-    ...(input.quickGarnishIds ?? []).map((id) => ({ id, kind: "QUICK" as const })),
-  ];
-}
-
 function cocktailAuditDiff(
   current: NonNullable<Awaited<ReturnType<ProductsRepository["findActiveCocktail"]>>>,
   input: CocktailInput,
   productNames: Map<string, string>,
   unitLabels: Map<string, string>,
   categoryIds: string[],
-  garnishSelections: Array<{ id: string; kind: "PRODUCT" | "QUICK" }>,
+  garnishSelections: Array<{
+    id: string;
+    kind: "PRODUCT" | "QUICK";
+    amount: number;
+    unitId: string;
+  }>,
 ) {
   const changes = [
     valueAuditDiff("Название", current.name, input.name.trim().replace(/\s+/gu, " ")),
@@ -831,22 +839,34 @@ function cocktailAuditDiff(
     ),
   ].filter((change): change is string => Boolean(change));
 
-  const oldGarnishes = new Map<string, string>([
+  const oldGarnishes = new Map([
     ...current.cocktailGarnishes.map(
-      ({ garnishId, garnish }) => [`PRODUCT:${garnishId}`, garnish.name] as const,
+      ({ garnishId, garnish, amount, unitId, unit }) =>
+        [
+          `PRODUCT:${garnishId}`,
+          { name: garnish.name, amount: Number(amount), unitId, unit: unit.label },
+        ] as const,
     ),
     ...current.cocktailQuickGarnishes.map(
-      ({ referenceValueId, referenceValue }) =>
-        [`QUICK:${referenceValueId}`, referenceValue.label] as const,
+      ({ referenceValueId, referenceValue, amount, unitId, unit }) =>
+        [
+          `QUICK:${referenceValueId}`,
+          { name: referenceValue.label, amount: Number(amount), unitId, unit: unit.label },
+        ] as const,
     ),
   ]);
-  const nextGarnishes = new Set<string>(garnishSelections.map(({ id, kind }) => `${kind}:${id}`));
-  for (const [key, name] of oldGarnishes)
-    if (!nextGarnishes.has(key)) changes.push(`Удалён гарнир: ${name}`);
-  for (const { id, kind } of garnishSelections) {
-    const key = `${kind}:${id}`;
-    if (!oldGarnishes.has(key))
+  const nextGarnishes = new Set(garnishSelections.map(({ id, kind }) => `${kind}:${id}`));
+  for (const [key, garnish] of oldGarnishes)
+    if (!nextGarnishes.has(key)) changes.push(`Удалён гарнир: ${garnish.name}`);
+  for (const { id, kind, amount, unitId } of garnishSelections) {
+    const previous = oldGarnishes.get(`${kind}:${id}`);
+    if (!previous) {
       changes.push(`Добавлен гарнир: ${productNames.get(id) ?? "Гарнир"}`);
+    } else if (previous.amount !== amount || previous.unitId !== unitId) {
+      changes.push(
+        `Гарнир ${previous.name}: ${previous.amount} ${previous.unit} → ${amount} ${unitLabels.get(unitId) ?? "ед."}`,
+      );
+    }
   }
   return changes.length ? changes : ["Изменённые поля не удалось определить"];
 }

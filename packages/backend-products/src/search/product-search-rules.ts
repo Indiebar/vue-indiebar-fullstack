@@ -8,13 +8,26 @@ export function normalizeSearchText(value: string): string {
     .toLocaleLowerCase("ru-RU")
     .replaceAll("ё", "е")
     .normalize("NFD")
-    .replace(/\p{M}/gu, "");
+    .replace(/(\p{Script=Latin})\p{M}+/gu, "$1")
+    .normalize("NFC");
 }
 
 export function createSearchVariants(value: string): string[] {
   const normalized = normalizeSearchText(value);
-  const variants = [normalized, toLatin(normalized), toCyrillic(normalized)];
+  const folded = normalized.normalize("NFD").replace(/\p{M}/gu, "");
+  const variants = [
+    normalized,
+    folded,
+    toLatin(normalized),
+    toLatin(folded),
+    toCyrillic(normalized),
+  ];
   return [...new Set(variants.filter((variant) => variant.length >= 2))];
+}
+
+export function searchStorageVariants(value: string): string[] {
+  const normalized = normalizeSearchText(value);
+  return [...new Set([normalized, normalized.normalize("NFD").replace(/\p{M}/gu, "")])];
 }
 
 function toLatin(value: string): string {

@@ -15,7 +15,7 @@ export type InternalServiceProductsControllerSearchParams = {
 query: string;
 scope: InternalServiceProductsControllerSearchScope;
 /**
- * Типы продукции через запятую для области WORKSPACE
+ * Типы продукции через запятую
  */
 types?: string;
 /**

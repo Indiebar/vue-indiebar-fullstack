@@ -347,17 +347,11 @@ export class ProductsService {
 
         const componentIds = [...new Set(input.components.map(({ productId }) => productId))];
         const garnishSelections = input.garnishSelections ?? [];
-        const garnishIds = garnishSelections
-          .filter(({ kind }) => kind === "PRODUCT")
-          .map(({ id }) => id);
+        const garnishIds = garnishSelections.map(({ id }) => id);
         const previousGarnishIds = cocktail.cocktailGarnishes.map(({ garnishId }) => garnishId);
-        const quickGarnishIds = garnishSelections
-          .filter(({ kind }) => kind === "QUICK")
-          .map(({ id }) => id);
         if (
           garnishSelections.length > 10 ||
-          new Set(garnishSelections.map(({ kind, id }) => `${kind}:${id}`)).size !==
-            garnishSelections.length
+          new Set(garnishSelections.map(({ id }) => id)).size !== garnishSelections.length
         )
           throw new BadRequestException("Можно выбрать до 10 гарниров без повторений");
         const [products, units] = await Promise.all([
@@ -375,11 +369,6 @@ export class ProductsService {
             ...(cocktail.outputUnitId ? [cocktail.outputUnitId] : []),
           ]),
         ]);
-        const quickGarnishes = await this.repository.findLocalQuickGarnishes(
-          transaction,
-          context.venueId,
-          quickGarnishIds,
-        );
         const productsById = new Map(products.map((product) => [product.id, product]));
         for (const componentId of componentIds) {
           const component = productsById.get(componentId);
@@ -394,11 +383,12 @@ export class ProductsService {
         ) {
           throw new NotFoundException("Единица измерения не найдена в этом заведении");
         }
-        if (garnishIds.some((id) => productsById.get(id)?.type !== "GARNISH")) {
+        if (
+          garnishIds.some(
+            (id) => !["GARNISH", "INGREDIENT"].includes(productsById.get(id)?.type ?? ""),
+          )
+        ) {
           throw new NotFoundException("Гарнир не найден в этом заведении");
-        }
-        if (quickGarnishes.length !== quickGarnishIds.length) {
-          throw new NotFoundException("Быстрый гарнир не найден в этом заведении");
         }
 
         const product = await this.repository.replaceCocktail(transaction, {
@@ -436,10 +426,7 @@ export class ProductsService {
           cocktailAuditDiff(
             cocktail,
             input,
-            new Map([
-              ...products.map(({ id, name }) => [id, name] as const),
-              ...quickGarnishes.map(({ id, label }) => [id, label] as const),
-            ]),
+            new Map([...products.map(({ id, name }) => [id, name] as const)]),
             new Map(units.map(({ id, label }) => [id, label])),
             categoryIds.map(({ id }) => id),
             garnishSelections,
@@ -567,7 +554,6 @@ export class ProductsService {
       };
       garnishSelections?: Array<{
         id: string;
-        kind: "PRODUCT" | "QUICK";
         amount: number;
         unitId: string;
       }>;
@@ -591,9 +577,7 @@ export class ProductsService {
         const [products, units] = await Promise.all([
           this.repository.findAllowedProducts(transaction, context.venueId, [
             ...componentIds,
-            ...(options.garnishSelections ?? [])
-              .filter(({ kind }) => kind === "PRODUCT")
-              .map(({ id }) => id),
+            ...(options.garnishSelections ?? []).map(({ id }) => id),
           ]),
           this.repository.findAllowedUnits(transaction, context.venueId, [
             ...input.components.map(({ unitId }) => unitId),
@@ -604,22 +588,10 @@ export class ProductsService {
         const garnishSelections = options.garnishSelections ?? [];
         if (
           garnishSelections.length > 10 ||
-          new Set(garnishSelections.map(({ kind, id }) => `${kind}:${id}`)).size !==
-            garnishSelections.length
+          new Set(garnishSelections.map(({ id }) => id)).size !== garnishSelections.length
         ) {
           throw new BadRequestException("Можно выбрать до 10 гарниров без повторений");
         }
-        const quickGarnishIds = garnishSelections
-          .filter(({ kind }) => kind === "QUICK")
-          .map(({ id }) => id);
-        const quickGarnishes =
-          type === "COCKTAIL"
-            ? await this.repository.findLocalQuickGarnishes(
-                transaction,
-                context.venueId,
-                quickGarnishIds,
-              )
-            : [];
         const productsById = new Map(products.map((product) => [product.id, product]));
         for (const componentId of componentIds) {
           const component = productsById.get(componentId);
@@ -635,14 +607,13 @@ export class ProductsService {
           throw new NotFoundException("Единица измерения не найдена в этом заведении");
         }
 
-        const garnishIds = garnishSelections
-          .filter(({ kind }) => kind === "PRODUCT")
-          .map(({ id }) => id);
-        if (garnishIds.some((id) => productsById.get(id)?.type !== "GARNISH")) {
+        const garnishIds = garnishSelections.map(({ id }) => id);
+        if (
+          garnishIds.some(
+            (id) => !["GARNISH", "INGREDIENT"].includes(productsById.get(id)?.type ?? ""),
+          )
+        ) {
           throw new NotFoundException("Гарнир не найден в этом заведении");
-        }
-        if (quickGarnishes.length !== quickGarnishIds.length) {
-          throw new NotFoundException("Быстрый гарнир не найден в этом заведении");
         }
         if (type === "PREPARATION") {
           const graph = await this.repository.findPreparationEdges(transaction, context.venueId);
@@ -787,7 +758,6 @@ function cocktailAuditDiff(
   categoryIds: string[],
   garnishSelections: Array<{
     id: string;
-    kind: "PRODUCT" | "QUICK";
     amount: number;
     unitId: string;
   }>,
@@ -839,27 +809,20 @@ function cocktailAuditDiff(
     ),
   ].filter((change): change is string => Boolean(change));
 
-  const oldGarnishes = new Map([
-    ...current.cocktailGarnishes.map(
+  const oldGarnishes = new Map(
+    current.cocktailGarnishes.map(
       ({ garnishId, garnish, amount, unitId, unit }) =>
         [
-          `PRODUCT:${garnishId}`,
+          garnishId,
           { name: garnish.name, amount: Number(amount), unitId, unit: unit.label },
         ] as const,
     ),
-    ...current.cocktailQuickGarnishes.map(
-      ({ referenceValueId, referenceValue, amount, unitId, unit }) =>
-        [
-          `QUICK:${referenceValueId}`,
-          { name: referenceValue.label, amount: Number(amount), unitId, unit: unit.label },
-        ] as const,
-    ),
-  ]);
-  const nextGarnishes = new Set(garnishSelections.map(({ id, kind }) => `${kind}:${id}`));
+  );
+  const nextGarnishes = new Set(garnishSelections.map(({ id }) => id));
   for (const [key, garnish] of oldGarnishes)
     if (!nextGarnishes.has(key)) changes.push(`Удалён гарнир: ${garnish.name}`);
-  for (const { id, kind, amount, unitId } of garnishSelections) {
-    const previous = oldGarnishes.get(`${kind}:${id}`);
+  for (const { id, amount, unitId } of garnishSelections) {
+    const previous = oldGarnishes.get(id);
     if (!previous) {
       changes.push(`Добавлен гарнир: ${productNames.get(id) ?? "Гарнир"}`);
     } else if (previous.amount !== amount || previous.unitId !== unitId) {

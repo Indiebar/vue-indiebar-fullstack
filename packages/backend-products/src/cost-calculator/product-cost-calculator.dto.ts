@@ -16,16 +16,7 @@ export type CostCalculatorProduct = {
     unit: CostCalculatorUnit;
     product: CostCalculatorProduct;
   }>;
-  garnishes: Array<
-    | {
-        id: string;
-        name: string;
-        amount: number;
-        unit: CostCalculatorUnit;
-        kind: "PRODUCT";
-      }
-    | { id: string; name: string; amount: number; unit: CostCalculatorUnit; kind: "QUICK" }
-  >;
+  garnishes: Array<{ id: string; name: string; amount: number; unit: CostCalculatorUnit }>;
 };
 
 export type CostCalculatorRecipe = {
@@ -40,12 +31,10 @@ export type CostCalculationInput = {
     | { lineKey: string; mode: "ESTIMATE"; estimatedCost: number }
     | { lineKey: string; mode: "OMIT" }
   >;
-  quickGarnishes: Array<
+  garnishInputs: Array<
     | {
         id: string;
         mode: "UNIT_PRICE";
-        amount: number;
-        unitId: string;
         priceUnitId: string;
         unitPrice: number;
       }

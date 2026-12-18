@@ -3811,7 +3811,8 @@
             "schema": {
               "enum": [
                 "COMPONENT",
-                "WORKSPACE"
+                "WORKSPACE",
+                "SELECTION"
               ],
               "type": "string"
             }
@@ -4504,7 +4505,8 @@
               "type": "string",
               "enum": [
                 "COMPONENT",
-                "WORKSPACE"
+                "WORKSPACE",
+                "SELECTION"
               ]
             }
           },
@@ -4512,7 +4514,7 @@
             "name": "types",
             "required": false,
             "in": "query",
-            "description": "Типы продукции через запятую для области WORKSPACE",
+            "description": "Типы продукции через запятую",
             "schema": {
               "type": "string"
             }
@@ -11525,21 +11527,13 @@
           },
           "name": {
             "type": "string"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "PRODUCT",
-              "QUICK"
-            ]
           }
         },
         "required": [
           "amount",
           "unit",
           "id",
-          "name",
-          "kind"
+          "name"
         ]
       },
       "CostCalculatorProductResponseDto": {
@@ -11649,7 +11643,7 @@
           "mode"
         ]
       },
-      "CostCalculatorQuickGarnishDto": {
+      "CostCalculatorGarnishInputDto": {
         "type": "object",
         "properties": {
           "id": {
@@ -11663,14 +11657,6 @@
               "ESTIMATE",
               "OMIT"
             ]
-          },
-          "amount": {
-            "type": "number",
-            "minimum": 0.000001
-          },
-          "unitId": {
-            "type": "string",
-            "format": "uuid"
           },
           "priceUnitId": {
             "type": "string",
@@ -11699,16 +11685,16 @@
               "$ref": "#/components/schemas/CostCalculatorIngredientInputDto"
             }
           },
-          "quickGarnishes": {
+          "garnishInputs": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CostCalculatorQuickGarnishDto"
+              "$ref": "#/components/schemas/CostCalculatorGarnishInputDto"
             }
           }
         },
         "required": [
           "ingredientInputs",
-          "quickGarnishes"
+          "garnishInputs"
         ]
       },
       "CostCalculationLineResponseDto": {
@@ -11988,8 +11974,7 @@
               "INGREDIENT",
               "PREPARATION",
               "GARNISH",
-              "COCKTAIL",
-              "QUICK"
+              "COCKTAIL"
             ]
           },
           "name": {
@@ -11999,16 +11984,7 @@
             "type": "string",
             "enum": [
               "ACTIVE",
-              "ARCHIVED",
-              null
-            ],
-            "nullable": true
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "PRODUCT",
-              "QUICK"
+              "ARCHIVED"
             ]
           }
         },
@@ -12019,8 +11995,7 @@
           "id",
           "type",
           "name",
-          "status",
-          "kind"
+          "status"
         ]
       },
       "ArchiveOutputDto": {
@@ -13337,25 +13312,20 @@
             "type": "string",
             "format": "uuid"
           },
+          "unit": {
+            "type": "string"
+          },
           "id": {
             "type": "string",
             "format": "uuid"
           },
           "name": {
             "type": "string"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "PRODUCT",
-              "QUICK"
-            ]
           }
         },
         "required": [
           "id",
-          "name",
-          "kind"
+          "name"
         ]
       },
       "CocktailCategoryResponseDto": {
@@ -13664,7 +13634,6 @@
               "GLASS",
               "ICE",
               "PREPARATION_METHOD",
-              "GARNISH",
               "COCKTAIL_CATEGORY"
             ]
           },
@@ -14012,20 +13981,12 @@
           "id": {
             "type": "string",
             "format": "uuid"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "PRODUCT",
-              "QUICK"
-            ]
           }
         },
         "required": [
           "amount",
           "unitId",
-          "id",
-          "kind"
+          "id"
         ]
       },
       "CreateCocktailDto": {
@@ -14200,7 +14161,6 @@
               "GLASS",
               "ICE",
               "PREPARATION_METHOD",
-              "GARNISH",
               "COCKTAIL_CATEGORY"
             ]
           },

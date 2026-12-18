@@ -1,6 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { DATABASE_CLIENT, Prisma, type PrismaClient } from "@indiebar/database";
-import { normalizeSearchValue } from "../catalog-review/catalog-review.repository.js";
+import { moveGarnishReferences } from "../product-garnish-references.js";
+import { searchStorageVariants } from "../search/product-search-rules.js";
 
 type Database = PrismaClient | Prisma.TransactionClient;
 
@@ -13,25 +14,22 @@ export class CatalogManagementRepository {
   }
 
   list(query: string, status: "ACTIVE" | "ALL", offset: number, limit: number) {
-    const normalized = normalizeSearchValue(query);
+    const variants = searchStorageVariants(query).filter(Boolean);
     return this.database.product.findMany({
       where: {
         type: "INGREDIENT",
         venueId: null,
         ...(status === "ACTIVE" ? { status: "ACTIVE" } : {}),
-        ...(normalized
+        ...(variants.length
           ? {
-              OR: [
+              OR: variants.flatMap((normalized) => [
                 { searchNameNormalized: { contains: normalized } },
                 {
                   aliases: {
-                    some: {
-                      isConfirmed: true,
-                      searchValueNormalized: { contains: normalized },
-                    },
+                    some: { isConfirmed: true, searchValueNormalized: { contains: normalized } },
                   },
                 },
-              ],
+              ]),
             }
           : {}),
       },
@@ -105,16 +103,22 @@ export class CatalogManagementRepository {
     });
   }
 
-  countReferences(database: Database, productId: string) {
-    return database.productComponent.count({
-      where: { componentProductId: productId, componentVenueId: null },
-    });
+  async countReferences(database: Database, productId: string) {
+    const [components, garnishes] = await Promise.all([
+      database.productComponent.count({
+        where: { componentProductId: productId, componentVenueId: null },
+      }),
+      database.cocktailGarnish.count({ where: { garnishId: productId } }),
+    ]);
+    return components + garnishes;
   }
 
-  moveReferences(transaction: Prisma.TransactionClient, fromId: string, toId: string) {
-    return transaction.productComponent.updateMany({
+  async moveReferences(transaction: Prisma.TransactionClient, fromId: string, toId: string) {
+    const components = await transaction.productComponent.updateMany({
       where: { componentProductId: fromId, componentVenueId: null },
       data: { componentProductId: toId, componentVenueId: null },
     });
+    const garnishes = await moveGarnishReferences(transaction, fromId, toId);
+    return { count: components.count + garnishes };
   }
 }

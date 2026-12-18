@@ -85,7 +85,10 @@ function normalize(value: string): string {
 }
 
 function normalizeSearchValue(value: string): string {
-  return normalize(value).normalize("NFD").replace(/\p{M}/gu, "");
+  return normalize(value)
+    .normalize("NFD")
+    .replace(/(\p{Script=Latin})\p{M}+/gu, "$1")
+    .normalize("NFC");
 }
 
 function normalizeSearchAttributes(values: Array<string | number | null | undefined>): string {

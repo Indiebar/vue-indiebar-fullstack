@@ -12,4 +12,5 @@ export type ProductsControllerSearchScope = typeof ProductsControllerSearchScope
 export const ProductsControllerSearchScope = {
   COMPONENT: 'COMPONENT',
   WORKSPACE: 'WORKSPACE',
+  SELECTION: 'SELECTION',
 } as const;

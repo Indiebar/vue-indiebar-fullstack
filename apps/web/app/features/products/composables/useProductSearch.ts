@@ -17,7 +17,7 @@ export function useProductSearch(
   options: {
     serviceSessionId?: string;
     enabled?: MaybeRefOrGetter<boolean>;
-    scope?: "COMPONENT" | "WORKSPACE";
+    scope?: "COMPONENT" | "WORKSPACE" | "SELECTION";
     types?: string;
   } = {},
 ) {

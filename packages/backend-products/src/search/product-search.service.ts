@@ -30,7 +30,11 @@ export class ProductSearchService {
     const query = normalizeSearchText(input.query);
     if (query.length < 2) throw new BadRequestException("Введите не менее двух символов");
     const types =
-      input.scope === "COMPONENT" ? ["INGREDIENT", "PREPARATION"] : parseTypes(input.types);
+      input.scope === "COMPONENT"
+        ? ["INGREDIENT", "PREPARATION"]
+        : input.scope === "SELECTION"
+          ? parseSelectionTypes(input.types)
+          : parseTypes(input.types);
     return this.repository.search({
       venueId: context.venueId,
       scope: input.scope,
@@ -137,5 +141,12 @@ function parseTypes(value?: string): string[] {
   ) {
     throw new BadRequestException("Укажите допустимые типы продукции");
   }
+  return types;
+}
+
+function parseSelectionTypes(value?: string): string[] {
+  const types = value ? parseTypes(value) : ["INGREDIENT", "PREPARATION"];
+  if (types.some((type) => !["INGREDIENT", "PREPARATION", "GARNISH"].includes(type)))
+    throw new BadRequestException("Укажите допустимые типы компонентов");
   return types;
 }

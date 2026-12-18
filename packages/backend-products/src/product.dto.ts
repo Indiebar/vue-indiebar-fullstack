@@ -30,7 +30,6 @@ export type CocktailInput = ProductBaseInput & {
   preparationMethodId: string;
   garnishSelections?: Array<{
     id: string;
-    kind: "PRODUCT" | "QUICK";
     amount: number;
     unitId: string;
   }>;

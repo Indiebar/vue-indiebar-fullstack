@@ -1,176 +1,158 @@
 <template>
-  <FloatLabel variant="on">
-    <Select
-      ref="multiSelect"
-      v-model="selectedKey"
+  <div class="flex w-full min-w-0 flex-col gap-2">
+    <IngredientSelector
+      ref="selector"
+      :model-value="selectedProduct"
+      :company-id="companyId"
+      :venue-id="venueId"
+      :service-session-id="serviceSessionId"
+      search-types="INGREDIENT,GARNISH"
+      :excluded-ids="excludedProductIds"
+      keep-overlay-open-on-scroll
+      float-label
+      label="Гарнир"
       :input-id="inputId"
-      append-to="self"
-      :options="availableOptions"
-      option-label="name"
-      option-value="key"
-      size="small"
-      fluid
-      filter
-      filter-placeholder="Поиск гарниров"
-      reset-filter-on-hide
       :invalid="invalid"
-      :loading="loading"
-      :pt="{ overlay: { class: 'w-max min-w-full' } }"
-      @show="handleShow"
-      @hide="handleHide"
+      @update:model-value="selectProduct"
+      @hide="handleSelectorHide"
     >
-      <template #empty>
-        <span class="text-xs text-color-secondary">Нет гарниров для выбора.</span>
-      </template>
-      <template #emptyfilter>
-        <span class="text-xs text-color-secondary">Гарниры не найдены.</span>
-      </template>
-      <template #footer>
+      <template #footer="{ query, loading, hasResults, hasError, hasLoaded }">
         <div
-          v-if="canCreate"
-          class="box-border flex w-full min-w-0 max-w-full flex-col gap-2 p-2"
+          v-if="query.trim().length >= 2"
+          class="box-border flex w-full min-w-0 max-w-full flex-col items-center gap-2 p-2"
           @mousedown.stop
         >
-          <Divider v-if="!creating" class="!my-0" />
-          <template v-if="creating">
-            <FloatLabel variant="on" class="w-full min-w-0">
-              <InputText
-                :id="`${inputId}-new-garnish`"
-                v-model="newName"
-                size="small"
-                fluid
-                class="min-w-0"
-                maxlength="100"
-                :disabled="saving"
-                :invalid="validationAttempted && !newName.trim()"
-                @keydown.enter.stop.prevent="save"
-              />
-              <label :for="`${inputId}-new-garnish`" class="text-xs">Название гарнира</label>
-            </FloatLabel>
-            <AppMessage v-if="errorMessage" severity="error" :closable="false">
-              {{ errorMessage }}
-            </AppMessage>
-            <div class="flex w-full min-w-0 flex-wrap justify-end gap-2">
+          <span v-if="loading" class="text-xs text-color-secondary">Ищем гарнир…</span>
+          <template v-else-if="hasLoaded && !hasError">
+            <span v-if="!hasResults" class="text-xs text-color-secondary">Гарнир не найден</span>
+            <template v-if="canCreate">
+              <Divider class="!my-0" />
+              <span v-if="hasResults" class="text-xs text-color-secondary">Не нашли нужное?</span>
+              <div
+                v-if="creating"
+                class="flex w-full min-w-0 flex-col gap-2"
+                @pointerdown.capture="draftActive = true"
+                @input.capture="draftActive = true"
+                @change.capture="draftActive = true"
+                @submit.stop
+              >
+                <LocalIngredientCreateForm
+                  compact
+                  group-label="Создание гарнира"
+                  name-label="Название гарнира"
+                  submit-label="Добавить"
+                  :initial-name="initialName"
+                  :categories="categories"
+                  :create="create"
+                  @cancel="closeCreation"
+                  @created="ingredientCreated"
+                />
+              </div>
               <Button
-                label="Отмена"
+                v-else
+                type="button"
+                label="Создать гарнир"
+                icon="pi pi-plus"
                 severity="secondary"
                 variant="text"
                 size="small"
-                :disabled="saving"
-                @click.stop="resetCreateForm"
+                @mousedown.prevent
+                @click.stop="startCreating(query)"
               />
-              <Button label="Добавить" size="small" :loading="saving" @click.stop="save" />
-            </div>
+            </template>
           </template>
-          <Button
-            v-else
-            type="button"
-            label="Добавить гарнир"
-            icon="pi pi-plus"
-            severity="secondary"
-            variant="text"
-            size="small"
-            @mousedown.prevent
-            @click.stop="beginCreate"
-          />
         </div>
       </template>
-    </Select>
-    <label :for="inputId" class="text-xs">Гарнир</label>
-  </FloatLabel>
+    </IngredientSelector>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, ref } from "vue";
-import type {
-  ProductsControllerCreateReferenceValueMutationBody as CreateLocalReferenceValueDto,
-  ReferenceValueResponseDto,
-} from "@indiebar/api-client";
-import {
-  keepPrimeVueOverlayOpenOnScroll,
-  keepPrimeVueOverlayWithinDrawer,
-  type PrimeVueOverlayRef,
-} from "~/utils/primevue-overlay";
+import IngredientSelector from "~/features/products/components/IngredientSelector.vue";
+import LocalIngredientCreateForm from "~/features/products/components/LocalIngredientCreateForm.vue";
+import type { ProductCreated, ProductSearchItem } from "~/features/products/types";
 
-type GarnishOption = { id: string; name: string; kind: "PRODUCT" | "QUICK" };
-
+type GarnishOption = { id: string; name: string };
 const props = defineProps<{
+  companyId: string;
+  venueId: string;
+  serviceSessionId?: string;
   inputId: string;
   options: GarnishOption[];
   canCreate: boolean;
-  loading: boolean;
+  categories: Array<{ code: string; name: string }>;
+  create: (input: {
+    name: string;
+    categoryCode: string;
+    brand?: string;
+  }) => Promise<ProductCreated>;
   invalid?: boolean;
   excludedKeys?: string[];
-  create: (input: CreateLocalReferenceValueDto) => Promise<ReferenceValueResponseDto>;
 }>();
-const multiSelect = ref<PrimeVueOverlayRef | null>(null);
-const selectedKey = defineModel<string>({ default: "" });
+const model = defineModel<string>({ default: "" });
+const selector = ref<InstanceType<typeof IngredientSelector> | null>(null);
 const creating = ref(false);
-const saving = ref(false);
-const newName = ref("");
-const errorMessage = ref("");
-const validationAttempted = ref(false);
-const createdOptions = ref<GarnishOption[]>([]);
-const availableOptions = computed(() => {
-  const options = new Map<string, GarnishOption & { key: string }>();
-  for (const option of [...props.options, ...createdOptions.value]) {
-    const key = `${option.kind}:${option.id}`;
-    options.set(key, { ...option, key });
-  }
-  return [...options.values()]
-    .filter((option) => !props.excludedKeys?.includes(option.key))
-    .sort((first, second) => first.name.localeCompare(second.name, "ru"));
+const draftActive = ref(false);
+const initialName = ref("");
+const selected = ref<ProductSearchItem | null>(null);
+const excludedProductIds = computed(() => props.excludedKeys ?? []);
+const selectedProduct = computed<ProductSearchItem | null>(() => {
+  if (selected.value && model.value === selected.value.id) return selected.value;
+  const option = props.options.find((item) => item.id === model.value);
+  if (!option) return null;
+  return {
+    id: option.id,
+    name: option.name,
+    type: "GARNISH",
+    venueId: props.venueId,
+    scope: "VENUE",
+    matchReason: "EXACT_NAME",
+    workflowStatus: null,
+    brand: null,
+    categoryCode: null,
+    strength: null,
+  };
 });
 
-function beginCreate(): void {
+function selectProduct(product: ProductSearchItem | null): void {
+  if (!product || typeof product !== "object") return;
+  if (props.excludedKeys?.includes(product.id)) return;
+  selected.value = product;
+  model.value = product.id;
+  closeCreation();
+}
+
+function startCreating(query: string): void {
+  initialName.value = query;
   creating.value = true;
-  newName.value = "";
-  errorMessage.value = "";
-  validationAttempted.value = false;
 }
 
-function resetCreateForm(): void {
+function closeCreation(): void {
   creating.value = false;
-  newName.value = "";
-  errorMessage.value = "";
-  validationAttempted.value = false;
+  draftActive.value = false;
+  initialName.value = "";
 }
 
-function handleHide(): void {
-  resetCreateForm();
+function handleSelectorHide(): void {
+  if (!draftActive.value) closeCreation();
 }
 
-function handleShow(): void {
-  keepPrimeVueOverlayOpenOnScroll(multiSelect.value);
-  keepPrimeVueOverlayWithinDrawer(multiSelect.value);
-}
-
-async function save(): Promise<void> {
-  if (saving.value) return;
-
-  const label = newName.value.trim().replace(/\s+/gu, " ");
-  validationAttempted.value = true;
-  if (!label) {
-    return;
-  }
-
-  saving.value = true;
-  errorMessage.value = "";
-  try {
-    const created = await props.create({ type: "GARNISH", label });
-    const option = { id: created.id, name: created.label, kind: "QUICK" as const };
-    createdOptions.value = [
-      ...createdOptions.value.filter((item) => item.id !== option.id),
-      option,
-    ];
-    selectedKey.value = `QUICK:${option.id}`;
-    resetCreateForm();
-    await nextTick();
-    multiSelect.value?.hide?.();
-  } catch (error) {
-    errorMessage.value = error instanceof Error ? error.message : "Не удалось добавить гарнир.";
-  } finally {
-    saving.value = false;
-  }
+async function ingredientCreated(product: ProductCreated): Promise<void> {
+  selectProduct({
+    id: product.id,
+    name: product.name,
+    type: "INGREDIENT",
+    venueId: product.venueId,
+    scope: "VENUE",
+    matchReason: "EXACT_NAME",
+    workflowStatus: null,
+    brand: null,
+    categoryCode: null,
+    strength: null,
+  });
+  closeCreation();
+  await nextTick();
+  selector.value?.hideSuggestions();
 }
 </script>

@@ -189,8 +189,10 @@ export class ExportRendererService {
       drawText(
         document,
         details.garnishes
-          .map(({ name }) => name)
-          .filter(Boolean)
+          .map(({ name, amount, unitId }) => {
+            const unit = snapshot.dependencies.units.find((entry) => entry.id === unitId);
+            return `${name ?? "Гарнир"} — ${formatAmount(amount)} ${unit?.label ?? ""}`;
+          })
           .join(", "),
         11,
         false,
@@ -244,7 +246,7 @@ type ProductRecord = {
     workflowStatus: "ACTIVE" | "IN_DEVELOPMENT";
   } | null;
   components: Array<{ amount: string; unitId: string; product: { name: string } | null }>;
-  garnishes: Array<{ name: string | null }>;
+  garnishes: Array<{ name: string | null; amount: string; unitId: string }>;
 };
 
 function productArchivePath(product: Record<string, unknown>): string {

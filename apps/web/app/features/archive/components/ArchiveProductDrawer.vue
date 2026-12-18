@@ -114,8 +114,8 @@
                   >
                     <span>
                       <NuxtLink
-                        v-if="garnishPath(garnish.id, garnish.type, garnish.status)"
-                        :to="garnishPath(garnish.id, garnish.type, garnish.status)!"
+                        v-if="componentPath(garnish.id, garnish.type, garnish.status)"
+                        :to="componentPath(garnish.id, garnish.type, garnish.status)!"
                         class="text-primary hover:underline"
                       >
                         {{ garnish.name }}
@@ -283,10 +283,5 @@ const drawerPt = {
 function componentPath(id: string, type: string, status: string): string | null {
   if (status === "ARCHIVED") return `${basePath.value}/archive/${id}`;
   return activeProductPath(basePath.value, { id, type });
-}
-
-function garnishPath(id: string, type: string, status: string | null): string | null {
-  if (type === "QUICK" || status === null) return null;
-  return componentPath(id, type, status);
 }
 </script>

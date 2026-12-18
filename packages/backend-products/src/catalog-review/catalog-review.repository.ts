@@ -1,6 +1,8 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
 import { DATABASE_CLIENT, Prisma, type PrismaClient } from "@indiebar/database";
+import { moveGarnishReferences } from "../product-garnish-references.js";
+import { searchStorageVariants } from "../search/product-search-rules.js";
 import type { GlobalIngredientInput } from "./catalog-review.dto.js";
 
 type Database = PrismaClient | Prisma.TransactionClient;
@@ -34,20 +36,20 @@ export class CatalogReviewRepository {
   }
 
   async searchGlobalIngredients(query: string, offset: number, limit: number) {
-    const normalized = normalizeSearchValue(query);
+    const variants = searchStorageVariants(query);
     return this.database.product.findMany({
       where: {
         type: "INGREDIENT",
         status: "ACTIVE",
         venueId: null,
-        OR: [
+        OR: variants.flatMap((normalized) => [
           { searchNameNormalized: { contains: normalized } },
           {
             aliases: {
               some: { isConfirmed: true, searchValueNormalized: { contains: normalized } },
             },
           },
-        ],
+        ]),
       },
       select: {
         id: true,
@@ -183,16 +185,18 @@ export class CatalogReviewRepository {
     });
   }
 
-  replaceVenueReferences(
+  async replaceVenueReferences(
     transaction: Prisma.TransactionClient,
     venueId: string,
     localId: string,
     globalId: string,
   ) {
-    return transaction.productComponent.updateMany({
+    const components = await transaction.productComponent.updateMany({
       where: { parentVenueId: venueId, componentVenueId: venueId, componentProductId: localId },
       data: { componentProductId: globalId, componentVenueId: null },
     });
+    const garnishes = await moveGarnishReferences(transaction, localId, globalId, venueId);
+    return { count: components.count + garnishes };
   }
 
   async deleteLocalAndCandidate(
@@ -243,7 +247,10 @@ export function normalize(value: string): string {
 }
 
 export function normalizeSearchValue(value: string): string {
-  return normalize(value).normalize("NFD").replace(/\p{M}/gu, "");
+  return normalize(value)
+    .normalize("NFD")
+    .replace(/(\p{Script=Latin})\p{M}+/gu, "$1")
+    .normalize("NFC");
 }
 
 export function catalogIdentityKey(input: {

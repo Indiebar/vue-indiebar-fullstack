@@ -42,7 +42,7 @@ export function buildPermanentDeletePlan(
                     if (link.garnish)
                       return (
                         parent.type === "COCKTAIL" &&
-                        candidate.type === "GARNISH" &&
+                        ["GARNISH", "INGREDIENT"].includes(candidate.type) &&
                         !parent.cocktailGarnishes.some((row) => row.garnishId === candidate.id)
                       );
                     try {
@@ -53,8 +53,13 @@ export function buildPermanentDeletePlan(
                     }
                   })
                   .map(({ id, type, name }) => ({ id, type, name })),
-                ...(!link.garnish && ["COCKTAIL", "PREPARATION", "GARNISH"].includes(parent.type)
-                  ? globalReplacements
+                ...(["COCKTAIL", "PREPARATION", "GARNISH"].includes(parent.type)
+                  ? globalReplacements.filter(
+                      (candidate) =>
+                        !link.garnish ||
+                        (candidate.type === "INGREDIENT" &&
+                          !parent.cocktailGarnishes.some((row) => row.garnishId === candidate.id)),
+                    )
                   : []),
               ]
             : [];

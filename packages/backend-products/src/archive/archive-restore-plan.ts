@@ -35,12 +35,12 @@ export function buildRestorePlan(graph: ArchiveGraph, productId: string): Archiv
     for (const link of productLinks(product)) {
       const child = products.get(link.productId);
       if (!child) {
-        if (!link.garnish && globals.has(link.productId)) continue;
+        if (globals.has(link.productId)) continue;
         throw new NotFoundException("Компонент состава недоступен");
       }
       if (
         link.garnish
-          ? child.type !== "GARNISH"
+          ? !["GARNISH", "INGREDIENT"].includes(child.type)
           : !["INGREDIENT", "PREPARATION"].includes(child.type)
       )
         throw new ConflictException("Состав содержит недопустимый тип продукции");
@@ -179,6 +179,7 @@ export function resolveRestore(
       unit !== null && (unit.venueId === null || unit.venueId === product.venueId);
     if (
       product.parentComponents.some((row) => !unitAllowed(row.unit)) ||
+      product.cocktailGarnishes.some((row) => !unitAllowed(row.unit)) ||
       (product.outputUnitId && !unitAllowed(product.outputUnit))
     )
       throw new ConflictException("Единица измерения недоступна");
@@ -194,7 +195,10 @@ export function resolveRestore(
       if (child && child.status === "ARCHIVED" && !restored.has(child.id))
         throw new ConflictException("В составе остаётся архивная зависимость");
       if (child && !link.garnish) assertAllowedComponent(product.type, child.type);
-      if (link.garnish && (child?.type !== "GARNISH" || product.type !== "COCKTAIL"))
+      if (
+        link.garnish &&
+        ((child && !["GARNISH", "INGREDIENT"].includes(child.type)) || product.type !== "COCKTAIL")
+      )
         throw new ConflictException("Недопустимый гарнир");
     }
   }

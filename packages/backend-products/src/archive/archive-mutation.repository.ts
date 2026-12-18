@@ -80,7 +80,7 @@ export class ArchiveMutationRepository {
   ) {
     return transaction.cocktailGarnish.update({
       where: { id: rowId, cocktailVenueId: venueId },
-      data: { garnishId: productId, garnishVenueId: venueId },
+      data: { garnishId: productId },
     });
   }
 
@@ -109,7 +109,7 @@ export class ArchiveMutationRepository {
         },
       }),
       transaction.cocktailGarnish.deleteMany({
-        where: { garnishId: { in: ids }, garnishVenueId: venueId, cocktailVenueId: venueId },
+        where: { garnishId: { in: ids }, cocktailVenueId: venueId },
       }),
     ]);
   }

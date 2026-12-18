@@ -5,14 +5,11 @@
  * Служебный контракт API IndieBar
  * OpenAPI spec version: 1.0.0
  */
-import type { CostCalculatorQuickGarnishDtoMode } from './costCalculatorQuickGarnishDtoMode';
+import type { CostCalculatorGarnishInputDtoMode } from './costCalculatorGarnishInputDtoMode';
 
-export interface CostCalculatorQuickGarnishDto {
+export interface CostCalculatorGarnishInputDto {
   id: string;
-  mode: CostCalculatorQuickGarnishDtoMode;
-  /** @minimum 0.000001 */
-  amount?: number;
-  unitId?: string;
+  mode: CostCalculatorGarnishInputDtoMode;
   priceUnitId?: string;
   /** @minimum 0 */
   unitPrice?: number;

@@ -118,16 +118,8 @@ export class CocktailReadRepository {
             position: true,
             amount: true,
             unitId: true,
+            unit: { select: { label: true } },
             garnish: { select: { id: true, name: true } },
-          },
-        },
-        cocktailQuickGarnishes: {
-          orderBy: { position: "asc" },
-          select: {
-            position: true,
-            amount: true,
-            unitId: true,
-            referenceValue: { select: { id: true, label: true } },
           },
         },
       },
@@ -164,25 +156,17 @@ export class CocktailReadRepository {
                 {
                   id: item.garnish.id,
                   name: item.garnish.name,
-                  kind: "PRODUCT" as const,
                   position: item.position,
                   amount: Number(item.amount),
                   unitId: item.unitId,
+                  unit: item.unit.label,
                 },
               ]
             : [],
         ),
-        ...cocktail.cocktailQuickGarnishes.map((item) => ({
-          id: item.referenceValue.id,
-          name: item.referenceValue.label,
-          kind: "QUICK" as const,
-          position: item.position,
-          amount: Number(item.amount),
-          unitId: item.unitId,
-        })),
       ]
         .sort((a, b) => a.position - b.position)
-        .map(({ id, name, kind, amount, unitId }) => ({ id, name, kind, amount, unitId })),
+        .map(({ id, name, amount, unitId, unit }) => ({ id, name, amount, unitId, unit })),
       categories: cocktail.cocktailCategories.flatMap(({ referenceValue }) =>
         referenceValue ? [referenceValue] : [],
       ),
@@ -210,31 +194,16 @@ export class CocktailReadRepository {
     query?: string,
     matchingIds?: string[],
   ): Promise<CocktailGarnishOption[]> {
-    const [products, quickGarnishes] = await Promise.all([
-      this.database.product.findMany({
-        where: {
-          venueId,
-          type: "GARNISH",
-          status: "ACTIVE",
-          ...(matchingIds ? { id: { in: matchingIds } } : {}),
-        },
-        orderBy: { name: "asc" },
-        select: { id: true, name: true },
-      }),
-      this.database.referenceValue.findMany({
-        where: {
-          venueId,
-          type: "GARNISH",
-          isActive: true,
-          ...(query ? { label: { contains: query, mode: "insensitive" } } : {}),
-        },
-        orderBy: { label: "asc" },
-        select: { id: true, label: true },
-      }),
-    ]);
-    return [
-      ...products.map((item) => ({ ...item, kind: "PRODUCT" as const })),
-      ...quickGarnishes.map((item) => ({ id: item.id, name: item.label, kind: "QUICK" as const })),
-    ].sort((a, b) => a.name.localeCompare(b.name, "ru"));
+    const products = await this.database.product.findMany({
+      where: {
+        venueId,
+        type: "GARNISH",
+        status: "ACTIVE",
+        ...(matchingIds ? { id: { in: matchingIds } } : {}),
+      },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true },
+    });
+    return products;
   }
 }

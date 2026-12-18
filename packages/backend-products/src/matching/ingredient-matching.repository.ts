@@ -1,6 +1,8 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { DATABASE_CLIENT, Prisma, type PrismaClient } from "@indiebar/database";
 import type { IngredientMatchReason } from "./ingredient-match-rules.js";
+import { hasGarnishMoveConflict, moveGarnishReferences } from "../product-garnish-references.js";
+import { normalizeSearchText, searchStorageVariants } from "../search/product-search-rules.js";
 
 @Injectable()
 export class IngredientMatchingRepository {
@@ -49,6 +51,8 @@ export class IngredientMatchingRepository {
       }
 
       const ingredient = local.ingredient;
+      const localName = normalizeSearchText(local.name);
+      const storedNames = searchStorageVariants(local.name);
       const candidates = await transaction.product.findMany({
         where: {
           type: "INGREDIENT",
@@ -61,10 +65,12 @@ export class IngredientMatchingRepository {
             ...(ingredient.brandNormalized
               ? [
                   {
-                    searchNameNormalized: local.searchNameNormalized,
+                    searchNameNormalized: { in: storedNames },
                     ingredient: {
                       is: {
-                        searchBrandNormalized: ingredient.searchBrandNormalized,
+                        searchBrandNormalized: {
+                          in: searchStorageVariants(ingredient.brand ?? ""),
+                        },
                         categoryCode: ingredient.categoryCode,
                       },
                     },
@@ -72,9 +78,7 @@ export class IngredientMatchingRepository {
                 ]
               : []),
             {
-              aliases: {
-                some: { isConfirmed: true, searchValueNormalized: local.searchNameNormalized },
-              },
+              aliases: { some: { isConfirmed: true, searchValueNormalized: { in: storedNames } } },
             },
           ],
         },
@@ -102,8 +106,9 @@ export class IngredientMatchingRepository {
       const exactMatches = uniqueCandidates.filter(
         (candidate) =>
           candidate.ingredient !== null &&
-          candidate.searchNameNormalized === local.searchNameNormalized &&
-          candidate.ingredient?.searchBrandNormalized === ingredient.searchBrandNormalized &&
+          normalizeSearchText(candidate.name) === localName &&
+          normalizeSearchText(candidate.ingredient?.brand ?? "") ===
+            normalizeSearchText(ingredient.brand ?? "") &&
           candidate.ingredient?.categoryCode === ingredient.categoryCode &&
           hasExactStrictCharacteristics(
             characteristics(ingredient),
@@ -113,9 +118,7 @@ export class IngredientMatchingRepository {
       const aliasMatches = uniqueCandidates.filter(
         (candidate) =>
           candidate.ingredient !== null &&
-          candidate.aliases.some(
-            (alias) => alias.searchValueNormalized === local.searchNameNormalized,
-          ) &&
+          candidate.aliases.some((alias) => normalizeSearchText(alias.value) === localName) &&
           hasCompatibleSpecifiedCharacteristics(
             characteristics(ingredient),
             characteristics(candidate.ingredient),
@@ -126,7 +129,10 @@ export class IngredientMatchingRepository {
         : exactMatches.length
           ? exactMatches
           : aliasMatches;
-      if (strictMatches.length === 1) {
+      const blockedCandidate =
+        strictMatches.length === 1 &&
+        (await hasGarnishMoveConflict(transaction, local.id, strictMatches[0]!.id));
+      if (strictMatches.length === 1 && !blockedCandidate) {
         const candidate = strictMatches[0]!;
         const changedReferences = await transaction.productComponent.updateMany({
           where: {
@@ -136,6 +142,12 @@ export class IngredientMatchingRepository {
           },
           data: { componentProductId: candidate.id, componentVenueId: null },
         });
+        const changedGarnishes = await moveGarnishReferences(
+          transaction,
+          local.id,
+          candidate.id,
+          local.venueId,
+        );
         const venue = await transaction.venue.findUnique({
           where: { id: local.venueId },
           select: { companyId: true },
@@ -153,7 +165,7 @@ export class IngredientMatchingRepository {
               localName: local.name,
               globalName: candidate.name,
               resolution: "automatic_exact",
-              changedReferences: changedReferences.count,
+              changedReferences: changedReferences.count + changedGarnishes,
             },
           },
         });
@@ -173,17 +185,22 @@ export class IngredientMatchingRepository {
             `)
           : [];
       const nameCandidates = uniqueCandidates.filter(
-        (candidate) => candidate.searchNameNormalized === local.searchNameNormalized,
+        (candidate) => normalizeSearchText(candidate.name) === localName,
       );
-      const reason: IngredientMatchReason =
-        externalMatches.length > 1 || exactMatches.length > 1 || aliasMatches.length > 1
+      const reason: IngredientMatchReason = blockedCandidate
+        ? "NO_CONFIDENT_MATCH"
+        : externalMatches.length > 1 || exactMatches.length > 1 || aliasMatches.length > 1
           ? "MULTIPLE_CANDIDATES"
           : nameCandidates.length
             ? "ATTRIBUTE_CONFLICT"
             : fuzzy.length
               ? "FUZZY_NAME"
               : "NO_CONFIDENT_MATCH";
-      const suggestionId = fuzzy[0]?.id ?? nameCandidates[0]?.id ?? null;
+      const suggestionId =
+        (blockedCandidate ? strictMatches[0]?.id : undefined) ??
+        fuzzy[0]?.id ??
+        nameCandidates[0]?.id ??
+        null;
       await transaction.catalogMatchRequest.upsert({
         where: { localProductId: local.id },
         create: {

@@ -11,6 +11,7 @@ import {
   normalizeSearchValue,
 } from "../catalog-review/catalog-review.repository.js";
 import { CatalogManagementRepository } from "./catalog-management.repository.js";
+import { hasGarnishMoveConflict } from "../product-garnish-references.js";
 
 type IngredientInput = {
   name: string;
@@ -365,7 +366,11 @@ export class CatalogManagementService {
       canonical.id,
       duplicate.id,
     ]);
+    const garnishConflict = await hasGarnishMoveConflict(database, duplicate.id, canonical.id);
     const conflicts = [
+      ...(garnishConflict
+        ? [{ code: "GARNISH_UNIT_CONFLICT", productId: duplicate.id, name: duplicate.name }]
+        : []),
       ...(aliasOwner
         ? [
             {

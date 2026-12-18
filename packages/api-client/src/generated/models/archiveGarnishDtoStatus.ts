@@ -6,10 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 
-/**
- * @nullable
- */
-export type ArchiveGarnishDtoStatus = typeof ArchiveGarnishDtoStatus[keyof typeof ArchiveGarnishDtoStatus] | null;
+export type ArchiveGarnishDtoStatus = typeof ArchiveGarnishDtoStatus[keyof typeof ArchiveGarnishDtoStatus];
 
 
 export const ArchiveGarnishDtoStatus = {

@@ -6,10 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type CostCalculatorQuickGarnishDtoMode = typeof CostCalculatorQuickGarnishDtoMode[keyof typeof CostCalculatorQuickGarnishDtoMode];
+export type CostCalculatorGarnishInputDtoMode = typeof CostCalculatorGarnishInputDtoMode[keyof typeof CostCalculatorGarnishInputDtoMode];
 
 
-export const CostCalculatorQuickGarnishDtoMode = {
+export const CostCalculatorGarnishInputDtoMode = {
   UNIT_PRICE: 'UNIT_PRICE',
   ESTIMATE: 'ESTIMATE',
   OMIT: 'OMIT',

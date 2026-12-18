@@ -332,8 +332,18 @@
               Название дубликата станет подтверждённым алиасом: {{ preview.oldNameAlias }}.
             </p>
             <AppMessage v-if="preview.conflicts.length" severity="error" :closable="false">
-              Слияние заблокировано конфликтом с карточкой «{{ preview.conflicts[0]?.name }}».
-              Сначала разрешите конфликт.
+              <template
+                v-if="
+                  preview.conflicts.some((conflict) => conflict.code === 'GARNISH_UNIT_CONFLICT')
+                "
+              >
+                Слияние заблокировано. В одном из коктейлей расход гарниров несовместим или
+                превышает допустимую точность.
+              </template>
+              <template v-else>
+                Слияние заблокировано конфликтом с карточкой «{{ preview.conflicts[0]?.name }}».
+                Сначала разрешите конфликт.
+              </template>
             </AppMessage>
             <template v-else>
               <AppMessage severity="warn" :closable="false"

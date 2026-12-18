@@ -91,20 +91,14 @@
                         >
                           {{ data.name }}
                         </span>
-                        <AppTag
-                          v-if="resultLine(data.key)?.estimated"
-                          value="Оценка"
-                          severity="secondary"
-                          class="shrink-0"
-                        />
                         <span
-                          v-if="data.kind === 'QUICK_GARNISH'"
+                          v-if="data.kind === 'GARNISH'"
                           class="cost-calculator-mobile-amount shrink-0 text-xs text-color-secondary"
                         >
                           {{ garnishAmount(data) }}
                         </span>
                         <Button
-                          v-if="data.kind === 'QUICK_GARNISH' || unsupportedIngredient(data)"
+                          v-if="data.kind === 'GARNISH' || unsupportedIngredient(data)"
                           icon="pi pi-chevron-down"
                           :aria-label="`Выбрать способ расчёта: ${data.name}`"
                           aria-haspopup="true"
@@ -127,7 +121,7 @@
                           —
                         </span>
                       </div>
-                      <template v-if="data.kind === 'QUICK_GARNISH'">
+                      <template v-if="data.kind === 'GARNISH'">
                         <span
                           class="cost-calculator-desktop-amount block text-xs text-color-secondary"
                         >
@@ -187,8 +181,8 @@
                         @input="updateIngredientPrice(data.key, 'estimatedCost', $event.value)"
                       />
                       <InputNumber
-                        v-else-if="quickUnitPriceEnabled(data)"
-                        :model-value="quickInputPrice(data)"
+                        v-else-if="garnishUnitPriceEnabled(data)"
+                        :model-value="garnishInputPrice(data)"
                         :aria-label="`Цена: ${data.name}`"
                         size="small"
                         :min="0"
@@ -197,16 +191,16 @@
                         locale="ru-RU"
                         class="w-[110px] max-w-full"
                         @input="
-                          updateQuickInputPrice(
+                          updateGarnishInputPrice(
                             data,
                             typeof $event.value === 'number' ? $event.value : null,
                           )
                         "
-                        @update:model-value="updateQuickInputPrice(data, $event)"
+                        @update:model-value="updateGarnishInputPrice(data, $event)"
                       />
                       <InputNumber
-                        v-else-if="quickEstimateEnabled(data)"
-                        :model-value="quickInputPrice(data)"
+                        v-else-if="garnishEstimateEnabled(data)"
+                        :model-value="garnishInputPrice(data)"
                         :aria-label="`Примерная цена: ${data.name}`"
                         size="small"
                         :min="0"
@@ -215,12 +209,12 @@
                         locale="ru-RU"
                         class="w-[110px] max-w-full"
                         @input="
-                          updateQuickInputPrice(
+                          updateGarnishInputPrice(
                             data,
                             typeof $event.value === 'number' ? $event.value : null,
                           )
                         "
-                        @update:model-value="updateQuickInputPrice(data, $event)"
+                        @update:model-value="updateGarnishInputPrice(data, $event)"
                       />
                       <span v-else />
                     </div>
@@ -239,8 +233,8 @@
                         class="w-[90px] max-w-full"
                       />
                       <InputText
-                        v-else-if="quickUnitPriceEnabled(data)"
-                        :model-value="priceUnitLabel(quickPriceUnitId(data))"
+                        v-else-if="garnishUnitPriceEnabled(data)"
+                        :model-value="priceUnitLabel(garnishPriceUnitId(data))"
                         :aria-label="`Единица измерения цены: ${data.name}`"
                         size="small"
                         readonly
@@ -276,7 +270,7 @@
                 </template>
               </div>
               <Menu
-                ref="quickGarnishMenu"
+                ref="garnishMenu"
                 :model="calculationMenuItems"
                 popup
                 class="min-w-48"
@@ -379,7 +373,7 @@ import type {
   CostCalculatorProductResponseDto,
   CostCalculatorRecipeResponseDto,
   CostCalculatorIngredientInputDto,
-  CostCalculatorQuickGarnishDto,
+  CostCalculatorGarnishInputDto,
 } from "@indiebar/api-client";
 import {
   productsControllerCalculateCost,
@@ -419,37 +413,33 @@ type IssueRow = {
   issue: string;
   kind: "ISSUE";
 };
-type QuickGarnishRow = { key: string; id: string; name: string; kind: "QUICK_GARNISH" };
+type GarnishRow = { key: string; id: string; name: string; kind: "GARNISH" };
 type ComponentRow = IngredientRow | IssueRow;
-type CalculatorTableRow = ComponentRow | QuickGarnishRow;
+type CalculatorTableRow = ComponentRow | GarnishRow;
 type TemporaryIngredient = {
   mode?: "UNIT_PRICE" | "ESTIMATE" | "OMIT";
   priceUnitId?: string;
   unitPrice?: number;
   estimatedCost?: number;
 };
-type TemporaryQuickGarnish = {
+type TemporaryGarnish = {
   mode?: "UNIT_PRICE" | "ESTIMATE" | "OMIT";
-  amount?: number;
-  unitId?: string;
   unitPrice?: number;
   priceUnitId?: string;
 };
 
 const selectedProduct = ref<SearchItem | string | null>(null);
 const selectedId = ref("");
-const quickGarnishMenu = ref<InstanceType<typeof Menu> | null>(null);
-const activeCalculationMenu = ref<{ kind: "INGREDIENT" | "QUICK_GARNISH"; id: string } | null>(
-  null,
-);
+const garnishMenu = ref<InstanceType<typeof Menu> | null>(null);
+const activeCalculationMenu = ref<{ kind: "INGREDIENT" | "GARNISH"; id: string } | null>(null);
 const calculationMenuItems = computed(() =>
-  activeCalculationMenu.value?.kind === "QUICK_GARNISH"
+  activeCalculationMenu.value?.kind === "GARNISH"
     ? [
         ...(requiresGarnishEstimate(activeCalculationMenu.value.id)
           ? []
-          : [{ label: "Цена за ед. изм.", command: () => setQuickGarnishMode("UNIT_PRICE") }]),
-        { label: "Примерная цена", command: () => setQuickGarnishMode("ESTIMATE") },
-        { label: "Не учитывать", command: () => setQuickGarnishMode("OMIT") },
+          : [{ label: "Цена за ед. изм.", command: () => setGarnishMode("UNIT_PRICE") }]),
+        { label: "Примерная цена", command: () => setGarnishMode("ESTIMATE") },
+        { label: "Не учитывать", command: () => setGarnishMode("OMIT") },
       ]
     : [
         { label: "Примерная стоимость", command: () => setIngredientMode("ESTIMATE") },
@@ -485,7 +475,7 @@ const searchError = computed(() => {
   return error instanceof Error ? error.message : "Не удалось выполнить поиск продукции.";
 });
 const ingredientInputs = ref<Record<string, TemporaryIngredient>>({});
-const quickInputs = ref<Record<string, TemporaryQuickGarnish>>({});
+const garnishInputs = ref<Record<string, TemporaryGarnish>>({});
 const calculationAttempted = ref(false);
 const result = ref<CostCalculationResponseDto | null>(null);
 const hasCalculated = ref(false);
@@ -556,7 +546,7 @@ const calculateMutation = useMutation({
   },
 });
 
-const quickGarnishRows = computed(() => recipe.value?.product.garnishes ?? []);
+const garnishRows = computed(() => recipe.value?.product.garnishes ?? []);
 const componentRows = computed<ComponentRow[]>(() => {
   if (!recipe.value) return [];
   const rows: ComponentRow[] = [];
@@ -606,11 +596,11 @@ const componentRows = computed<ComponentRow[]>(() => {
 });
 const tableRows = computed<CalculatorTableRow[]>(() => [
   ...componentRows.value,
-  ...quickGarnishRows.value.map((garnish) => ({
+  ...garnishRows.value.map((garnish) => ({
     key: `garnish-${garnish.id}`,
     id: garnish.id,
     name: garnish.name,
-    kind: "QUICK_GARNISH" as const,
+    kind: "GARNISH" as const,
   })),
 ]);
 watch(
@@ -627,7 +617,7 @@ watch(selectedId, () => {
   calculationAttempted.value = false;
   mutationError.value = "";
   ingredientInputs.value = {};
-  quickInputs.value = {};
+  garnishInputs.value = {};
 });
 watch(recipe, (value) => {
   if (value) initializeInputs(value);
@@ -648,7 +638,7 @@ function initializeInputs(value: CostCalculatorRecipeResponseDto): void {
   };
   visit(value.product, []);
   ingredientInputs.value = ingredients;
-  quickInputs.value = Object.fromEntries(
+  garnishInputs.value = Object.fromEntries(
     value.product.garnishes.map((item) => {
       const priceUnit = requiresGarnishEstimate(item.id)
         ? undefined
@@ -658,8 +648,6 @@ function initializeInputs(value: CostCalculatorRecipeResponseDto): void {
         priceUnit
           ? {
               mode: "UNIT_PRICE",
-              amount: item.amount,
-              unitId: item.unit.id,
               priceUnitId: priceUnit.id,
             }
           : {},
@@ -678,7 +666,7 @@ function resetCalculation(): void {
   calculationAttempted.value = false;
   mutationError.value = "";
   ingredientInputs.value = {};
-  quickInputs.value = {};
+  garnishInputs.value = {};
   if (recipe.value) initializeInputs(recipe.value);
 }
 
@@ -690,7 +678,7 @@ function cancelCalculation(): void {
 }
 
 watch(
-  [ingredientInputs, quickInputs],
+  [ingredientInputs, garnishInputs],
   () => {
     cancelCalculation();
     if (!hasCalculated.value && !calculationStarted) return;
@@ -750,36 +738,32 @@ function selectProduct(event: { value: SearchItem }): void {
   selectedId.value = event.value.id;
 }
 function openCalculationMenu(event: MouseEvent, row: CalculatorTableRow): void {
-  if (row.kind === "QUICK_GARNISH")
-    activeCalculationMenu.value = { kind: "QUICK_GARNISH", id: row.id };
+  if (row.kind === "GARNISH") activeCalculationMenu.value = { kind: "GARNISH", id: row.id };
   else if (row.kind === "INGREDIENT")
     activeCalculationMenu.value = { kind: "INGREDIENT", id: row.key };
-  quickGarnishMenu.value?.toggle(event);
+  garnishMenu.value?.toggle(event);
 }
-function setQuickGarnishMode(mode: NonNullable<TemporaryQuickGarnish["mode"]>): void {
+function setGarnishMode(mode: NonNullable<TemporaryGarnish["mode"]>): void {
   const garnishId = activeCalculationMenu.value?.id ?? "";
-  const input = quickInputs.value[garnishId];
+  const input = garnishInputs.value[garnishId];
   if (!input) return;
   if (mode === "UNIT_PRICE") {
     const garnish = recipe.value?.product.garnishes.find((item) => item.id === garnishId);
     Object.assign(input, {
       mode,
-      amount: garnish?.amount,
-      unitId: garnish?.unit.id,
       priceUnitId: garnish ? compatiblePriceUnit(garnish.unit)?.id : undefined,
       unitPrice: undefined,
     });
   } else if (mode === "ESTIMATE") {
     Object.assign(input, {
       mode,
-      amount: undefined,
       unitPrice: undefined,
       priceUnitId: undefined,
     });
   } else {
-    Object.assign(input, { mode, amount: undefined, unitPrice: undefined, priceUnitId: undefined });
+    Object.assign(input, { mode, unitPrice: undefined, priceUnitId: undefined });
   }
-  quickGarnishMenu.value?.hide();
+  garnishMenu.value?.hide();
 }
 function setIngredientMode(mode: "ESTIMATE" | "OMIT"): void {
   const lineKey = activeCalculationMenu.value?.id ?? "";
@@ -792,7 +776,7 @@ function setIngredientMode(mode: "ESTIMATE" | "OMIT"): void {
     estimatedCost: undefined,
   });
   calculationAttempted.value = false;
-  quickGarnishMenu.value?.hide();
+  garnishMenu.value?.hide();
 }
 function ingredientMode(row: CalculatorTableRow): TemporaryIngredient["mode"] {
   return row.kind === "INGREDIENT" ? ingredientInputs.value[row.key]?.mode : undefined;
@@ -813,25 +797,25 @@ function showResultValue(row: CalculatorTableRow): boolean {
       input?.mode === "UNIT_PRICE" && input.unitPrice !== undefined && Boolean(input.priceUnitId)
     );
   }
-  if (row.kind === "QUICK_GARNISH") {
-    const input = quickInputs.value[row.id];
+  if (row.kind === "GARNISH") {
+    const input = garnishInputs.value[row.id];
     return (
       input?.mode === "UNIT_PRICE" && input.unitPrice !== undefined && Boolean(input.priceUnitId)
     );
   }
   return false;
 }
-function quickUnitPriceEnabled(row: CalculatorTableRow): boolean {
-  return row.kind === "QUICK_GARNISH" && quickInputs.value[row.id]!.mode === "UNIT_PRICE";
+function garnishUnitPriceEnabled(row: CalculatorTableRow): boolean {
+  return row.kind === "GARNISH" && garnishInputs.value[row.id]!.mode === "UNIT_PRICE";
 }
-function quickEstimateEnabled(row: CalculatorTableRow): boolean {
-  return row.kind === "QUICK_GARNISH" && quickInputs.value[row.id]!.mode === "ESTIMATE";
+function garnishEstimateEnabled(row: CalculatorTableRow): boolean {
+  return row.kind === "GARNISH" && garnishInputs.value[row.id]!.mode === "ESTIMATE";
 }
-function quickInputPrice(row: CalculatorTableRow): number | undefined {
-  return row.kind === "QUICK_GARNISH" ? quickInputs.value[row.id]?.unitPrice : undefined;
+function garnishInputPrice(row: CalculatorTableRow): number | undefined {
+  return row.kind === "GARNISH" ? garnishInputs.value[row.id]?.unitPrice : undefined;
 }
-function quickPriceUnitId(row: CalculatorTableRow): string | undefined {
-  return row.kind === "QUICK_GARNISH" ? quickInputs.value[row.id]?.priceUnitId : undefined;
+function garnishPriceUnitId(row: CalculatorTableRow): string | undefined {
+  return row.kind === "GARNISH" ? garnishInputs.value[row.id]?.priceUnitId : undefined;
 }
 function updateIngredientPrice(
   key: string,
@@ -842,31 +826,31 @@ function updateIngredientPrice(
   if (input) input[field] = typeof value === "number" && Number.isFinite(value) ? value : undefined;
 }
 
-function updateQuickInputPrice(row: CalculatorTableRow, value: number | null): void {
-  if (row.kind === "QUICK_GARNISH") updateQuickPrice(row.id, value);
+function updateGarnishInputPrice(row: CalculatorTableRow, value: number | null): void {
+  if (row.kind === "GARNISH") updateGarnishPrice(row.id, value);
 }
 function hasPriceInput(row: CalculatorTableRow): boolean {
   if (row.kind === "INGREDIENT")
     return ingredientMode(row) === "UNIT_PRICE" || ingredientMode(row) === "ESTIMATE";
   return (
-    row.kind === "QUICK_GARNISH" &&
-    (quickInputs.value[row.id]!.mode === "UNIT_PRICE" ||
-      quickInputs.value[row.id]!.mode === "ESTIMATE")
+    row.kind === "GARNISH" &&
+    (garnishInputs.value[row.id]!.mode === "UNIT_PRICE" ||
+      garnishInputs.value[row.id]!.mode === "ESTIMATE")
   );
 }
 function hasPriceUnitInput(row: CalculatorTableRow): boolean {
   return (
     (row.kind === "INGREDIENT" && ingredientMode(row) === "UNIT_PRICE") ||
-    quickUnitPriceEnabled(row)
+    garnishUnitPriceEnabled(row)
   );
 }
 function garnishAmount(row: CalculatorTableRow): string {
-  if (row.kind !== "QUICK_GARNISH") return "";
+  if (row.kind !== "GARNISH") return "";
   const garnish = recipe.value?.product.garnishes.find((item) => item.id === row.id);
   return garnish ? `${formatAmount(garnish.amount)} ${garnish.unit.label}` : "";
 }
-function updateQuickPrice(id: string, value: number | null): void {
-  quickInputs.value[id]!.unitPrice = value ?? undefined;
+function updateGarnishPrice(id: string, value: number | null): void {
+  garnishInputs.value[id]!.unitPrice = value ?? undefined;
 }
 function resultLine(key: string) {
   return resultLines.value.get(key);
@@ -887,10 +871,9 @@ function requiresGarnishEstimate(id: string): boolean {
   const unit = recipe.value?.product.garnishes.find((item) => item.id === id)?.unit;
   return !unit || unit.kind === "COUNT" || !compatiblePriceUnit(unit);
 }
-function quickGarnishUnitInvalid(row: CalculatorTableRow): boolean {
-  if (row.kind !== "QUICK_GARNISH" || quickInputs.value[row.id]?.mode !== "UNIT_PRICE")
-    return false;
-  const input = quickInputs.value[row.id];
+function garnishUnitInvalid(row: CalculatorTableRow): boolean {
+  if (row.kind !== "GARNISH" || garnishInputs.value[row.id]?.mode !== "UNIT_PRICE") return false;
+  const input = garnishInputs.value[row.id];
   const garnish = recipe.value?.product.garnishes.find((item) => item.id === row.id);
   const priceUnit = priceUnits.value.find((unit) => unit.id === input?.priceUnitId);
   return Boolean(garnish && priceUnit && automaticFactor(garnish.unit, priceUnit) === null);
@@ -907,8 +890,8 @@ function calculate(): void {
           (ingredientMode(row) === "ESTIMATE" && ingredientEstimateInvalid(row)) ||
           (unsupportedIngredient(row) && !ingredientMode(row))),
     ) ||
-    quickGarnishRows.value.some((garnish) =>
-      quickGarnishUnitInvalid({ ...garnish, key: `garnish-${garnish.id}`, kind: "QUICK_GARNISH" }),
+    garnishRows.value.some((garnish) =>
+      garnishUnitInvalid({ ...garnish, key: `garnish-${garnish.id}`, kind: "GARNISH" }),
     )
   ) {
     recalculating.value = false;
@@ -934,28 +917,25 @@ function calculate(): void {
             ]
           : [],
   );
-  const quickGarnishInput = Object.entries(
-    quickInputs.value,
-  ).flatMap<CostCalculatorQuickGarnishDto>(([id, value]) => {
-    if (!value.mode) return [];
-    if (value.mode === "OMIT") return [{ id, mode: "OMIT" as const }];
-    if (value.mode === "ESTIMATE")
-      return value.unitPrice === undefined
-        ? []
-        : [{ id, mode: "ESTIMATE" as const, estimatedPrice: value.unitPrice }];
-    if (value.unitPrice === undefined || !value.priceUnitId) return [];
-    if (value.amount === undefined || !value.unitId) return [];
-    return [
-      {
-        id,
-        mode: "UNIT_PRICE" as const,
-        amount: value.amount,
-        unitId: value.unitId,
-        priceUnitId: value.priceUnitId,
-        unitPrice: value.unitPrice,
-      },
-    ];
-  });
+  const garnishInput = Object.entries(garnishInputs.value).flatMap<CostCalculatorGarnishInputDto>(
+    ([id, value]) => {
+      if (!value.mode) return [];
+      if (value.mode === "OMIT") return [{ id, mode: "OMIT" as const }];
+      if (value.mode === "ESTIMATE")
+        return value.unitPrice === undefined
+          ? []
+          : [{ id, mode: "ESTIMATE" as const, estimatedPrice: value.unitPrice }];
+      if (value.unitPrice === undefined || !value.priceUnitId) return [];
+      return [
+        {
+          id,
+          mode: "UNIT_PRICE" as const,
+          priceUnitId: value.priceUnitId,
+          unitPrice: value.unitPrice,
+        },
+      ];
+    },
+  );
   calculationStarted = true;
   const revision = ++calculationRevision;
   calculateMutation
@@ -963,7 +943,7 @@ function calculate(): void {
       companyId: props.workspace.company.id,
       venueId: props.workspace.venue.id,
       productId: selectedId.value,
-      input: { ingredientInputs: ingredientInput, quickGarnishes: quickGarnishInput },
+      input: { ingredientInputs: ingredientInput, garnishInputs: garnishInput },
     })
     .then((value) => {
       if (revision !== calculationRevision) return;

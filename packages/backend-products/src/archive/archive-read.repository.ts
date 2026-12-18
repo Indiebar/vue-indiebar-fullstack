@@ -12,10 +12,6 @@ export type ArchiveDatabase = PrismaClient | Prisma.TransactionClient;
 const archiveProductInclude = {
   parentComponents: { orderBy: { position: "asc" }, include: { unit: true } },
   cocktailGarnishes: { orderBy: { position: "asc" }, include: { garnish: true, unit: true } },
-  cocktailQuickGarnishes: {
-    orderBy: { position: "asc" },
-    include: { referenceValue: true, unit: true },
-  },
   outputUnit: true,
   ingredient: { include: { category: true } },
   preparation: { include: { category: true } },
@@ -48,11 +44,14 @@ export class ArchiveReadRepository {
     });
     const globalIds = [
       ...new Set(
-        local.flatMap((product) =>
-          product.parentComponents
+        local.flatMap((product) => [
+          ...product.parentComponents
             .filter((row) => row.componentVenueId === null)
             .map((row) => row.componentProductId),
-        ),
+          ...product.cocktailGarnishes
+            .filter((row) => row.garnish.venueId === null)
+            .map((row) => row.garnishId),
+        ]),
       ),
     ];
     const globals = await database.product.findMany({
@@ -91,7 +90,8 @@ export class ArchiveReadRepository {
       unit && (unit.venueId === null || unit.venueId === venueId);
     if (
       (product.outputUnit && !scopedUnit(product.outputUnit)) ||
-      product.parentComponents.some((row) => !scopedUnit(row.unit))
+      product.parentComponents.some((row) => !scopedUnit(row.unit)) ||
+      product.cocktailGarnishes.some((row) => !scopedUnit(row.unit))
     )
       throw new NotFoundException("Связанные данные недоступны");
     for (const reference of [
@@ -135,56 +135,30 @@ export class ArchiveReadRepository {
       garnishes: [
         ...product.cocktailGarnishes.map((row) => {
           const garnish = products.get(row.garnishId);
-          if (!garnish || garnish.type !== "GARNISH")
+          if (!garnish || !["GARNISH", "INGREDIENT"].includes(garnish.type))
             throw new NotFoundException("Гарнир недоступен");
           return {
             id: garnish.id,
             type: garnish.type,
             name: garnish.name,
             status: garnish.status,
-            kind: "PRODUCT" as const,
             position: row.position,
             amount: Number(row.amount),
             unitId: row.unitId,
             unit: row.unit.label,
           };
         }),
-        ...product.cocktailQuickGarnishes.map((row) => ({
-          id: row.referenceValue.id,
-          type: "QUICK" as const,
-          name: row.referenceValue.label,
-          status: null,
-          kind: "QUICK" as const,
-          position: row.position,
-          amount: Number(row.amount),
-          unitId: row.unitId,
-          unit: row.unit.label,
-        })),
       ]
         .sort((a, b) => a.position - b.position)
-        .map((garnish) =>
-          garnish.kind === "QUICK"
-            ? {
-                id: garnish.id,
-                type: "QUICK" as const,
-                name: garnish.name,
-                status: null,
-                kind: "QUICK" as const,
-                amount: garnish.amount,
-                unitId: garnish.unitId,
-                unit: garnish.unit,
-              }
-            : {
-                id: garnish.id,
-                type: garnish.type,
-                name: garnish.name,
-                status: garnish.status,
-                kind: "PRODUCT" as const,
-                amount: garnish.amount,
-                unitId: garnish.unitId,
-                unit: garnish.unit,
-              },
-        ),
+        .map(({ id, type, name, status, amount, unitId, unit }) => ({
+          id,
+          type,
+          name,
+          status,
+          amount,
+          unitId,
+          unit,
+        })),
       output:
         product.outputAmount && product.outputUnit
           ? {

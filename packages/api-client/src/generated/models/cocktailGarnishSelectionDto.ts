@@ -5,7 +5,6 @@
  * Служебный контракт API IndieBar
  * OpenAPI spec version: 1.0.0
  */
-import type { CocktailGarnishSelectionDtoKind } from './cocktailGarnishSelectionDtoKind';
 
 export interface CocktailGarnishSelectionDto {
   /**
@@ -15,5 +14,4 @@ export interface CocktailGarnishSelectionDto {
   amount: number;
   unitId: string;
   id: string;
-  kind: CocktailGarnishSelectionDtoKind;
 }

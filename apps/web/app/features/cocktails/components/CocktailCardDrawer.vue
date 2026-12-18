@@ -95,7 +95,11 @@
                   Гарнир:
                 </h2>
                 <p class="text-sm text-color-secondary">
-                  {{ cocktail.garnishes.map((item) => item.name).join(", ") }}
+                  {{
+                    cocktail.garnishes
+                      .map((item) => `${item.name} — ${item.amount} ${item.unit ?? ""}`)
+                      .join(", ")
+                  }}
                 </p>
               </section>
 

@@ -62,14 +62,12 @@ export class ArchiveGarnishDto {
 
   @ApiProperty({ format: "uuid" }) id!: string;
 
-  @ApiProperty({ enum: [...productTypes, "QUICK"] })
-  type!: ProductType | "QUICK";
+  @ApiProperty({ enum: productTypes })
+  type!: ProductType;
 
   @ApiProperty() name!: string;
 
-  @ApiProperty({ enum: ["ACTIVE", "ARCHIVED", null], nullable: true }) status!: string | null;
-
-  @ApiProperty({ enum: ["PRODUCT", "QUICK"] }) kind!: "PRODUCT" | "QUICK";
+  @ApiProperty({ enum: ["ACTIVE", "ARCHIVED"] }) status!: "ACTIVE" | "ARCHIVED";
 }
 
 export class ArchiveOutputDto {

@@ -130,14 +130,9 @@ function sanitizeProduct(
       ...product.cocktailGarnishes.map((entry) => ({
         id: entry.garnishId,
         position: entry.position,
-        kind: "PRODUCT",
+        amount: entry.amount.toString(),
+        unitId: entry.unitId,
         name: entry.garnish?.name ?? null,
-      })),
-      ...product.cocktailQuickGarnishes.map((entry) => ({
-        id: entry.referenceValueId,
-        position: entry.position,
-        kind: "QUICK",
-        name: entry.referenceValue.label,
       })),
     ].sort((a, b) => a.position - b.position),
   };

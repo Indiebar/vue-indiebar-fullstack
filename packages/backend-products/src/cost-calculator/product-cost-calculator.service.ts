@@ -32,18 +32,9 @@ const productSelect = {
     orderBy: { position: "asc" },
     select: {
       garnishId: true,
-      garnishVenueId: true,
-      garnish: { select: { name: true, status: true, type: true } },
+      garnish: { select: { name: true, status: true, type: true, venueId: true } },
       amount: true,
       unit: { select: { id: true, code: true, label: true, kind: true } },
-    },
-  },
-  cocktailQuickGarnishes: {
-    orderBy: { position: "asc" },
-    select: {
-      amount: true,
-      unit: { select: { id: true, code: true, label: true, kind: true } },
-      referenceValue: { select: { id: true, label: true, venueId: true } },
     },
   },
 } satisfies Prisma.ProductSelect;
@@ -95,21 +86,15 @@ export class ProductCostCalculatorService {
       ...input.ingredientInputs.flatMap((entry) =>
         entry.mode === "UNIT_PRICE" ? [entry.priceUnitId] : [],
       ),
-      ...input.quickGarnishes.flatMap((entry) =>
+      ...input.garnishInputs.flatMap((entry) =>
         entry.mode === "UNIT_PRICE" ? [entry.priceUnitId] : [],
       ),
     ];
-    const unitIds = [
-      ...priceUnitIds,
-      ...input.quickGarnishes.flatMap((entry) =>
-        entry.mode === "UNIT_PRICE" ? [entry.unitId] : [],
-      ),
-    ];
-    const units = await this.getUnits(context.venueId, unitIds, priceUnitIds);
+    const units = await this.getPriceUnits(context.venueId, priceUnitIds);
     const ingredientInputs = new Map(input.ingredientInputs.map((entry) => [entry.lineKey, entry]));
-    const quickInputs = new Map(input.quickGarnishes.map((entry) => [entry.id, entry]));
+    const garnishInputs = new Map(input.garnishInputs.map((entry) => [entry.id, entry]));
     const validIngredientKeys = new Set<string>();
-    const validQuickIds = new Set(recipe.garnishes.map((item) => item.id));
+    const validGarnishIds = new Set(recipe.garnishes.map((item) => item.id));
     const lines: ResultLine[] = [];
     const issues: string[] = [];
 
@@ -211,7 +196,7 @@ export class ProductCostCalculatorService {
     }
     if (recipe.type === "COCKTAIL") {
       for (const garnish of recipe.garnishes) {
-        const garnishInput = quickInputs.get(garnish.id);
+        const garnishInput = garnishInputs.get(garnish.id);
         if (!garnishInput || garnishInput.mode === "OMIT") {
           const issue = `${garnish.name}: стоимость не учтена`;
           lines.push({
@@ -269,9 +254,9 @@ export class ProductCostCalculatorService {
       issues.push(`${recipe.name}: фактический выход не указан, стоимость единицы не рассчитана`);
     }
 
-    for (const id of quickInputs.keys()) {
-      if (!validQuickIds.has(id))
-        throw new BadRequestException("Гарнировка больше не входит в выбранный коктейль");
+    for (const id of garnishInputs.keys()) {
+      if (!validGarnishIds.has(id))
+        throw new BadRequestException("Гарнир больше не входит в выбранный коктейль");
     }
     const totalCost = roundMoney(lines.reduce((sum, line) => sum + (line.cost ?? 0), 0));
     return {
@@ -348,26 +333,16 @@ export class ProductCostCalculatorService {
     const garnishes: CostCalculatorProduct["garnishes"] = [];
     if (record.type === "COCKTAIL") {
       for (const garnish of record.cocktailGarnishes) {
-        if (garnish.garnishVenueId !== venueId)
+        if (garnish.garnish.venueId !== null && garnish.garnish.venueId !== venueId)
           throw new NotFoundException("Гарнир недоступен в текущем заведении");
-        if (garnish.garnish.status !== "ACTIVE" || garnish.garnish.type !== "GARNISH")
+        if (
+          garnish.garnish.status !== "ACTIVE" ||
+          !["GARNISH", "INGREDIENT"].includes(garnish.garnish.type)
+        )
           throw new NotFoundException("Гарнир недоступен для расчёта");
         garnishes.push({
           id: garnish.garnishId,
           name: garnish.garnish.name,
-          kind: "PRODUCT",
-          amount: Number(garnish.amount),
-          unit: unitDto(garnish.unit),
-        });
-      }
-      for (const garnish of record.cocktailQuickGarnishes) {
-        if (garnish.referenceValue.venueId !== null && garnish.referenceValue.venueId !== venueId) {
-          throw new NotFoundException("Гарнировка недоступна в текущем заведении");
-        }
-        garnishes.push({
-          id: garnish.referenceValue.id,
-          name: garnish.referenceValue.label,
-          kind: "QUICK",
           amount: Number(garnish.amount),
           unit: unitDto(garnish.unit),
         });
@@ -387,13 +362,11 @@ export class ProductCostCalculatorService {
     };
   }
 
-  private async getUnits(
+  private async getPriceUnits(
     venueId: string,
-    ids: string[],
     priceUnitIds: string[],
   ): Promise<Map<string, CostCalculatorUnit>> {
-    const uniqueIds = [...new Set(ids)];
-    const priceIds = new Set(priceUnitIds);
+    const uniqueIds = [...new Set(priceUnitIds)];
     const records = uniqueIds.length
       ? await this.database.unit.findMany({
           where: { id: { in: uniqueIds }, OR: [{ venueId: null }, { venueId }] },
@@ -401,7 +374,6 @@ export class ProductCostCalculatorService {
         })
       : [];
     for (const record of records) {
-      if (!priceIds.has(record.id)) continue;
       if (
         record.venueId !== null ||
         accountingPriceUnits[record.code as keyof typeof accountingPriceUnits] !== record.kind
@@ -421,25 +393,19 @@ function validateInput(input: CostCalculationInput): void {
     new Set(items.map(key)).size === items.length;
   if (!unique(input.ingredientInputs, (item) => item.lineKey))
     throw new BadRequestException("Строка ингредиента передана повторно");
-  if (!unique(input.quickGarnishes, (item) => item.id))
-    throw new BadRequestException("Гарнировка передана повторно");
+  if (!unique(input.garnishInputs, (item) => item.id))
+    throw new BadRequestException("Гарнир передан повторно");
   for (const entry of input.ingredientInputs) {
     if (entry.mode === "UNIT_PRICE" && (!entry.priceUnitId || !nonNegative(entry.unitPrice)))
       throw new BadRequestException("Проверьте цену за единицу");
     if (entry.mode === "ESTIMATE" && !nonNegative(entry.estimatedCost))
       throw new BadRequestException("Укажите примерную стоимость строки");
   }
-  for (const entry of input.quickGarnishes) {
+  for (const entry of input.garnishInputs) {
     if (entry.mode === "ESTIMATE" && !nonNegative(entry.estimatedPrice))
       throw new BadRequestException("Оценочная стоимость не может быть отрицательной");
-    if (
-      entry.mode === "UNIT_PRICE" &&
-      (!positive(entry.amount) ||
-        !entry.unitId ||
-        !entry.priceUnitId ||
-        !nonNegative(entry.unitPrice))
-    ) {
-      throw new BadRequestException("Проверьте количество гарнировки и цену за единицу");
+    if (entry.mode === "UNIT_PRICE" && (!entry.priceUnitId || !nonNegative(entry.unitPrice))) {
+      throw new BadRequestException("Проверьте цену гарнира за единицу");
     }
   }
 }
@@ -483,10 +449,6 @@ function automaticFactor(from: CostCalculatorUnit, to: CostCalculatorUnit): numb
   const fromFactor = factors[from.code];
   const toFactor = factors[to.code];
   return fromFactor === undefined || toFactor === undefined ? null : fromFactor / toFactor;
-}
-
-function positive(value: number): boolean {
-  return Number.isFinite(value) && value > 0;
 }
 
 function nonNegative(value: number): boolean {

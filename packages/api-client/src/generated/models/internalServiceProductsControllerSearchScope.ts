@@ -12,4 +12,5 @@ export type InternalServiceProductsControllerSearchScope = typeof InternalServic
 export const InternalServiceProductsControllerSearchScope = {
   COMPONENT: 'COMPONENT',
   WORKSPACE: 'WORKSPACE',
+  SELECTION: 'SELECTION',
 } as const;

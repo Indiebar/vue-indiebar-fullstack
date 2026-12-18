@@ -130,11 +130,15 @@
               <CocktailGarnishSelect
                 :model-value="row.selection"
                 :input-id="`cocktail-garnish-${row.key}`"
-                :options="garnishesQuery.data.value ?? []"
+                :company-id="companyId"
+                :venue-id="venueId"
+                :service-session-id="serviceSessionId"
+                :options="[...(garnishesQuery.data.value ?? []), ...(cocktail?.garnishes ?? [])]"
+                :categories="references.ingredientCategories"
                 :excluded-keys="garnishIds.filter((key) => key !== row.selection)"
                 :can-create="canManage"
                 :loading="garnishesQuery.isFetching.value"
-                :create="createLocalReferenceValue"
+                :create="createLocalIngredient"
                 :invalid="validationAttempted && !row.selection"
                 @update:model-value="updateGarnishSelection(row.key, $event)"
               />
@@ -404,7 +408,12 @@ const [garnishIds] = defineField("garnishIds");
 const [categoryIds] = defineField("categoryIds");
 const components = ref<CocktailComponentRow[]>([emptyComponent()]);
 const garnishRows = ref<
-  Array<{ key: string; selection: string; amount: number | null; unitId: string }>
+  Array<{
+    key: string;
+    selection: string;
+    amount: number | null;
+    unitId: string;
+  }>
 >([]);
 
 function syncGarnishSelections(): void {
@@ -552,7 +561,7 @@ function reset(): void {
   resetForm({ values: cocktail ? valuesFromCocktail(cocktail) : initialValues() });
   garnishRows.value = (cocktail?.garnishes ?? []).map((item) => ({
     key: crypto.randomUUID(),
-    selection: `${item.kind}:${item.id}`,
+    selection: item.id,
     amount: item.amount ?? 1,
     unitId: item.unitId ?? "",
   }));
@@ -575,7 +584,7 @@ function valuesFromCocktail(cocktail: CocktailCardResponseDto): CocktailFormValu
     comment: cocktail.comment ?? "",
     outputAmount: cocktail.output ? String(cocktail.output.amount) : "",
     outputUnitId: cocktail.output?.unitId ?? "",
-    garnishIds: cocktail.garnishes.map((garnish) => `${garnish.kind}:${garnish.id}`),
+    garnishIds: cocktail.garnishes.map((garnish) => garnish.id),
     categoryIds: cocktail.categories.map((category) => category.id),
   };
 }
@@ -846,11 +855,9 @@ function toCreateDto(value: z.infer<typeof cocktailSchema>): CreateCocktailDto {
     iceId: value.iceId,
     preparationMethodId: value.preparationMethodId,
     garnishSelections: value.garnishIds.map((key) => {
-      const [kind, id] = key.split(":", 2);
       const consumption = garnishRows.value.find((row) => row.selection === key);
       return {
-        id: id!,
-        kind: kind as "PRODUCT" | "QUICK",
+        id: key,
         amount: consumption?.amount ?? 0,
         unitId: consumption?.unitId ?? "",
       };

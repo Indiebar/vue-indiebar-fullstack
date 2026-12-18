@@ -302,12 +302,7 @@ export function useCocktails(
       productApiFetch,
     );
     const created = await requestApi<ReferenceValueResponseDto>(Promise.resolve(response));
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: referencesKey.value }),
-      ...(input.type === "GARNISH"
-        ? [queryClient.invalidateQueries({ queryKey: garnishesKey.value })]
-        : []),
-    ]);
+    await queryClient.invalidateQueries({ queryKey: referencesKey.value });
     return created;
   }
 

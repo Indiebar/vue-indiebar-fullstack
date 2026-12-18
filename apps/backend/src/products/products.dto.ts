@@ -24,7 +24,6 @@ export const referenceValueTypes: ReferenceValueType[] = [
   "GLASS",
   "ICE",
   "PREPARATION_METHOD",
-  "GARNISH",
   "COCKTAIL_CATEGORY",
 ];
 export const cocktailWorkflowStatuses = ["ACTIVE", "IN_DEVELOPMENT"] as const;
@@ -241,10 +240,6 @@ export class CocktailGarnishSelectionDto {
   @ApiProperty({ format: "uuid" })
   @IsUUID()
   id!: string;
-
-  @ApiProperty({ enum: ["PRODUCT", "QUICK"] })
-  @IsIn(["PRODUCT", "QUICK"])
-  kind!: "PRODUCT" | "QUICK";
 }
 
 export class CreateCocktailDto extends CreateCompositeProductDto {
@@ -567,11 +562,11 @@ export class ProductSearchQueryDto {
   @MaxLength(160)
   query!: string;
 
-  @ApiProperty({ enum: ["COMPONENT", "WORKSPACE"] })
-  @IsIn(["COMPONENT", "WORKSPACE"])
-  scope!: "COMPONENT" | "WORKSPACE";
+  @ApiProperty({ enum: ["COMPONENT", "WORKSPACE", "SELECTION"] })
+  @IsIn(["COMPONENT", "WORKSPACE", "SELECTION"])
+  scope!: "COMPONENT" | "WORKSPACE" | "SELECTION";
 
-  @ApiPropertyOptional({ description: "Типы продукции через запятую для области WORKSPACE" })
+  @ApiPropertyOptional({ description: "Типы продукции через запятую" })
   @IsOptional()
   @IsString()
   @MaxLength(80)
@@ -801,14 +796,14 @@ export class CocktailGarnishOptionResponseDto {
   @ApiPropertyOptional({ format: "uuid" })
   unitId?: string;
 
+  @ApiPropertyOptional()
+  unit?: string;
+
   @ApiProperty({ format: "uuid" })
   id!: string;
 
   @ApiProperty()
   name!: string;
-
-  @ApiProperty({ enum: ["PRODUCT", "QUICK"] })
-  kind!: "PRODUCT" | "QUICK";
 }
 
 export class CocktailCardComponentResponseDto {
@@ -1121,7 +1116,7 @@ export class CostCalculatorIngredientInputDto {
   estimatedCost?: number;
 }
 
-export class CostCalculatorQuickGarnishDto {
+export class CostCalculatorGarnishInputDto {
   @ApiProperty({ format: "uuid" })
   @IsUUID()
   id!: string;
@@ -1129,17 +1124,6 @@ export class CostCalculatorQuickGarnishDto {
   @ApiProperty({ enum: ["UNIT_PRICE", "ESTIMATE", "OMIT"] })
   @IsIn(["UNIT_PRICE", "ESTIMATE", "OMIT"])
   mode!: "UNIT_PRICE" | "ESTIMATE" | "OMIT";
-
-  @ApiPropertyOptional({ minimum: 0.000001 })
-  @IsOptional()
-  @IsNumber()
-  @Min(0.000001)
-  amount?: number;
-
-  @ApiPropertyOptional({ format: "uuid" })
-  @IsOptional()
-  @IsUUID()
-  unitId?: string;
 
   @ApiPropertyOptional({ format: "uuid" })
   @IsOptional()
@@ -1166,11 +1150,11 @@ export class CostCalculationRequestDto {
   @Type(() => CostCalculatorIngredientInputDto)
   ingredientInputs!: CostCalculatorIngredientInputDto[];
 
-  @ApiProperty({ type: [CostCalculatorQuickGarnishDto] })
+  @ApiProperty({ type: [CostCalculatorGarnishInputDto] })
   @IsArray()
   @ValidateNested({ each: true })
-  @Type(() => CostCalculatorQuickGarnishDto)
-  quickGarnishes!: CostCalculatorQuickGarnishDto[];
+  @Type(() => CostCalculatorGarnishInputDto)
+  garnishInputs!: CostCalculatorGarnishInputDto[];
 }
 
 export class CostCalculatorUnitResponseDto {
@@ -1209,12 +1193,7 @@ export class CostCalculatorProductResponseDto {
   }>;
 
   @ApiProperty({ type: () => [CostCalculatorGarnishResponseDto] })
-  garnishes!: Array<{
-    id: string;
-    name: string;
-    kind: "PRODUCT" | "QUICK";
-    product?: CostCalculatorProductResponseDto;
-  }>;
+  garnishes!: CostCalculatorGarnishResponseDto[];
 }
 
 export class CostCalculatorOutputResponseDto {
@@ -1251,9 +1230,6 @@ export class CostCalculatorGarnishResponseDto {
 
   @ApiProperty()
   name!: string;
-
-  @ApiProperty({ enum: ["PRODUCT", "QUICK"] })
-  kind!: "PRODUCT" | "QUICK";
 }
 
 export class CostCalculatorRecipeResponseDto {

@@ -100,8 +100,8 @@ const props = defineProps<{
   label?: string;
   invalid?: boolean;
   keepOverlayOpenOnScroll?: boolean;
-  searchScope?: "COMPONENT" | "WORKSPACE";
   searchTypes?: string;
+  excludedIds?: string[];
 }>();
 
 const selectedProduct = defineModel<ProductSearchItem | null>({ default: null });
@@ -112,12 +112,14 @@ const { searchText, searchQuery } = useProductSearch(
   () => props.venueId,
   {
     serviceSessionId: props.serviceSessionId,
-    scope: props.searchScope,
-    types: props.searchTypes,
+    scope: "SELECTION",
+    types: props.searchTypes ?? "INGREDIENT,PREPARATION",
   },
 );
-const suggestions = computed(() => searchQuery.data.value ?? []);
-const isSearching = computed(() => searchQuery.isFetching.value);
+const suggestions = computed(() =>
+  (searchQuery.data.value ?? []).filter((product) => !props.excludedIds?.includes(product.id)),
+);
+const isSearching = computed(() => searchQuery.isFetching.value && !searchQuery.data.value);
 const hasSearchError = computed(() => searchQuery.isError.value);
 const hasExactIngredient = computed(() => {
   const query = normalizeProductName(searchText.value);

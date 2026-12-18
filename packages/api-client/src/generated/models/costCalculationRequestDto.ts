@@ -5,10 +5,10 @@
  * Служебный контракт API IndieBar
  * OpenAPI spec version: 1.0.0
  */
+import type { CostCalculatorGarnishInputDto } from './costCalculatorGarnishInputDto';
 import type { CostCalculatorIngredientInputDto } from './costCalculatorIngredientInputDto';
-import type { CostCalculatorQuickGarnishDto } from './costCalculatorQuickGarnishDto';
 
 export interface CostCalculationRequestDto {
   ingredientInputs: CostCalculatorIngredientInputDto[];
-  quickGarnishes: CostCalculatorQuickGarnishDto[];
+  garnishInputs: CostCalculatorGarnishInputDto[];
 }

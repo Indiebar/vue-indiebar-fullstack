@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { DATABASE_CLIENT, Prisma, type PrismaClient } from "@indiebar/database";
 
-export type ProductSearchScope = "COMPONENT" | "WORKSPACE";
+export type ProductSearchScope = "COMPONENT" | "WORKSPACE" | "SELECTION";
 export type ProductSearchItem = {
   id: string;
   type: string;
@@ -180,6 +180,7 @@ function buildRankedSearchCte(input: ProductSearchInput): Prisma.Sql {
   const prefixVariants = input.variants.map((variant) => `${escapeLikePattern(variant)}%`);
   const substringVariants = input.variants.map((variant) => `%${escapeLikePattern(variant)}%`);
   const workspaceSearch = input.scope === "WORKSPACE";
+  const namesOnly = input.scope === "SELECTION" || Boolean(input.workspaceOwnRecordsOnly);
   const parentVenuePredicate = input.companyId
     ? Prisma.sql`pc."parentVenueId" IN (
         SELECT id FROM venues WHERE "companyId" = ${input.companyId}::uuid AND status = 'ACTIVE'
@@ -330,10 +331,10 @@ function buildRankedSearchCte(input: ProductSearchInput): Prisma.Sql {
           COALESCE((SELECT max(word_similarity(qv.value, a."searchValueNormalized"))
             FROM product_aliases a CROSS JOIN query_variants qv
             WHERE a."productId" = p.id AND a."isConfirmed"), 0),
-          CASE WHEN ${input.workspaceOwnRecordsOnly ?? false} THEN 0 ELSE
+          CASE WHEN ${namesOnly} THEN 0 ELSE
             COALESCE((SELECT max(word_similarity(qv.value, p."searchTechnologyNormalized"))
               FROM query_variants qv), 0) END,
-          CASE WHEN ${input.workspaceOwnRecordsOnly ?? false} THEN 0 ELSE
+          CASE WHEN ${namesOnly} THEN 0 ELSE
             COALESCE((SELECT max(word_similarity(qv.value, i."searchAttributesNormalized"))
               FROM query_variants qv), 0) END
         ) AS score
@@ -360,7 +361,7 @@ function buildRankedSearchCte(input: ProductSearchInput): Prisma.Sql {
       END AS match_rank
       FROM signals
       WHERE exact_name OR exact_alias OR name_prefix OR name_substring OR name_text_match OR name_fuzzy_match
-        OR (${!input.workspaceOwnRecordsOnly} AND (technology_match OR component_match OR attribute_match))
+        OR (${!namesOnly} AND (technology_match OR component_match OR attribute_match))
     )
   `;
 }

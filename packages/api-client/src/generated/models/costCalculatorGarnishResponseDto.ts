@@ -5,7 +5,6 @@
  * Служебный контракт API IndieBar
  * OpenAPI spec version: 1.0.0
  */
-import type { CostCalculatorGarnishResponseDtoKind } from './costCalculatorGarnishResponseDtoKind';
 import type { CostCalculatorUnitResponseDto } from './costCalculatorUnitResponseDto';
 
 export interface CostCalculatorGarnishResponseDto {
@@ -13,5 +12,4 @@ export interface CostCalculatorGarnishResponseDto {
   unit: CostCalculatorUnitResponseDto;
   id: string;
   name: string;
-  kind: CostCalculatorGarnishResponseDtoKind;
 }

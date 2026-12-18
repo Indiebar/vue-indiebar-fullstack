@@ -26,7 +26,6 @@ enum ReferenceValueType {
   GLASS
   ICE
   PREPARATION_METHOD
-  GARNISH
   COCKTAIL_CATEGORY
 }
 
@@ -75,7 +74,6 @@ model Product {
   usedAsComponent                                                    ProductComponent[]     @relation("ProductComponentsComponent")
   cocktailGarnishes                                                  CocktailGarnish[]      @relation("CocktailGarnishCocktail")
   usedAsGarnish                                                      CocktailGarnish[]      @relation("CocktailGarnishGarnish")
-  cocktailQuickGarnishes                                             CocktailQuickGarnish[] @relation("CocktailQuickGarnishCocktail")
   cocktailCategories                                                 CocktailCategory[]     @relation("CocktailCategoryCocktail")
   aliases                                                            ProductAlias[]
   localCatalogMatchRequest                                           CatalogMatchRequest?   @relation("CatalogLocalProduct")
@@ -157,35 +155,16 @@ model CocktailGarnish {
   cocktailId      String  @db.Uuid
   cocktailVenueId String  @db.Uuid
   garnishId       String  @db.Uuid
-  garnishVenueId  String  @db.Uuid
   position        Int
   amount          Decimal @default(1) @db.Decimal(12, 3)
   unitId          String @db.Uuid
   unit            Unit @relation("CocktailGarnishUnit", fields: [unitId], references: [id], onDelete: Restrict)
   cocktail        Product @relation("CocktailGarnishCocktail", fields: [cocktailId, cocktailVenueId], references: [id, venueId], onDelete: Cascade, map: "cocktail_garnishes_cocktail_fkey")
-  garnish         Product @relation("CocktailGarnishGarnish", fields: [garnishId, garnishVenueId], references: [id, venueId], map: "cocktail_garnishes_garnish_fkey")
+  garnish         Product @relation("CocktailGarnishGarnish", fields: [garnishId], references: [id], onDelete: Restrict, map: "cocktail_garnishes_garnish_fkey")
 
   @@unique([cocktailId, garnishId], map: "cocktail_garnishes_cocktail_garnish_key")
   @@unique([cocktailId, position], map: "cocktail_garnishes_cocktail_position_key")
   @@map("cocktail_garnishes")
-}
-
-model CocktailQuickGarnish {
-  id                    String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  cocktailId            String         @db.Uuid
-  cocktailVenueId       String         @db.Uuid
-  referenceValueId      String         @db.Uuid
-  referenceValueVenueId String         @db.Uuid
-  position              Int
-  amount                Decimal @default(1) @db.Decimal(12, 3)
-  unitId                String @db.Uuid
-  unit                  Unit @relation("CocktailQuickGarnishUnit", fields: [unitId], references: [id], onDelete: Restrict)
-  cocktail              Product        @relation("CocktailQuickGarnishCocktail", fields: [cocktailId, cocktailVenueId], references: [id, venueId], onDelete: Cascade, map: "cocktail_quick_garnishes_cocktail_fkey")
-  referenceValue        ReferenceValue @relation(fields: [referenceValueId, referenceValueVenueId], references: [id, venueId], map: "cocktail_quick_garnishes_reference_value_fkey")
-
-  @@unique([cocktailId, referenceValueId], map: "cocktail_quick_garnishes_cocktail_value_key")
-  @@unique([cocktailId, position], map: "cocktail_quick_garnishes_cocktail_position_key")
-  @@map("cocktail_quick_garnishes")
 }
 
 model CocktailCategory {
@@ -214,7 +193,6 @@ model Unit {
   outputProducts  Product[]          @relation("ProductOutputUnit")
   components      ProductComponent[]
   cocktailGarnishes CocktailGarnish[] @relation("CocktailGarnishUnit")
-  cocktailQuickGarnishes CocktailQuickGarnish[] @relation("CocktailQuickGarnishUnit")
 
   @@unique([id, venueId], map: "units_id_venue_id_key")
   @@unique([venueId, code], map: "units_venue_code_key", where: raw("(\"venueId\" IS NOT NULL)"))
@@ -268,7 +246,6 @@ model ReferenceValue {
   cocktailGlasses            CocktailDetails[]      @relation("CocktailGlass")
   cocktailIce                CocktailDetails[]      @relation("CocktailIce")
   cocktailPreparationMethods CocktailDetails[]      @relation("CocktailPreparationMethod")
-  cocktailQuickGarnishes     CocktailQuickGarnish[]
   cocktailCategories         CocktailCategory[]
 
   @@unique([id, venueId], map: "reference_values_id_venue_id_key")

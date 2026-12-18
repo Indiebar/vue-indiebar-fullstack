@@ -17,8 +17,7 @@ const productExportInclude = {
       componentProduct: { include: { ingredient: { include: { category: true } } } },
     },
   },
-  cocktailGarnishes: { orderBy: { position: "asc" }, include: { garnish: true } },
-  cocktailQuickGarnishes: { orderBy: { position: "asc" }, include: { referenceValue: true } },
+  cocktailGarnishes: { orderBy: { position: "asc" }, include: { garnish: true, unit: true } },
 } satisfies Prisma.ProductInclude;
 
 @Injectable()
@@ -50,7 +49,14 @@ export class ProductExportReadRepository {
       const invalidUnit = [
         product.outputUnit,
         ...product.parentComponents.map(({ unit }) => unit),
+        ...product.cocktailGarnishes.map(({ unit }) => unit),
       ].some((unit) => unit && unit.venueId !== null && unit.venueId !== venueId);
+      const invalidGarnish = product.cocktailGarnishes.some(
+        ({ garnish }) =>
+          (garnish.venueId !== null && garnish.venueId !== venueId) ||
+          !["INGREDIENT", "GARNISH"].includes(garnish.type) ||
+          (garnish.venueId === null && garnish.type !== "INGREDIENT"),
+      );
       const invalidReference = [
         product.cocktail?.glass,
         product.cocktail?.ice,
@@ -58,17 +64,20 @@ export class ProductExportReadRepository {
       ].some(
         (reference) => reference && reference.venueId !== null && reference.venueId !== venueId,
       );
-      if (invalidUnit || invalidReference)
+      if (invalidUnit || invalidReference || invalidGarnish)
         throw new NotFoundException("Связанные данные недоступны");
     }
 
     const globalIds = [
       ...new Set(
-        products.flatMap((product) =>
-          product.parentComponents
+        products.flatMap((product) => [
+          ...product.parentComponents
             .filter((component) => component.componentVenueId === null)
             .map((component) => component.componentProductId),
-        ),
+          ...product.cocktailGarnishes
+            .filter(({ garnish }) => garnish.venueId === null)
+            .map(({ garnishId }) => garnishId),
+        ]),
       ),
     ];
     const [units, referenceValues, ingredientCategories, preparationCategories, globalIngredients] =

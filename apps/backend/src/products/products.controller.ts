@@ -463,7 +463,7 @@ export class ProductsController {
   @RequirePermissions("view_products")
   @ApiOperation({ summary: "Найти доступную продукцию в текущем заведении" })
   @ApiQuery({ name: "query", required: true, maxLength: 160 })
-  @ApiQuery({ name: "scope", required: true, enum: ["COMPONENT", "WORKSPACE"] })
+  @ApiQuery({ name: "scope", required: true, enum: ["COMPONENT", "WORKSPACE", "SELECTION"] })
   @ApiQuery({ name: "types", required: false, description: "Типы продукции через запятую" })
   @ApiOkResponse({ type: ProductSearchItemResponseDto, isArray: true })
   @ApiBadRequestResponse({ description: "Поисковый запрос слишком короткий или некорректный" })

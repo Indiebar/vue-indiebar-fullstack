@@ -278,9 +278,13 @@ export class ArchiveMutationService {
             if (!parent || parent.status !== "ACTIVE")
               throw new ConflictException("Использующая карточка изменилась. Обновите план");
             if (usage.relation === "GARNISH") {
-              if (candidate.venueId !== context.venueId || candidate.type !== "GARNISH")
+              if (
+                (candidate.venueId !== null && candidate.venueId !== context.venueId) ||
+                !["GARNISH", "INGREDIENT"].includes(candidate.type) ||
+                (candidate.venueId === null && candidate.type !== "INGREDIENT")
+              )
                 throw new BadRequestException(
-                  "Для гарнира выберите активный гарнир этого заведения",
+                  "Для гарнира выберите доступный ингредиент или гарнир",
                 );
             } else assertAllowedComponent(parent.type, candidate.type);
             replacementCandidates.set(usage.id, candidate);

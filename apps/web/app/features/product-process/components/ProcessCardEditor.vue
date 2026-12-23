@@ -253,9 +253,10 @@
         <FloatLabel v-if="draft.saleConditions?.type === 'manual'" variant="on">
           <AppTextarea
             id="process-sale-text"
-            v-model="draft.saleConditions.text"
+            :model-value="draft.saleConditions.text ?? ''"
             :invalid="!draft.saleConditions.text?.trim()"
             rows="3"
+            @update:model-value="draft.saleConditions.text = $event"
           />
           <label for="process-sale-text" class="text-xs">Условия реализации</label>
         </FloatLabel>

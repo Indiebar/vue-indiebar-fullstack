@@ -81,13 +81,13 @@
             id: item.productId,
             name: item.name,
             amount: String(item.amount),
-            unit: item.unit,
+            unit: item.unit ?? '',
           })),
           ...cocktail.garnishes.map((item) => ({
             id: item.id,
             name: item.name,
             amount: String(item.amount),
-            unit: item.unit,
+            unit: item.unit ?? '',
           })),
         ]"
         :ingredients="

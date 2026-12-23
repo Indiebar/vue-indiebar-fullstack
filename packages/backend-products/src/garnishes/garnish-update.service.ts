@@ -1,3 +1,9 @@
+import { recipeCompositionChanged } from "../recipe-composition-changed.js";
+import {
+  assertStationOutput,
+  saveProcessDraft,
+  syncProcessStation,
+} from "../product-process-card.service.js";
 import {
   BadRequestException,
   ConflictException,
@@ -40,6 +46,8 @@ export class GarnishUpdateService {
         await this.repository.lockVenue(transaction, context.venueId);
         const current = await this.repository.findActive(transaction, context.venueId, garnishId);
         if (!current || !current.technology) throw new NotFoundException("Гарнир не найден");
+        if (!input.processCard)
+          await assertStationOutput(transaction, garnishId, normalized.output);
 
         const componentIds = [...new Set(normalized.components.map((item) => item.productId))];
         const auditComponentIds = [
@@ -72,6 +80,17 @@ export class GarnishUpdateService {
         }
 
         if (sameGarnish(current, normalized)) {
+          if (input.processCard) await saveProcessDraft(transaction, garnishId, input.processCard);
+          else if (recipeCompositionChanged(current, normalized))
+            await syncProcessStation(
+              transaction,
+              garnishId,
+              current.parentComponents.map((row) => ({
+                id: row.componentProductId,
+                amount: row.amount,
+                unitId: row.unitId,
+              })),
+            );
           return {
             id: current.id,
             type: "GARNISH" as const,
@@ -118,6 +137,17 @@ export class GarnishUpdateService {
             productVenueId: productsById.get(component.productId)!.venueId,
           })),
         });
+        if (input.processCard) await saveProcessDraft(transaction, garnishId, input.processCard);
+        else if (recipeCompositionChanged(current, normalized))
+          await syncProcessStation(
+            transaction,
+            garnishId,
+            current.parentComponents.map((row) => ({
+              id: row.componentProductId,
+              amount: row.amount,
+              unitId: row.unitId,
+            })),
+          );
         if (context.internalUserId) {
           const changes = garnishAuditDiff(current, normalized, productsById, units);
           await Promise.all([

@@ -1,4 +1,16 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from "@nestjs/common";
+import { ProcessCardDraftDto } from "./process-card.dto.js";
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Put,
+  Query,
+  UseGuards,
+} from "@nestjs/common";
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
@@ -20,6 +32,7 @@ import {
   PreparationUpdateService,
   ProductSearchService,
   ProductsService,
+  ProductProcessCardService,
   ArchiveReadService,
   ArchiveMutationService,
   ProductCostCalculatorService,
@@ -93,6 +106,7 @@ import {
 @ApiNotFoundResponse({ description: "Рабочее пространство или связанная запись недоступны" })
 export class ProductsController {
   constructor(
+    private readonly processCards: ProductProcessCardService,
     private readonly products: ProductsService,
     private readonly searchProducts: ProductSearchService,
     private readonly cocktails: CocktailReadService,
@@ -587,6 +601,44 @@ export class ProductsController {
     @Body() body: UpdateCocktailDto,
   ) {
     return this.products.updateCocktail(context(user, companyId, venueId), cocktailId, body);
+  }
+
+  @Get(":productId/process-card")
+  @RequirePermissions("view_products")
+  @ApiOperation({ summary: "Получить подробную технологическую карту" })
+  getProcessCard(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param("companyId") companyId: string,
+    @Param("venueId") venueId: string,
+    @Param("productId", new ParseUUIDPipe()) productId: string,
+  ) {
+    return this.processCards.get(context(user, companyId, venueId), productId);
+  }
+
+  @Put(":productId/process-card")
+  @RequirePermissions("manage_products")
+  @ApiOperation({ summary: "Сохранить черновик технологической карты" })
+  saveProcessCard(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param("companyId") companyId: string,
+    @Param("venueId") venueId: string,
+    @Param("productId", new ParseUUIDPipe()) productId: string,
+    @Body() body: ProcessCardDraftDto,
+  ) {
+    return this.processCards.save(context(user, companyId, venueId), productId, body);
+  }
+
+  @Patch(":productId/process-card/review/:origin")
+  @RequirePermissions("manage_products")
+  @ApiOperation({ summary: "Подтвердить проверку технологической карты" })
+  acknowledgeProcessReview(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param("companyId") companyId: string,
+    @Param("venueId") venueId: string,
+    @Param("productId", new ParseUUIDPipe()) productId: string,
+    @Param("origin") origin: string,
+  ) {
+    return this.processCards.acknowledgeReview(context(user, companyId, venueId), productId, origin);
   }
 
   @Post("units")

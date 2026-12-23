@@ -1,3 +1,9 @@
+import { recipeCompositionChanged } from "./recipe-composition-changed.js";
+import {
+  assertStationOutput,
+  saveProcessDraft,
+  syncProcessStation,
+} from "./product-process-card.service.js";
 import {
   BadRequestException,
   ConflictException,
@@ -315,6 +321,7 @@ export class ProductsService {
           cocktailId,
         );
         if (!cocktail) throw new NotFoundException("Коктейль не найден");
+        if (!input.processCard) await assertStationOutput(transaction, cocktailId, input.output);
 
         const [glass, ice, preparationMethod] = await Promise.all([
           this.repository.findAvailableReferenceValueById(
@@ -418,6 +425,29 @@ export class ProductsService {
           garnishSelections,
           categoryIds,
         });
+        if (input.processCard) await saveProcessDraft(transaction, cocktailId, input.processCard);
+        else if (
+          recipeCompositionChanged(cocktail, input) ||
+          cocktail.cocktailGarnishes.length !== garnishSelections.length ||
+          cocktail.cocktailGarnishes.some(
+            (row, index) =>
+              row.garnishId !== garnishSelections[index]?.id ||
+              Number(row.amount) !== garnishSelections[index]?.amount ||
+              row.unitId !== garnishSelections[index]?.unitId,
+          )
+        )
+          await syncProcessStation(transaction, cocktailId, [
+            ...cocktail.parentComponents.map((row) => ({
+              id: row.componentProductId,
+              amount: row.amount,
+              unitId: row.unitId,
+            })),
+            ...cocktail.cocktailGarnishes.map((row) => ({
+              id: row.garnishId,
+              amount: row.amount,
+              unitId: row.unitId,
+            })),
+          ]);
         await this.recordProductEvent(
           transaction,
           context,
@@ -645,6 +675,7 @@ export class ProductsService {
           garnishSelections,
           categoryIds: options.categoryIds,
         });
+        if (input.processCard) await saveProcessDraft(transaction, productId, input.processCard);
         await this.recordProductEvent(transaction, context, "product.created", product);
         return product;
       });

@@ -4,7 +4,7 @@
     position="right"
     :close-button-props="{ severity: 'secondary', text: true, rounded: false }"
     v-bind="$attrs"
-    :class="size ? 'drawer-size-' + size : undefined"
+    :class="[size ? 'drawer-size-' + size : undefined, { 'drawer-has-footer': $slots.footer }]"
     :pt="passThrough($attrs.pt)"
   >
     <template v-for="(_, name) in $slots" #[name]="slotProps">

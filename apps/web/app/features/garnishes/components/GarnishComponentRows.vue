@@ -1,138 +1,156 @@
 <template>
   <div class="flex flex-col gap-4">
-    <div
-      v-for="(row, index) in modelValue"
-      :key="row.key"
-      class="flex flex-col gap-2 rounded-lg border p-3"
-      :style="{
-        borderColor: 'var(--p-content-border-color)',
-        backgroundColor: 'var(--p-surface-100)',
-      }"
+    <VueDraggable
+      v-model="orderedRows"
+      tag="div"
+      class="flex flex-col gap-4"
+      :animation="150"
+      filter="input, textarea, select, button, label, .p-select, .p-autocomplete"
+      :prevent-on-filter="false"
+      :delay="200"
+      :delay-on-touch-only="true"
+      ghost-class="opacity-40"
+      :force-fallback="true"
+      :fallback-on-body="true"
     >
       <div
-        class="grid gap-x-2 gap-y-4 sm:grid-cols-[minmax(0,1fr)_4.5rem_max-content_auto] sm:gap-2"
-        :class="modelValue.length > 1 ? 'grid-cols-[minmax(0,1fr)_auto]' : 'grid-cols-1'"
+        v-for="(row, index) in modelValue"
+        :key="row.key"
+        class="flex flex-col gap-2 rounded-lg border p-3"
+        :tabindex="modelValue.length > 1 ? 0 : undefined"
+        :style="{
+          borderColor: 'var(--p-content-border-color)',
+          backgroundColor: 'var(--p-surface-100)',
+        }"
+        @keydown.alt.up.self.prevent="moveRow(row.key, -1)"
+        @keydown.alt.down.self.prevent="moveRow(row.key, 1)"
       >
-        <div class="min-w-0">
-          <IngredientSelector
-            ref="ingredientSelector"
-            :model-value="row.product"
-            :company-id="companyId"
-            :venue-id="venueId"
-            :service-session-id="serviceSessionId"
-            keep-overlay-open-on-scroll
-            float-label
-            label="Ингредиент"
-            :invalid="Boolean(errors?.[index]?.productId)"
-            :input-id="`garnish-component-${row.key}-ingredient`"
-            placeholder="Найти ингредиент или заготовку"
-            @update:model-value="selectProduct(row.key, $event)"
-            @hide="handleIngredientHide(row.key)"
-          >
-            <template #footer="{ query, loading, hasResults, hasError, hasLoaded }">
-              <div
-                v-if="query.trim().length >= 2"
-                class="box-border flex w-full min-w-0 max-w-full flex-col items-center gap-2 p-2"
-                @mousedown.stop
-              >
-                <span v-if="loading" class="text-xs text-color-secondary">Ищем ингредиент…</span>
-                <template v-else-if="hasLoaded && !hasError">
-                  <span v-if="!hasResults" class="text-xs text-color-secondary"
-                    >Ингредиент не найден</span
-                  >
-                  <template v-if="canManage">
-                    <Divider class="!my-0" />
-                    <span v-if="hasResults" class="text-xs text-color-secondary"
-                      >Не нашли нужное?</span
-                    >
-                    <div
-                      v-if="activeLocalIngredientRow === row.key"
-                      class="flex w-full min-w-0 flex-col gap-2"
-                      @input.capture="markLocalIngredientDraft(row.key)"
-                      @change.capture="markLocalIngredientDraft(row.key)"
-                      @submit.stop
-                    >
-                      <LocalIngredientCreateForm
-                        compact
-                        :initial-name="localIngredientName"
-                        :categories="ingredientCategories"
-                        :create="createLocalIngredient"
-                        @cancel="closeLocalIngredientForm"
-                        @created="assignCreatedIngredient(row.key, $event)"
-                      />
-                    </div>
-                    <Button
-                      v-else
-                      type="button"
-                      label="Создать ингредиент"
-                      icon="pi pi-plus"
-                      severity="secondary"
-                      variant="text"
-                      size="small"
-                      @mousedown.prevent
-                      @click.stop="startLocalIngredientCreate(row.key, query)"
-                    />
-                  </template>
-                </template>
-              </div>
-            </template>
-          </IngredientSelector>
-        </div>
-        <AppCrossButton
-          v-if="modelValue.length > 1"
-          label="Удалить компонент"
-          class="self-center justify-self-end sm:order-last"
-          @click="remove(row.key)"
-        />
         <div
-          class="grid grid-cols-[minmax(0,1fr)_6rem] gap-2 sm:contents"
-          :class="modelValue.length > 1 ? 'col-span-2' : 'col-span-1'"
+          class="grid gap-x-2 gap-y-4 sm:grid-cols-[minmax(0,1fr)_4.5rem_max-content_auto] sm:gap-2"
+          :class="modelValue.length > 1 ? 'grid-cols-[minmax(0,1fr)_auto]' : 'grid-cols-1'"
         >
-          <FloatLabel variant="on">
-            <InputText
-              :id="`garnish-component-${row.key}-amount`"
-              :model-value="row.amount"
-              inputmode="decimal"
-              :maxlength="MAX_PRODUCT_AMOUNT_LENGTH"
-              size="small"
-              fluid
-              :invalid="Boolean(errors?.[index]?.amount)"
-              @update:model-value="
-                updateRow(row.key, { amount: sanitizeProductAmountInput($event ?? '') })
-              "
-            />
-            <label :for="`garnish-component-${row.key}-amount`" class="text-xs">Кол-во</label>
-          </FloatLabel>
-          <FloatLabel variant="on">
-            <Select
-              :ref="(instance) => setUnitSelectRef(row.key, instance)"
-              :input-id="`garnish-component-${row.key}-unit`"
-              :model-value="row.unitId"
-              append-to="self"
-              :pt="{ overlay: { class: 'w-max min-w-full' } }"
-              :options="availableUnits()"
-              option-label="label"
-              option-value="id"
-              size="small"
-              class="w-full sm:w-24"
-              :invalid="Boolean(errors?.[index]?.unitId)"
-              @show="handleUnitSelectShow(row.key)"
-              @update:model-value="updateRow(row.key, { unitId: $event })"
+          <div class="min-w-0">
+            <IngredientSelector
+              ref="ingredientSelector"
+              :model-value="row.product"
+              :company-id="companyId"
+              :venue-id="venueId"
+              :service-session-id="serviceSessionId"
+              keep-overlay-open-on-scroll
+              float-label
+              label="Ингредиент"
+              :invalid="Boolean(errors?.[index]?.productId)"
+              :input-id="`garnish-component-${row.key}-ingredient`"
+              placeholder="Найти ингредиент или заготовку"
+              @update:model-value="selectProduct(row.key, $event)"
+              @hide="handleIngredientHide(row.key)"
             >
-              <template #value="slotProps">
-                {{ unitLabel(row.unitId) || slotProps.placeholder }}
+              <template #footer="{ query, loading, hasResults, hasError, hasLoaded }">
+                <div
+                  v-if="query.trim().length >= 2"
+                  class="box-border flex w-full min-w-0 max-w-full flex-col items-center gap-2 p-2"
+                  @mousedown.stop
+                >
+                  <span v-if="loading" class="text-xs text-color-secondary">Ищем ингредиент…</span>
+                  <template v-else-if="hasLoaded && !hasError">
+                    <span v-if="!hasResults" class="text-xs text-color-secondary"
+                      >Ингредиент не найден</span
+                    >
+                    <template v-if="canManage">
+                      <Divider class="!my-0" />
+                      <span v-if="hasResults" class="text-xs text-color-secondary"
+                        >Не нашли нужное?</span
+                      >
+                      <div
+                        v-if="activeLocalIngredientRow === row.key"
+                        class="flex w-full min-w-0 flex-col gap-2"
+                        @input.capture="markLocalIngredientDraft(row.key)"
+                        @change.capture="markLocalIngredientDraft(row.key)"
+                        @submit.stop
+                      >
+                        <LocalIngredientCreateForm
+                          compact
+                          :initial-name="localIngredientName"
+                          :categories="ingredientCategories"
+                          :create="createLocalIngredient"
+                          @cancel="closeLocalIngredientForm"
+                          @created="assignCreatedIngredient(row.key, $event)"
+                        />
+                      </div>
+                      <Button
+                        v-else
+                        type="button"
+                        label="Создать ингредиент"
+                        icon="pi pi-plus"
+                        severity="secondary"
+                        variant="text"
+                        size="small"
+                        @mousedown.prevent
+                        @click.stop="startLocalIngredientCreate(row.key, query)"
+                      />
+                    </template>
+                  </template>
+                </div>
               </template>
-            </Select>
-            <label :for="`garnish-component-${row.key}-unit`" class="text-xs">Ед. изм.</label>
-          </FloatLabel>
+            </IngredientSelector>
+          </div>
+          <AppCrossButton
+            v-if="modelValue.length > 1"
+            label="Удалить компонент"
+            class="self-center justify-self-end sm:order-last"
+            @click="remove(row.key)"
+          />
+          <div
+            class="grid grid-cols-[minmax(0,1fr)_6rem] gap-2 sm:contents"
+            :class="modelValue.length > 1 ? 'col-span-2' : 'col-span-1'"
+          >
+            <FloatLabel variant="on">
+              <InputText
+                :id="`garnish-component-${row.key}-amount`"
+                :model-value="row.amount"
+                inputmode="decimal"
+                :maxlength="MAX_PRODUCT_AMOUNT_LENGTH"
+                size="small"
+                fluid
+                :invalid="Boolean(errors?.[index]?.amount)"
+                @update:model-value="
+                  updateRow(row.key, { amount: sanitizeProductAmountInput($event ?? '') })
+                "
+              />
+              <label :for="`garnish-component-${row.key}-amount`" class="text-xs">Кол-во</label>
+            </FloatLabel>
+            <FloatLabel variant="on">
+              <Select
+                :ref="(instance) => setUnitSelectRef(row.key, instance)"
+                :input-id="`garnish-component-${row.key}-unit`"
+                :model-value="row.unitId"
+                append-to="self"
+                :pt="{ overlay: { class: 'w-max min-w-full' } }"
+                :options="availableUnits()"
+                option-label="label"
+                option-value="id"
+                size="small"
+                class="w-full sm:w-24"
+                :invalid="Boolean(errors?.[index]?.unitId)"
+                @show="handleUnitSelectShow(row.key)"
+                @update:model-value="updateRow(row.key, { unitId: $event })"
+              >
+                <template #value="slotProps">
+                  {{ unitLabel(row.unitId) || slotProps.placeholder }}
+                </template>
+              </Select>
+              <label :for="`garnish-component-${row.key}-unit`" class="text-xs">Ед. изм.</label>
+            </FloatLabel>
+          </div>
         </div>
       </div>
-    </div>
+    </VueDraggable>
     <Button label="Добавить ингредиент" size="small" class="w-full" @click="add" />
   </div>
 </template>
 
 <script setup lang="ts">
+import { VueDraggable } from "vue-draggable-plus";
 import { computed, nextTick, ref, type ComponentPublicInstance } from "vue";
 import IngredientSelector from "~/features/products/components/IngredientSelector.vue";
 import LocalIngredientCreateForm from "~/features/products/components/LocalIngredientCreateForm.vue";
@@ -184,6 +202,23 @@ const unitSelectRefs = new Map<string, PrimeVueOverlayRef>();
 const defaultUnitId = computed(
   () => props.units.find((unit) => unit.label.trim().toLocaleLowerCase("ru") === "мл")?.id ?? "",
 );
+const orderedRows = computed<GarnishComponentRow[]>({
+  get: () => props.modelValue,
+  set: (rows) => {
+    emit("update:modelValue", rows);
+  },
+});
+function moveRow(key: string, offset: number): void {
+  const rows = [...props.modelValue];
+  const from = rows.findIndex((row) => row.key === key);
+  const to = from + offset;
+  if (from < 0 || to < 0 || to >= rows.length) return;
+  const [row] = rows.splice(from, 1);
+  if (!row) return;
+  rows.splice(to, 0, row);
+  orderedRows.value = rows;
+}
+
 function setUnitSelectRef(key: string, instance: Element | ComponentPublicInstance | null): void {
   if (instance && "$el" in instance)
     unitSelectRefs.set(key, instance as unknown as PrimeVueOverlayRef);

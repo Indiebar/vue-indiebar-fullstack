@@ -39,3 +39,7 @@ export type {
   GlobalIngredientInput,
   CatalogCandidate,
 } from "./catalog-review/catalog-review.dto.js";
+
+export { ProductProcessCardService } from "./product-process-card.service.js";
+
+export { convertProcessAmount, processEfficiencyLines } from "./product-process-units.js";

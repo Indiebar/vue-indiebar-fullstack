@@ -4109,6 +4109,157 @@
         ]
       }
     },
+    "/api/v1/organizations/companies/{companyId}/venues/{venueId}/products/{productId}/process-card": {
+      "get": {
+        "operationId": "ProductsController_getProcessCard",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "404": {
+            "description": "Рабочее пространство или связанная запись недоступны"
+          }
+        },
+        "summary": "Получить подробную технологическую карту",
+        "tags": [
+          "products"
+        ]
+      },
+      "put": {
+        "operationId": "ProductsController_saveProcessCard",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcessCardDraftDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "404": {
+            "description": "Рабочее пространство или связанная запись недоступны"
+          }
+        },
+        "summary": "Сохранить черновик технологической карты",
+        "tags": [
+          "products"
+        ]
+      }
+    },
+    "/api/v1/organizations/companies/{companyId}/venues/{venueId}/products/{productId}/process-card/review/{origin}": {
+      "patch": {
+        "operationId": "ProductsController_acknowledgeProcessReview",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "origin",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "404": {
+            "description": "Рабочее пространство или связанная запись недоступны"
+          }
+        },
+        "summary": "Подтвердить проверку технологической карты",
+        "tags": [
+          "products"
+        ]
+      }
+    },
     "/api/v1/organizations/companies/{companyId}/venues/{venueId}/products/units": {
       "post": {
         "operationId": "ProductsController_createUnit",
@@ -5632,6 +5783,166 @@
         ]
       }
     },
+    "/api/v1/internal/service-sessions/{serviceSessionId}/companies/{companyId}/venues/{venueId}/products/{productId}/process-card": {
+      "get": {
+        "operationId": "InternalServiceProductsController_getProcessCard",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "serviceSessionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Получить технологическую карту в служебной области",
+        "tags": [
+          "internal-service-products"
+        ]
+      },
+      "put": {
+        "operationId": "InternalServiceProductsController_saveProcessCard",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "serviceSessionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcessCardDraftDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Сохранить технологическую карту в служебной области",
+        "tags": [
+          "internal-service-products"
+        ]
+      }
+    },
+    "/api/v1/internal/service-sessions/{serviceSessionId}/companies/{companyId}/venues/{venueId}/products/{productId}/process-card/review/{origin}": {
+      "patch": {
+        "operationId": "InternalServiceProductsController_acknowledgeProcessReview",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "origin",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "serviceSessionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Подтвердить проверку карты в служебной области",
+        "tags": [
+          "internal-service-products"
+        ]
+      }
+    },
     "/api/v1/internal/catalog/manage/categories": {
       "get": {
         "operationId": "InternalCatalogController_managedCategories",
@@ -6599,6 +6910,61 @@
         "summary": "Получить авторов доступных событий истории",
         "tags": [
           "audit"
+        ]
+      }
+    },
+    "/api/v1/organizations/companies/{companyId}/venues/{venueId}/exports/products/{productId}/process-card/pdf": {
+      "get": {
+        "operationId": "ExportsController_processCardPdf",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "classic",
+                "detailed"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "404": {
+            "description": "Рабочее пространство или запрос выгрузки недоступны"
+          }
+        },
+        "summary": "Скачать технологическую карту в PDF",
+        "tags": [
+          "exports"
         ]
       }
     },
@@ -12788,6 +13154,264 @@
           "comment"
         ]
       },
+      "ClassicIngredientMassDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "grossGrams": {
+            "type": "string"
+          },
+          "netGrams": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "ClassicDetailsDto": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "outputMassGrams": {
+            "type": "string"
+          },
+          "protein": {
+            "type": "string"
+          },
+          "fat": {
+            "type": "string"
+          },
+          "carbohydrates": {
+            "type": "string"
+          },
+          "calories": {
+            "type": "string"
+          },
+          "ingredients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassicIngredientMassDto"
+            }
+          }
+        }
+      },
+      "SaleConditionsDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "immediate",
+              "storage"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "temperature": {
+            "type": "string"
+          },
+          "hours": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "ProcessIngredientDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "netAmount": {
+            "type": "string"
+          },
+          "netUnit": {
+            "type": "string"
+          },
+          "netNeedsReview": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "amount",
+          "unit",
+          "netAmount",
+          "netUnit"
+        ]
+      },
+      "ProcessFlowSourceDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ingredient",
+              "output"
+            ]
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ]
+      },
+      "ProcessFlowRowDto": {
+        "type": "object",
+        "properties": {
+          "needsReview": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ProcessFlowSourceDto"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "amount",
+          "unit"
+        ]
+      },
+      "ProcessOperationDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProcessFlowRowDto"
+            }
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProcessFlowRowDto"
+            }
+          },
+          "waste": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProcessFlowRowDto"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "inputs",
+          "outputs",
+          "waste"
+        ]
+      },
+      "ProcessOutputDto": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "unit"
+        ]
+      },
+      "ProcessCardDraftDto": {
+        "type": "object",
+        "properties": {
+          "reviewOrigin": {
+            "type": "string",
+            "enum": [
+              "station",
+              "process",
+              "both"
+            ]
+          },
+          "stationAcknowledgement": {
+            "type": "string"
+          },
+          "classicDetails": {
+            "$ref": "#/components/schemas/ClassicDetailsDto"
+          },
+          "saleConditions": {
+            "$ref": "#/components/schemas/SaleConditionsDto"
+          },
+          "ingredients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProcessIngredientDto"
+            }
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProcessOperationDto"
+            }
+          },
+          "output": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProcessOutputDto"
+              }
+            ]
+          },
+          "finalOutputId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "operations",
+          "output"
+        ]
+      },
       "ProductComponentDto": {
         "type": "object",
         "properties": {
@@ -12832,6 +13456,9 @@
       "UpdateGarnishDto": {
         "type": "object",
         "properties": {
+          "processCard": {
+            "$ref": "#/components/schemas/ProcessCardDraftDto"
+          },
           "workflowStatus": {
             "type": "string",
             "enum": [
@@ -13146,6 +13773,9 @@
       "UpdatePreparationDto": {
         "type": "object",
         "properties": {
+          "processCard": {
+            "$ref": "#/components/schemas/ProcessCardDraftDto"
+          },
           "workflowStatus": {
             "type": "string",
             "enum": [
@@ -13882,6 +14512,9 @@
       "CreatePreparationDto": {
         "type": "object",
         "properties": {
+          "processCard": {
+            "$ref": "#/components/schemas/ProcessCardDraftDto"
+          },
           "workflowStatus": {
             "type": "string",
             "enum": [
@@ -13928,6 +14561,9 @@
       "CreateGarnishDto": {
         "type": "object",
         "properties": {
+          "processCard": {
+            "$ref": "#/components/schemas/ProcessCardDraftDto"
+          },
           "workflowStatus": {
             "type": "string",
             "enum": [
@@ -13992,6 +14628,9 @@
       "CreateCocktailDto": {
         "type": "object",
         "properties": {
+          "processCard": {
+            "$ref": "#/components/schemas/ProcessCardDraftDto"
+          },
           "workflowStatus": {
             "type": "string",
             "enum": [
@@ -14063,6 +14702,9 @@
       "UpdateCocktailDto": {
         "type": "object",
         "properties": {
+          "processCard": {
+            "$ref": "#/components/schemas/ProcessCardDraftDto"
+          },
           "workflowStatus": {
             "type": "string",
             "enum": [

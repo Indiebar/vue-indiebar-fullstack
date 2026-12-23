@@ -6,8 +6,13 @@ import { join } from "node:path";
 import { finished } from "node:stream/promises";
 import PDFDocument from "pdfkit";
 import { ZipArchive } from "archiver";
-import { Injectable } from "@nestjs/common";
-import { ProductExportReadService, type ProductExportSnapshot } from "@indiebar/backend-products";
+import { BadRequestException, Injectable } from "@nestjs/common";
+import {
+  ProductExportReadService,
+  convertProcessAmount,
+  processEfficiencyLines,
+  type ProductExportSnapshot,
+} from "@indiebar/backend-products";
 import type { ExportKind, ExportParameters } from "./export.dto.js";
 
 export type RenderedExport = {
@@ -36,6 +41,273 @@ type ExportRenderRequest = {
 @Injectable()
 export class ExportRendererService {
   constructor(private readonly products: ProductExportReadService) {}
+
+  async renderProcessCard(content: {
+    product: { name: string; technology?: string | null };
+    ingredients?: Array<{
+      id: string;
+      name: string;
+      amount: string;
+      unit: string;
+      netAmount: string;
+      netUnit: string;
+    }>;
+    classicDetails?: {
+      number?: string;
+      source?: string;
+      outputMassGrams?: string;
+      protein?: string;
+      fat?: string;
+      carbohydrates?: string;
+      calories?: string;
+      ingredients?: Array<{
+        id: string;
+        grossGrams?: string;
+        netGrams?: string;
+      }>;
+    };
+    saleConditions?: {
+      type: "manual" | "immediate" | "storage";
+      text?: string;
+      temperature?: string;
+      hours?: string;
+    };
+    components: Array<{ productId?: string; name: string; amount: string; unit: string }>;
+    garnishes?: Array<{ productId?: string; name: string; amount: string; unit: string }>;
+    operations: Array<{
+      name: string;
+      description: string;
+      inputs: Array<{
+        id: string;
+        name: string;
+        amount: string;
+        unit: string;
+        source?: { kind: string; id: string };
+      }>;
+      outputs: Array<{ id: string; name: string; amount: string; unit: string }>;
+      waste: Array<{ name: string; amount: string; unit: string }>;
+    }>;
+    output: { amount: string; unit: string } | null;
+    finalOutputId?: string | null;
+  }): Promise<Buffer> {
+    const document = new PDFDocument({ size: "A4", margin: 48 });
+    const chunks: Buffer[] = [];
+    const result = new Promise<Buffer>((resolve, reject) => {
+      document.on("data", (chunk: Buffer) => chunks.push(chunk));
+      document.on("end", () => resolve(Buffer.concat(chunks)));
+      document.on("error", reject);
+    });
+    drawText(document, content.product.name, 22, true);
+
+    drawSectionHeading(document, "Исходное сырьё");
+    drawProcessTable(document, content.components);
+    if (content.garnishes?.length) {
+      drawSectionHeading(document, "Гарниры");
+      drawProcessTable(document, content.garnishes);
+    }
+    if (content.product.technology) {
+      drawSectionHeading(document, "Краткая технология приготовления");
+      drawText(document, content.product.technology, 11, false);
+    }
+    drawSectionHeading(document, "Технологический процесс");
+    for (const [index, operation] of content.operations.entries()) {
+      ensureSpace(document, 60);
+      drawText(document, `${index + 1}. ${operation.name}`, 13, true);
+      if (operation.description) drawText(document, operation.description, 11, false);
+      for (const [label, rows] of [
+        ["Вход", operation.inputs],
+        ["Выход", operation.outputs],
+        ["Отходы", operation.waste],
+      ] as const) {
+        if (!rows.length) continue;
+        ensureSpace(document, 60);
+        drawText(document, label, 11, true);
+        drawProcessTable(document, rows);
+      }
+      for (const line of processEfficiencyLines(
+        operation.inputs,
+        operation.outputs,
+        operation.waste,
+      ))
+        drawText(document, line, 10, false);
+      document.moveDown(0.5);
+    }
+    const inputs = content.operations.flatMap((operation) => operation.inputs);
+    const available = [
+      ...(content.ingredients?.length
+        ? content.ingredients.map((row) => ({
+            id: row.id,
+            name: row.name,
+            amount: row.netAmount,
+            unit: row.netUnit,
+            kind: "ingredient",
+          }))
+        : [...content.components, ...(content.garnishes ?? [])]
+            .filter((row) => row.productId)
+            .map((row) => ({ ...row, kind: "ingredient", id: row.productId! }))),
+      ...content.operations.flatMap((operation) =>
+        operation.outputs.map((row) => ({ ...row, kind: "output" })),
+      ),
+    ];
+    const remainders = available.flatMap((row) => {
+      if (row.kind === "output" && row.id === content.finalOutputId) return [];
+      const used = inputs
+        .filter((input) => input.source?.kind === row.kind && input.source.id === row.id)
+        .reduce(
+          (sum, input) =>
+            sum +
+            (convertProcessAmount(Number(input.amount.replace(",", ".")), input.unit, row.unit) ??
+              0),
+          0,
+        );
+      const amount = Math.round((Number(row.amount.replace(",", ".")) - used) * 1000) / 1000;
+      return Number.isFinite(amount) && amount > 0 ? [{ ...row, amount }] : [];
+    });
+    if (remainders.length) {
+      drawSectionHeading(document, "Неиспользованные остатки");
+      for (const row of remainders) {
+        drawText(document, `${row.name} — ${row.amount} ${row.unit}`, 11, false);
+      }
+    }
+    if (content.output) {
+      drawSectionHeading(document, "Итоговый выход");
+      drawText(document, `${content.output.amount} ${content.output.unit}`, 11, false);
+    }
+    if (content.saleConditions) {
+      const conditions = content.saleConditions;
+      drawSectionHeading(document, "Условия реализации");
+      const text =
+        conditions.type === "manual"
+          ? (conditions.text ?? "")
+          : conditions.type === "immediate"
+            ? "Использовать сразу после приготовления"
+            : `Хранить в закрытой пищевой ёмкости при ${conditions.temperature || "___"} °C не более ${conditions.hours || "___"} часов с момента приготовления`;
+      drawText(document, text, 11, false);
+    }
+    document.end();
+    return result;
+  }
+
+  async renderClassicProcessCard(
+    content: Parameters<ExportRendererService["renderProcessCard"]>[0],
+    organization: { company: string; venue: string },
+  ): Promise<Buffer> {
+    const details = content.classicDetails;
+    const outputMass = content.output
+      ? (massInGrams(content.output.amount, content.output.unit) ?? details?.outputMassGrams)
+      : undefined;
+    if (
+      !details?.number?.trim() ||
+      !details.source?.trim() ||
+      !content.ingredients?.length ||
+      !positiveMass(outputMass)
+    ) {
+      throw new BadRequestException(
+        "Для классической карты укажите номер, источник рецептуры и массу готовой партии в редакторе карты.",
+      );
+    }
+    const masses = new Map((details.ingredients ?? []).map((row) => [row.id, row]));
+    const rows = content.ingredients.map((row) => {
+      const manual = masses.get(row.id);
+      const gross = massInGrams(row.amount, row.unit) ?? manual?.grossGrams;
+      const net = massInGrams(row.netAmount, row.netUnit) ?? manual?.netGrams;
+      if (!positiveMass(gross) || !positiveMass(net)) {
+        throw new BadRequestException(
+          `Укажите фактические массы брутто и нетто для «${row.name}» в редакторе карты.`,
+        );
+      }
+      return [row.name, formatAmount(String(gross)), formatAmount(String(net)), "—"];
+    });
+    rows.push(["Итого выход", "—", "—", formatAmount(String(outputMass))]);
+    const document = new PDFDocument({ size: "A4", margin: 48 });
+    const chunks: Buffer[] = [];
+    const result = new Promise<Buffer>((resolve, reject) => {
+      document.on("data", (chunk: Buffer) => chunks.push(chunk));
+      document.on("end", () => resolve(Buffer.concat(chunks)));
+      document.on("error", reject);
+    });
+    drawText(document, organization.company, 12, true);
+    drawText(document, organization.venue, 11, false);
+    document.moveDown(0.7);
+    drawText(document, "УТВЕРЖДАЮ", 11, true);
+    drawText(document, "Должность __________________  Ф. И. О. __________________", 10, false);
+    drawText(document, "Подпись __________________  Дата __________________", 10, false);
+    document.moveDown(0.7);
+    drawText(document, `Технологическая карта № ${details.number}`, 19, true);
+    drawText(document, content.product.name, 15, true);
+    drawText(document, `Источник рецептуры: ${details.source}`, 11, false);
+    drawText(document, "Расчётная база — вся партия", 11, false);
+    document.moveDown(0.6);
+    drawClassicProcessTable(document, rows);
+    drawClassicHeading(document, "Выход готового продукта");
+    drawText(
+      document,
+      `${formatAmount(content.output!.amount)} ${content.output!.unit} · ${formatAmount(String(outputMass))} г`,
+      11,
+      false,
+    );
+    drawClassicHeading(document, "Технологический процесс");
+    for (const [index, operation] of content.operations.entries()) {
+      ensureSpace(document, 60);
+      drawText(document, `${index + 1}. ${operation.name}`, 12, true);
+      if (operation.description) drawText(document, operation.description, 11, false);
+      for (const [label, flow] of [
+        ["Вход", operation.inputs],
+        ["Выход", operation.outputs],
+        ["Отходы", operation.waste],
+      ] as const) {
+        if (flow.length)
+          drawText(
+            document,
+            `${label}: ${flow.map((row) => `${row.name} — ${row.amount} ${row.unit}`).join(", ")}`,
+            10,
+            false,
+          );
+      }
+      document.moveDown(0.4);
+    }
+    drawClassicHeading(document, "Условия реализации");
+    const conditions = content.saleConditions;
+    if (conditions) {
+      drawText(
+        document,
+        conditions.type === "manual"
+          ? (conditions.text ?? "")
+          : conditions.type === "immediate"
+            ? "Использовать сразу после приготовления"
+            : `Хранить в закрытой пищевой ёмкости при ${conditions.temperature || "___"} °C не более ${conditions.hours || "___"} часов с момента приготовления`,
+        11,
+        false,
+      );
+    } else {
+      drawText(document, "________________________________________", 11, false);
+    }
+    drawClassicHeading(document, "Пищевая ценность на 100 г");
+    const nutrition = content.classicDetails;
+    const field = (value: string | undefined, unit: string) =>
+      value ? value + " " + unit : "______";
+    drawText(
+      document,
+      [
+        "Белки: " + field(nutrition?.protein, "г"),
+        "Жиры: " + field(nutrition?.fat, "г"),
+        "Углеводы: " + field(nutrition?.carbohydrates, "г"),
+        "Калории: " + field(nutrition?.calories, "ккал"),
+      ].join("  "),
+      10,
+      false,
+    );
+    ensureSpace(document, 130);
+    drawClassicHeading(document, "Ответственные лица");
+    for (const role of ["Составил", "Проверил"]) {
+      drawText(document, role, 11, true);
+      drawText(document, "Должность __________________  Ф. И. О. __________________", 10, false);
+      drawText(document, "Подпись __________________  Дата __________________", 10, false);
+      document.moveDown(0.5);
+    }
+    document.end();
+    return result;
+  }
 
   async render(request: ExportRenderRequest): Promise<RenderedExport> {
     const folder = await mkdtemp(join(tmpdir(), "indiebar-export-"));
@@ -283,6 +555,29 @@ function formatAmount(value: string): string {
     : value;
 }
 
+function positiveMass(value: string | number | undefined | null): value is string | number {
+  return (
+    value !== undefined &&
+    value !== null &&
+    value !== "" &&
+    Number.isFinite(Number(value)) &&
+    Number(value) > 0
+  );
+}
+
+function massInGrams(amount: string, unit: string): number | null {
+  const label = unit.trim().toLowerCase();
+  const factor = label === "г" ? 1 : label === "кг" ? 1000 : null;
+  return factor && positiveMass(amount) ? Math.round(Number(amount) * factor * 1000) / 1000 : null;
+}
+
+function drawClassicHeading(document: PDFKit.PDFDocument, value: string): void {
+  ensureSpace(document, 48);
+  document.moveDown(0.7);
+  drawText(document, value, 12, true);
+  document.moveDown(0.2);
+}
+
 function drawSectionHeading(document: PDFKit.PDFDocument, value: string): void {
   ensureSpace(document, 48);
   document.moveDown(0.7);
@@ -301,6 +596,107 @@ function drawSectionHeading(document: PDFKit.PDFDocument, value: string): void {
 function drawDetailRow(document: PDFKit.PDFDocument, label: string, value: string): void {
   drawText(document, `${label} ${value}`, 11, false);
   document.moveDown(0.35);
+}
+
+function drawClassicProcessTable(document: PDFKit.PDFDocument, rows: string[][]): void {
+  const left = document.page.margins.left;
+  const width = document.page.width - left - document.page.margins.right;
+  const widths = [width * 0.37, width * 0.18, width * 0.18, width * 0.27];
+  const titles = ["Сырьё и продукты", "Брутто, г", "Нетто, г", "Масса готового продукта, г"];
+  const drawRow = (values: string[], header: boolean, total = false) => {
+    document.font(cyrillicFont).fontSize(10);
+    const height = Math.max(
+      24,
+      ...values.map(
+        (value, index) =>
+          document.heightOfString(value, { width: widths[index]! - 12, lineGap: 3 }) + 10,
+      ),
+    );
+    if (document.y + height > document.page.maxY()) {
+      document.addPage();
+      if (!header) drawRow(titles, true);
+    }
+    const y = document.y;
+    document.rect(left, y, width, height).strokeColor("#000000").lineWidth(0.5).stroke();
+    let x = left;
+    for (const [index, value] of values.entries()) {
+      document.x = x + 6;
+      document.y = y + 5;
+      drawText(document, value, 10, header || total, widths[index]! - 12);
+      x += widths[index]!;
+      if (index < values.length - 1)
+        document
+          .moveTo(x, y)
+          .lineTo(x, y + height)
+          .stroke();
+    }
+    document
+      .strokeColor("#000000")
+      .lineWidth(0.5)
+      .moveTo(left, y + height)
+      .lineTo(left + width, y + height)
+      .stroke();
+    document.x = left;
+    document.y = y + height;
+  };
+  drawRow(titles, true);
+  for (const [index, row] of rows.entries()) drawRow(row, false, index === rows.length - 1);
+  document.moveDown(0.4);
+}
+
+function drawProcessTable(
+  document: PDFKit.PDFDocument,
+  rows: Array<{ name: string | null; amount: string; unit: string }>,
+): void {
+  if (!rows.length) return;
+  const left = document.page.margins.left;
+  const width = document.page.width - left - document.page.margins.right;
+  const quantityWidth = 105;
+  const nameWidth = width - quantityWidth;
+  const header = () => {
+    ensureSpace(document, 48);
+    const y = document.y;
+    document.rect(left, y, width, 22).fill("#f3f4f6");
+    document.x = left + 6;
+    document.y = y + 4;
+    drawText(document, "Продукт", 10, true, nameWidth - 12);
+    document.x = left + nameWidth + 6;
+    document.y = y + 4;
+    drawText(document, "Количество", 10, true, quantityWidth - 12);
+    document.x = left;
+    document.y = y + 22;
+  };
+  header();
+  for (const row of rows) {
+    const name = row.name ?? "Гарнир";
+    const quantity = `${formatAmount(row.amount)} ${row.unit}`;
+    document.font(cyrillicFont).fontSize(11);
+    const height = Math.max(
+      24,
+      document.heightOfString(name, { width: nameWidth - 12, lineGap: 3 }) + 10,
+      document.heightOfString(quantity, { width: quantityWidth - 12, lineGap: 3 }) + 10,
+    );
+    if (document.y + height > document.page.maxY()) {
+      document.addPage();
+      header();
+    }
+    const y = document.y;
+    document.x = left + 6;
+    document.y = y + 5;
+    drawText(document, name, 11, false, nameWidth - 12);
+    document.x = left + nameWidth + 6;
+    document.y = y + 5;
+    drawText(document, quantity, 11, false, quantityWidth - 12);
+    document
+      .strokeColor("#e5e7eb")
+      .lineWidth(0.5)
+      .moveTo(left, y + height)
+      .lineTo(left + width, y + height)
+      .stroke();
+    document.x = left;
+    document.y = y + height;
+  }
+  document.moveDown(0.4);
 }
 
 function drawRowDivider(document: PDFKit.PDFDocument): void {
@@ -322,12 +718,18 @@ function ensureSpace(document: PDFKit.PDFDocument, height: number): void {
   if (document.y + height > document.page.maxY()) document.addPage();
 }
 
-function drawText(document: PDFKit.PDFDocument, value: string, size: number, bold: boolean): void {
+function drawText(
+  document: PDFKit.PDFDocument,
+  value: string,
+  size: number,
+  bold: boolean,
+  textWidth?: number,
+): void {
   const startX = document.x;
-  const width = document.page.width - startX - document.page.margins.right;
-  const parts = value.split(/([\u0400-\u04ff\u0500-\u052f]+)/u).filter(Boolean);
+  const width = textWidth ?? document.page.width - startX - document.page.margins.right;
+  const parts = value.split(/([\u0400-\u04ff\u0500-\u052f№]+)/u).filter(Boolean);
   for (const [index, part] of parts.entries()) {
-    const isCyrillic = /[\u0400-\u052f]/u.test(part);
+    const isCyrillic = /[\u0400-\u052f№]/u.test(part);
     document.font(
       bold
         ? isCyrillic
@@ -339,7 +741,7 @@ function drawText(document: PDFKit.PDFDocument, value: string, size: number, bol
     );
     document
       .fontSize(size)
-      .fillColor("#1f2937")
+      .fillColor("#000000")
       .text(part, {
         width,
         lineGap: 3,

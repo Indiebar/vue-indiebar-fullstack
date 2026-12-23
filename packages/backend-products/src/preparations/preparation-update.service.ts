@@ -1,3 +1,9 @@
+import { recipeCompositionChanged } from "../recipe-composition-changed.js";
+import {
+  assertStationOutput,
+  saveProcessDraft,
+  syncProcessStation,
+} from "../product-process-card.service.js";
 import {
   BadRequestException,
   ConflictException,
@@ -50,6 +56,8 @@ export class PreparationUpdateService {
           preparationId,
         );
         if (!current?.preparation) throw new NotFoundException("Заготовка не найдена");
+        if (!input.processCard)
+          await assertStationOutput(transaction, preparationId, normalized.output);
 
         const category = await this.repository.findCategory(
           transaction,
@@ -96,6 +104,8 @@ export class PreparationUpdateService {
         );
 
         if (samePreparation(current, normalized)) {
+          if (input.processCard)
+            await saveProcessDraft(transaction, preparationId, input.processCard);
           return {
             id: current.id,
             type: "PREPARATION" as const,
@@ -143,6 +153,18 @@ export class PreparationUpdateService {
             productVenueId: productsById.get(component.productId)!.venueId,
           })),
         });
+        if (input.processCard)
+          await saveProcessDraft(transaction, preparationId, input.processCard);
+        else if (recipeCompositionChanged(current, normalized))
+          await syncProcessStation(
+            transaction,
+            preparationId,
+            current.parentComponents.map((row) => ({
+              id: row.componentProductId,
+              amount: row.amount,
+              unitId: row.unitId,
+            })),
+          );
         if (context.internalUserId) {
           const changes = preparationAuditDiff(
             current,

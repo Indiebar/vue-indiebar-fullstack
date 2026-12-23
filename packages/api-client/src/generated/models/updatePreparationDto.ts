@@ -5,11 +5,13 @@
  * Служебный контракт API IndieBar
  * OpenAPI spec version: 1.0.0
  */
+import type { ProcessCardDraftDto } from './processCardDraftDto';
 import type { ProductComponentDto } from './productComponentDto';
 import type { ProductOutputDto } from './productOutputDto';
 import type { UpdatePreparationDtoWorkflowStatus } from './updatePreparationDtoWorkflowStatus';
 
 export interface UpdatePreparationDto {
+  processCard?: ProcessCardDraftDto;
   workflowStatus?: UpdatePreparationDtoWorkflowStatus;
   /** @maxLength 160 */
   name: string;

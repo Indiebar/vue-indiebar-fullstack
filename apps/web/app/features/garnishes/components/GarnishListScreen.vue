@@ -171,12 +171,13 @@
       </div>
     </section>
     <GarnishCardDrawer
-      v-if="selectedGarnishId && !editGarnishId"
-      :visible="Boolean(selectedGarnishId)"
+      v-if="selectedGarnishId"
+      :visible="Boolean(selectedGarnishId && !editGarnish)"
       :garnish-id="selectedGarnishId"
       :workspace="workspace"
       @update:visible="handleCardVisibilityChange"
       @edit="openGarnishForEdit"
+      @edit-process="openProcessForEdit"
       @archived="handleGarnishArchived"
       @deleted="handlePermanentDelete"
     />
@@ -194,6 +195,7 @@
       :company-id="companyId"
       :venue-id="venueId"
       :can-manage="canManage"
+      :initial-process="route.query.processEditor === '1'"
       mode="edit"
       :garnish="editGarnish"
       @updated="handleGarnishUpdated"
@@ -257,7 +259,7 @@ const editGarnishId = computed(() => (canManage.value ? requestedEditGarnishId.v
 const editDrawerVisible = computed({
   get: () => Boolean(editGarnishId.value),
   set: (visible) => {
-    if (!visible) void closeEditDrawer();
+    if (!visible && !closingAfterSave.value) void closeEditDrawer();
   },
 });
 const editQuery = createGarnishQuery(() => editGarnishId.value);
@@ -373,18 +375,39 @@ async function handleGarnishArchived(): Promise<void> {
 function handleGarnishCreated(): void {
   void listQuery.refetch();
 }
-async function openGarnishForEdit(id: string): Promise<void> {
+async function openProcessForEdit(id: string): Promise<void> {
+  await openGarnishForEdit(id, true);
+}
+async function openGarnishForEdit(id: string, process = false): Promise<void> {
   if (!canManage.value) return;
   const query: LocationQueryRaw = { ...route.query, editGarnish: id };
-  if (props.garnishId) query.garnish = id;
+  if (process) {
+    delete query.garnish;
+    query.processEditor = "1";
+  } else {
+    if (props.garnishId) query.garnish = id;
+    delete query.processEditor;
+  }
   await navigateTo({ path: listPath.value, query });
 }
-function handleGarnishUpdated(): void {
+const closingAfterSave = ref(false);
+async function handleGarnishUpdated(id: string): Promise<void> {
+  closingAfterSave.value = true;
   void listQuery.refetch();
+  const query = { ...route.query };
+  delete query.editGarnish;
+  delete query.processEditor;
+  query.garnish = id;
+  try {
+    await navigateTo({ path: listPath.value, query });
+  } finally {
+    closingAfterSave.value = false;
+  }
 }
 async function closeEditDrawer(): Promise<void> {
   const query = { ...route.query };
   delete query.editGarnish;
+  delete query.processEditor;
   if (props.garnishId) query.garnish = props.garnishId;
   await navigateTo({ path: listPath.value, query });
 }

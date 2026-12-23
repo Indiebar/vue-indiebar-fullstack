@@ -4,7 +4,62 @@ export type ProductComponentInput = {
   amount: number;
 };
 
+export type ProductProcessFlowRow = {
+  id: string;
+  name: string;
+  amount: string;
+  unit: string;
+  source?: { kind: "ingredient" | "output"; id: string };
+  needsReview?: boolean;
+};
+
+export type ProductProcessIngredient = {
+  id: string;
+  name: string;
+  amount: string;
+  unit: string;
+  netAmount: string;
+  netUnit: string;
+  netNeedsReview?: boolean;
+};
+
+export type ProductSaleConditions = {
+  type: "manual" | "immediate" | "storage";
+  text?: string;
+  temperature?: string;
+  hours?: string;
+};
+
+export type ProductClassicDetails = {
+  number?: string;
+  source?: string;
+  outputMassGrams?: string;
+  protein?: string;
+  fat?: string;
+  carbohydrates?: string;
+  calories?: string;
+  ingredients?: Array<{ id: string; grossGrams?: string; netGrams?: string }>;
+};
+
+export type ProductProcessDraft = {
+  reviewOrigin?: "station" | "process" | "both";
+  stationAcknowledgement?: string;
+  classicDetails?: ProductClassicDetails;
+  saleConditions?: ProductSaleConditions;
+  ingredients?: ProductProcessIngredient[];
+  operations: Array<{
+    name: string;
+    description: string;
+    inputs: ProductProcessFlowRow[];
+    outputs: ProductProcessFlowRow[];
+    waste: ProductProcessFlowRow[];
+  }>;
+  output: { amount: string; unit: string } | null;
+  finalOutputId?: string | null;
+};
+
 export type ProductBaseInput = {
+  processCard?: ProductProcessDraft;
   workflowStatus?: "ACTIVE" | "IN_DEVELOPMENT";
   name: string;
   technology: string;

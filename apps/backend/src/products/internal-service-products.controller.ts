@@ -1,3 +1,4 @@
+import { ProcessCardDraftDto } from "./process-card.dto.js";
 import {
   Body,
   Controller,
@@ -5,6 +6,7 @@ import {
   Param,
   ParseUUIDPipe,
   Patch,
+  Put,
   Post,
   Query,
   UseGuards,
@@ -26,6 +28,7 @@ import {
   PreparationUpdateService,
   ProductSearchService,
   ProductsService,
+  ProductProcessCardService,
 } from "@indiebar/backend-products";
 import type { CreateProductContext } from "@indiebar/backend-products";
 import { SupportAccessService } from "@indiebar/backend-support";
@@ -71,6 +74,7 @@ class ProductScopeParams {
 @ApiParam({ name: "venueId", format: "uuid" })
 export class InternalServiceProductsController {
   constructor(
+    private readonly processCards: ProductProcessCardService,
     private readonly access: SupportAccessService,
     private readonly products: ProductsService,
     private readonly searchProducts: ProductSearchService,
@@ -313,6 +317,38 @@ export class InternalServiceProductsController {
     @Body() input: UpdateCocktailDto,
   ) {
     return this.products.updateCocktail(await this.context(identity, params), productId, input);
+  }
+
+  @Get(":productId/process-card")
+  @ApiOperation({ summary: "Получить технологическую карту в служебной области" })
+  async getProcessCard(
+    @CurrentInternalIdentity() identity: InternalIdentity,
+    @Param() params: ProductScopeParams,
+    @Param("productId", new ParseUUIDPipe()) productId: string,
+  ) {
+    return this.processCards.get(await this.context(identity, params), productId);
+  }
+
+  @Put(":productId/process-card")
+  @ApiOperation({ summary: "Сохранить технологическую карту в служебной области" })
+  async saveProcessCard(
+    @CurrentInternalIdentity() identity: InternalIdentity,
+    @Param() params: ProductScopeParams,
+    @Param("productId", new ParseUUIDPipe()) productId: string,
+    @Body() input: ProcessCardDraftDto,
+  ) {
+    return this.processCards.save(await this.context(identity, params), productId, input);
+  }
+
+  @Patch(":productId/process-card/review/:origin")
+  @ApiOperation({ summary: "Подтвердить проверку карты в служебной области" })
+  async acknowledgeProcessReview(
+    @CurrentInternalIdentity() identity: InternalIdentity,
+    @Param() params: ProductScopeParams,
+    @Param("productId", new ParseUUIDPipe()) productId: string,
+    @Param("origin") origin: string,
+  ) {
+    return this.processCards.acknowledgeReview(await this.context(identity, params), productId, origin);
   }
 
   private async context(

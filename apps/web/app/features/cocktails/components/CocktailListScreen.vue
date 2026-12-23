@@ -218,11 +218,19 @@
 
     <CocktailCardDrawer
       v-if="selectedCocktailId"
-      :visible="Boolean(selectedCocktailId)"
+      :visible="
+        Boolean(
+          selectedCocktailId &&
+          !closingAfterSave &&
+          !(editProcess && editDrawerVisible) &&
+          !(editDrawerVisible && editCocktail),
+        )
+      "
       :cocktail-id="selectedCocktailId"
       :workspace="workspace"
       @update:visible="handleCardVisibilityChange"
       @edit="openCocktailForEdit"
+      @edit-process="openProcessForEdit"
       @archived="handleCocktailArchived"
       @deleted="handlePermanentDelete"
     />
@@ -242,6 +250,7 @@
       :company-id="workspace.company.id"
       :venue-id="workspace.venue.id"
       :can-manage="canManage"
+      :initial-process="editProcess"
       mode="edit"
       :cocktail="editCocktail"
       @updated="handleCocktailUpdated"
@@ -407,19 +416,37 @@ function openCocktail(value: string | { data: { id: string } }): void {
   void navigateTo(cocktailPath(cocktailId));
 }
 
-async function openCocktailForEdit(cocktailId: string): Promise<void> {
-  if (selectedCocktailId.value) await handleCardVisibilityChange(false);
+const editProcess = ref(false);
+async function openProcessForEdit(id: string): Promise<void> {
+  await openCocktailForEdit(id, true);
+}
+async function openCocktailForEdit(cocktailId: string, process = false): Promise<void> {
+  editProcess.value = process;
   editCocktailId.value = cocktailId;
   editDrawerVisible.value = true;
 }
 
-function handleCocktailUpdated(): void {
+const closingAfterSave = ref(false);
+async function handleCocktailUpdated(id: string): Promise<void> {
+  closingAfterSave.value = true;
   void listQuery.refetch();
+  editProcess.value = false;
   editCocktailId.value = "";
+  try {
+    await navigateTo(cocktailPath(id));
+  } finally {
+    closingAfterSave.value = false;
+  }
 }
 
 watch(editDrawerVisible, (visible) => {
-  if (!visible) editCocktailId.value = "";
+  if (!visible) {
+    editCocktailId.value = "";
+    if (editProcess.value && !closingAfterSave.value && selectedCocktailId.value) {
+      void handleCardVisibilityChange(false);
+    }
+    editProcess.value = false;
+  }
 });
 
 watch(editCocktail, (cocktail) => {

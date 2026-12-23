@@ -5,23 +5,45 @@
     :close-button-props="{ disabled: saving, severity: 'secondary', text: true, rounded: false }"
     position="right"
     block-scroll
-    class="preparation-drawer drawer-size-md"
-    :pt="{ content: { class: 'min-h-0' }, pcCloseButton: { root: { class: '!rounded-md' } } }"
+    class="preparation-drawer drawer-size-md product-form-drawer"
+    :class="{ 'drawer-size-lg': processMode }"
+    :pt="{
+      content: { class: 'flex min-h-0 flex-1 flex-col' },
+      pcCloseButton: { root: { class: '!rounded-md' } },
+    }"
     @update:visible="requestVisibilityChange"
   >
     <template #header="{ class: titleClass }">
       <span :class="[titleClass, 'leading-none']">
-        {{ mode === "edit" ? "Редактировать заготовку" : "Создать заготовку" }}
+        {{
+          processMode
+            ? "Технологическая карта"
+            : mode === "edit"
+              ? "Редактировать заготовку"
+              : "Создать заготовку"
+        }}
       </span>
     </template>
-    <LoadingIndicator v-if="referencesQuery.isLoading.value" class="py-8" />
+    <LoadingIndicator v-if="referencesQuery.isLoading.value" class="min-h-0 flex-1 items-center" />
     <form
       v-else
+      v-show="!processMode"
       id="preparation-form"
       class="flex flex-col gap-4 pt-3"
       :inert="saving"
       @submit.prevent="submit"
     >
+      <AppMessage
+        v-if="
+          processDraft.ingredients?.some(
+            (row) => !row.amount || !row.netAmount || row.netNeedsReview,
+          )
+        "
+        severity="warn"
+        :closable="false"
+      >
+        Проверьте брутто и нетто в технологической карте. Откройте её и уточните значения массы.
+      </AppMessage>
       <AppMessage v-if="saveError" severity="error" :closable="false">
         {{ saveError }}
       </AppMessage>
@@ -105,6 +127,7 @@
             <InputText
               id="preparation-output"
               :model-value="outputAmount"
+              disabled
               inputmode="decimal"
               :maxlength="MAX_PRODUCT_AMOUNT_LENGTH"
               size="small"
@@ -119,6 +142,7 @@
           <FloatLabel variant="on">
             <Select
               v-model="outputUnitId"
+              disabled
               input-id="preparation-output-unit"
               :options="availableUnits"
               option-label="label"
@@ -152,8 +176,24 @@
         </FloatLabel>
       </div>
     </form>
+    <LoadingIndicator
+      v-if="!referencesQuery.isLoading.value && processMode && !processReady"
+      class="min-h-0 flex-1 items-center"
+    />
+    <ProcessCardEditor
+      v-else-if="!referencesQuery.isLoading.value && processMode"
+      ref="processEditor"
+      v-model="workingDraft"
+      :ingredients="processIngredients"
+      :station-before-edit="stationBeforeEdit"
+      :units="availableUnits ?? []"
+      @apply="applyTechnology"
+    />
+    <AppMessage v-if="processError" severity="error" :closable="false">{{
+      processError
+    }}</AppMessage>
     <template v-if="!referencesQuery.isLoading.value" #footer>
-      <div class="flex w-full justify-end gap-2">
+      <div v-if="!processMode" class="flex w-full flex-wrap justify-end gap-2">
         <Button
           label="Отмена"
           type="button"
@@ -162,6 +202,16 @@
           size="small"
           :disabled="saving"
           @click="requestVisibilityChange(false)"
+        />
+        <Button
+          v-if="canManage"
+          label="Технологическая карта"
+          type="button"
+          severity="secondary"
+          variant="outlined"
+          size="small"
+          :loading="processLoading"
+          @click="startTechnology"
         />
         <Button
           v-if="canManage"
@@ -174,10 +224,18 @@
             saving ||
             referencesQuery.isLoading.value ||
             referencesQuery.isError.value ||
-            (mode === 'edit' && !isChanged)
+            (mode === 'edit' && !isChanged && !processApplied)
           "
         />
       </div>
+      <ProcessCardFooter
+        v-else-if="processReady"
+        :step="processEditor?.step ?? 0"
+        @cancel="processMode = false"
+        @previous="processEditor?.previous()"
+        @next="processEditor?.next()"
+        @apply="processEditor?.apply()"
+      />
     </template>
   </AppDrawer>
   <AppDialog
@@ -211,9 +269,14 @@
 </template>
 
 <script setup lang="ts">
+import ProcessCardEditor from "~/features/product-process/components/ProcessCardEditor.vue";
+import ProcessCardFooter from "~/features/product-process/components/ProcessCardFooter.vue";
+import { useProcessForm } from "~/features/product-process/composables/useProcessForm";
+
 import { computed, ref, watch } from "vue";
 import { useForm } from "vee-validate";
 import { z } from "zod";
+import { ApiRequestError } from "~/utils/api-response";
 import type {
   ProductsControllerCreatePreparationMutationBody as CreatePreparationDto,
   ProductsControllerUpdatePreparationMutationBody as UpdatePreparationDto,
@@ -250,9 +313,69 @@ const props = defineProps<{
   serviceSessionId?: string;
   visible: boolean;
   canManage: boolean;
+  initialProcess?: boolean;
   mode: "create" | "edit";
   preparation?: PreparationCardResponseDto | null;
 }>();
+const processEditor = ref<InstanceType<typeof ProcessCardEditor> | null>(null);
+const {
+  processMode,
+  processApplied,
+  processError,
+  processLoading,
+  processReady,
+  processDraft,
+  workingDraft,
+  loadProcess,
+  openProcess,
+  applyProcess,
+  resetProcess,
+} = useProcessForm(
+  () => props.companyId,
+  () => props.venueId,
+  () => props.preparation?.id,
+  () => props.serviceSessionId,
+);
+const processIngredients = computed(() =>
+  components.value
+    .filter((row) => row.productId && row.product)
+    .map((row) => ({
+      id: row.productId,
+      name: row.product?.name ?? "",
+      amount: String(row.amount),
+      unit: unitLabel(row.unitId),
+    })),
+);
+const stationBeforeEdit = ref<Array<{ id: string; name: string; amount: string; unit: string }>>(
+  [],
+);
+const processFingerprint = ref("");
+function currentProcessFingerprint(): string {
+  return JSON.stringify([
+    components.value.map((row) => [row.productId, row.amount, row.unitId]),
+    outputAmount.value,
+    outputUnitId.value,
+  ]);
+}
+function startTechnology(): void {
+  void openProcess(null);
+}
+function applyTechnology(): void {
+  const draft = applyProcess();
+  if (draft.ingredients) {
+    const ids = new Set(draft.ingredients.map((row) => row.id));
+    components.value = components.value.filter((row) => !row.productId || ids.has(row.productId));
+  }
+  stationBeforeEdit.value = processIngredients.value.map((row) => ({ ...row }));
+  const output = draft.output;
+  outputAmount.value = output?.amount ?? "";
+  outputUnitId.value = output
+    ? (references.value.units.find((unit) => unit.label === output.unit)?.id ?? "")
+    : "";
+  processFingerprint.value = currentProcessFingerprint();
+  markDirty();
+  void submit();
+}
 const emit = defineEmits<{
   "update:visible": [visible: boolean];
   created: [preparationId: string];
@@ -348,8 +471,11 @@ watch(defaultUnitId, (unitId) => {
 watch(
   () => props.visible,
   (visible) => {
-    if (visible) reset();
-    else saveError.value = "";
+    if (visible) {
+      reset();
+      if (props.mode === "edit") void loadProcess();
+      if (props.initialProcess) startTechnology();
+    } else saveError.value = "";
   },
   { immediate: true },
 );
@@ -369,6 +495,7 @@ function updateOutputAmount(value: string | undefined): void {
   markDirty();
 }
 function reset(): void {
+  resetProcess();
   componentRowsKey.value += 1;
   closeConfirmationVisible.value = false;
   const preparation = props.mode === "edit" ? props.preparation : null;
@@ -381,6 +508,7 @@ function reset(): void {
   componentErrors.value = [];
   validationAttempted.value = false;
   validatedComponentKeys.value.clear();
+  stationBeforeEdit.value = processIngredients.value.map((row) => ({ ...row }));
 }
 function requestVisibilityChange(next: boolean): void {
   if (saving.value) return;
@@ -388,7 +516,11 @@ function requestVisibilityChange(next: boolean): void {
     emit("update:visible", true);
     return;
   }
-  if (props.mode === "edit" ? isChanged.value || hasLocalIngredientDraft.value : dirty.value) {
+  if (
+    props.mode === "edit"
+      ? isChanged.value || processApplied.value || hasLocalIngredientDraft.value
+      : dirty.value
+  ) {
     closeConfirmationVisible.value = true;
     return;
   }
@@ -405,6 +537,10 @@ function discardAndClose(): void {
 const submit = handleSubmit(async (values) => {
   if (!props.canManage) return;
   saveError.value = "";
+  if (processApplied.value && processFingerprint.value !== currentProcessFingerprint()) {
+    await openProcess(null);
+    return;
+  }
   const parsed = schema.safeParse({
     ...values,
     components: components.value.map((item) => ({
@@ -421,7 +557,10 @@ const submit = handleSubmit(async (values) => {
   }
   saving.value = true;
   try {
-    const input = toCreateDto(parsed.data);
+    const input = {
+      ...toCreateDto(parsed.data),
+      ...(processApplied.value ? { processCard: processDraft.value } : {}),
+    };
     if (props.mode === "edit") {
       if (!props.preparation) {
         saveError.value = "Не удалось загрузить заготовку для редактирования.";
@@ -434,19 +573,16 @@ const submit = handleSubmit(async (values) => {
         return;
       }
       reset();
-      emit("update:visible", false);
       emit("updated", result.preparation.id);
+      emit("update:visible", false);
       return;
     }
     const created = await createPreparation(input);
     reset();
     emit("update:visible", false);
     emit("created", created.id);
-  } catch {
-    saveError.value =
-      props.mode === "edit"
-        ? "Не удалось сохранить заготовку. Проверьте введённые данные и попробуйте ещё раз."
-        : "Не удалось создать заготовку. Проверьте введённые данные и попробуйте ещё раз.";
+  } catch (error) {
+    saveError.value = preparationSaveError(error, props.mode === "edit");
   } finally {
     saving.value = false;
   }
@@ -465,14 +601,24 @@ async function confirmImpact(): Promise<void> {
       return;
     }
     reset();
-    emit("update:visible", false);
     emit("updated", result.preparation.id);
-  } catch {
+    emit("update:visible", false);
+  } catch (error) {
     clearImpact();
-    saveError.value = "Не удалось сохранить заготовку. Попробуйте ещё раз.";
+    saveError.value = preparationSaveError(error, true);
   } finally {
     saving.value = false;
   }
+}
+
+function preparationSaveError(error: unknown, editing: boolean): string {
+  if (error instanceof ApiRequestError && error.message) {
+    return error.requestId ? `${error.message} Код запроса: ${error.requestId}.` : error.message;
+  }
+  if (error instanceof Error && error.message) return error.message;
+  return editing
+    ? "Не удалось сохранить заготовку. Попробуйте ещё раз."
+    : "Не удалось создать заготовку. Попробуйте ещё раз.";
 }
 function clearImpact(): void {
   impact.value = null;

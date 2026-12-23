@@ -1,3 +1,4 @@
+import { ProcessCardDraftDto } from "./process-card.dto.js";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import {
   ArrayMaxSize,
@@ -129,6 +130,12 @@ export class ProductOutputDto {
 }
 
 export class CreateCompositeProductDto {
+  @ApiPropertyOptional({ type: ProcessCardDraftDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ProcessCardDraftDto)
+  processCard?: ProcessCardDraftDto;
+
   @ApiPropertyOptional({ enum: productWorkflowStatuses, default: "IN_DEVELOPMENT" })
   @IsOptional()
   @IsIn(productWorkflowStatuses)

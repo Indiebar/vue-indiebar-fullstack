@@ -6,11 +6,13 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { CocktailGarnishSelectionDto } from './cocktailGarnishSelectionDto';
+import type { ProcessCardDraftDto } from './processCardDraftDto';
 import type { ProductComponentDto } from './productComponentDto';
 import type { ProductOutputDto } from './productOutputDto';
 import type { UpdateCocktailDtoWorkflowStatus } from './updateCocktailDtoWorkflowStatus';
 
 export interface UpdateCocktailDto {
+  processCard?: ProcessCardDraftDto;
   workflowStatus?: UpdateCocktailDtoWorkflowStatus;
   /** @maxLength 160 */
   name: string;

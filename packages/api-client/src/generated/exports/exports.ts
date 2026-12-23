@@ -32,9 +32,136 @@ import type {
 
 import type {
   CreateProductExportDto,
+  ExportsControllerProcessCardPdfParams,
   ProductExportDownloadResponseDto,
   ProductExportResponseDto
 } from '../models';
+
+
+
+
+
+export type exportsControllerProcessCardPdfResponse200 = {
+  data: void
+  status: 200
+}
+
+export type exportsControllerProcessCardPdfResponse404 = {
+  data: void
+  status: 404
+}
+
+export type exportsControllerProcessCardPdfResponseSuccess = (exportsControllerProcessCardPdfResponse200) & {
+  headers: Headers;
+};
+export type exportsControllerProcessCardPdfResponseError = (exportsControllerProcessCardPdfResponse404) & {
+  headers: Headers;
+};
+
+export type exportsControllerProcessCardPdfResponse = (exportsControllerProcessCardPdfResponseSuccess | exportsControllerProcessCardPdfResponseError)
+
+export const getExportsControllerProcessCardPdfUrl = (companyId: unknown,
+    venueId: unknown,
+    productId: string,
+    params?: ExportsControllerProcessCardPdfParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/organizations/companies/${companyId}/venues/${venueId}/exports/products/${productId}/process-card/pdf?${stringifiedParams}` : `/api/v1/organizations/companies/${companyId}/venues/${venueId}/exports/products/${productId}/process-card/pdf`
+}
+
+/**
+ * @summary Скачать технологическую карту в PDF
+ */
+export const exportsControllerProcessCardPdf = async (companyId: unknown,
+    venueId: unknown,
+    productId: string,
+    params?: ExportsControllerProcessCardPdfParams, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<exportsControllerProcessCardPdfResponse> => {
+
+  const res = await (fetchFn ?? fetch)(getExportsControllerProcessCardPdfUrl(companyId,venueId,productId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: exportsControllerProcessCardPdfResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as exportsControllerProcessCardPdfResponse
+}
+
+
+
+
+
+export const getExportsControllerProcessCardPdfQueryKey = (companyId: MaybeRefOrGetter<unknown>,
+    venueId: MaybeRefOrGetter<unknown>,
+    productId: MaybeRefOrGetter<string>,
+    params?: MaybeRefOrGetter<ExportsControllerProcessCardPdfParams>,) => {
+    return [
+    'api','v1','organizations','companies',companyId,'venues',venueId,'exports','products',productId,'process-card','pdf', ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getExportsControllerProcessCardPdfQueryOptions = <TData = Awaited<ReturnType<typeof exportsControllerProcessCardPdf>>, TError = void>(companyId: MaybeRefOrGetter<unknown>,
+    venueId: MaybeRefOrGetter<unknown>,
+    productId: MaybeRefOrGetter<string>,
+    params?: MaybeRefOrGetter<ExportsControllerProcessCardPdfParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportsControllerProcessCardPdf>>, TError, TData>>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?? {};
+
+  const queryKey =  getExportsControllerProcessCardPdfQueryKey(companyId,venueId,productId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof exportsControllerProcessCardPdf>>> = ({ signal }) => exportsControllerProcessCardPdf(toValue(companyId),toValue(venueId),toValue(productId),toValue(params), { signal, ...fetchOptions }, fetcherFn);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: computed(() => toValue(companyId) !== null && toValue(companyId) !== undefined && toValue(venueId) !== null && toValue(venueId) !== undefined && toValue(productId) !== null && toValue(productId) !== undefined), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof exportsControllerProcessCardPdf>>, TError, TData>
+}
+
+export type ExportsControllerProcessCardPdfQueryResult = NonNullable<Awaited<ReturnType<typeof exportsControllerProcessCardPdf>>>
+export type ExportsControllerProcessCardPdfQueryError = void
+
+
+/**
+ * @summary Скачать технологическую карту в PDF
+ */
+
+export function useExportsControllerProcessCardPdf<TData = Awaited<ReturnType<typeof exportsControllerProcessCardPdf>>, TError = void>(
+ companyId: MaybeRefOrGetter<unknown>,
+    venueId: MaybeRefOrGetter<unknown>,
+    productId: MaybeRefOrGetter<string>,
+    params?: MaybeRefOrGetter<ExportsControllerProcessCardPdfParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportsControllerProcessCardPdf>>, TError, TData>>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+ , queryClient?: QueryClient
+ ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getExportsControllerProcessCardPdfQueryOptions(companyId,venueId,productId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>;
+
+  return query;
+}
+
 
 
 

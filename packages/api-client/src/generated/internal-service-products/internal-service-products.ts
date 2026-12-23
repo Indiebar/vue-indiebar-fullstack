@@ -44,6 +44,7 @@ import type {
   InternalServiceProductsControllerSearchParams,
   LocalIngredientCardResponseDto,
   PreparationCategoryResponseDto,
+  ProcessCardDraftDto,
   ProductCreatedDto,
   UpdateCocktailDto,
   UpdateGarnishDto,
@@ -2213,4 +2214,329 @@ const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = opt
         TContext
       > => {
       return useMutation(getInternalServiceProductsControllerUpdateIngredientMutationOptions(options), queryClient);
+    }
+    export type internalServiceProductsControllerGetProcessCardResponse200 = {
+  data: void
+  status: 200
+}
+
+export type internalServiceProductsControllerGetProcessCardResponseSuccess = (internalServiceProductsControllerGetProcessCardResponse200) & {
+  headers: Headers;
+};
+;
+
+export type internalServiceProductsControllerGetProcessCardResponse = (internalServiceProductsControllerGetProcessCardResponseSuccess)
+
+export const getInternalServiceProductsControllerGetProcessCardUrl = (serviceSessionId: unknown,
+    companyId: unknown,
+    venueId: unknown,
+    productId: string,) => {
+
+
+
+
+  return `/api/v1/internal/service-sessions/${serviceSessionId}/companies/${companyId}/venues/${venueId}/products/${productId}/process-card`
+}
+
+/**
+ * @summary Получить технологическую карту в служебной области
+ */
+export const internalServiceProductsControllerGetProcessCard = async (serviceSessionId: unknown,
+    companyId: unknown,
+    venueId: unknown,
+    productId: string, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<internalServiceProductsControllerGetProcessCardResponse> => {
+
+  const res = await (fetchFn ?? fetch)(getInternalServiceProductsControllerGetProcessCardUrl(serviceSessionId,companyId,venueId,productId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: internalServiceProductsControllerGetProcessCardResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as internalServiceProductsControllerGetProcessCardResponse
+}
+
+
+
+
+
+export const getInternalServiceProductsControllerGetProcessCardQueryKey = (serviceSessionId: MaybeRefOrGetter<unknown>,
+    companyId: MaybeRefOrGetter<unknown>,
+    venueId: MaybeRefOrGetter<unknown>,
+    productId: MaybeRefOrGetter<string>,) => {
+    return [
+    'api','v1','internal','service-sessions',serviceSessionId,'companies',companyId,'venues',venueId,'products',productId,'process-card'
+    ] as const;
+    }
+
+
+export const getInternalServiceProductsControllerGetProcessCardQueryOptions = <TData = Awaited<ReturnType<typeof internalServiceProductsControllerGetProcessCard>>, TError = unknown>(serviceSessionId: MaybeRefOrGetter<unknown>,
+    companyId: MaybeRefOrGetter<unknown>,
+    venueId: MaybeRefOrGetter<unknown>,
+    productId: MaybeRefOrGetter<string>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof internalServiceProductsControllerGetProcessCard>>, TError, TData>>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?? {};
+
+  const queryKey =  getInternalServiceProductsControllerGetProcessCardQueryKey(serviceSessionId,companyId,venueId,productId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof internalServiceProductsControllerGetProcessCard>>> = ({ signal }) => internalServiceProductsControllerGetProcessCard(toValue(serviceSessionId),toValue(companyId),toValue(venueId),toValue(productId), { signal, ...fetchOptions }, fetcherFn);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: computed(() => toValue(serviceSessionId) !== null && toValue(serviceSessionId) !== undefined && toValue(companyId) !== null && toValue(companyId) !== undefined && toValue(venueId) !== null && toValue(venueId) !== undefined && toValue(productId) !== null && toValue(productId) !== undefined), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof internalServiceProductsControllerGetProcessCard>>, TError, TData>
+}
+
+export type InternalServiceProductsControllerGetProcessCardQueryResult = NonNullable<Awaited<ReturnType<typeof internalServiceProductsControllerGetProcessCard>>>
+export type InternalServiceProductsControllerGetProcessCardQueryError = unknown
+
+
+/**
+ * @summary Получить технологическую карту в служебной области
+ */
+
+export function useInternalServiceProductsControllerGetProcessCard<TData = Awaited<ReturnType<typeof internalServiceProductsControllerGetProcessCard>>, TError = unknown>(
+ serviceSessionId: MaybeRefOrGetter<unknown>,
+    companyId: MaybeRefOrGetter<unknown>,
+    venueId: MaybeRefOrGetter<unknown>,
+    productId: MaybeRefOrGetter<string>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof internalServiceProductsControllerGetProcessCard>>, TError, TData>>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+ , queryClient?: QueryClient
+ ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getInternalServiceProductsControllerGetProcessCardQueryOptions(serviceSessionId,companyId,venueId,productId,options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>;
+
+  return query;
+}
+
+
+
+
+
+
+export type internalServiceProductsControllerSaveProcessCardResponse200 = {
+  data: void
+  status: 200
+}
+
+export type internalServiceProductsControllerSaveProcessCardResponseSuccess = (internalServiceProductsControllerSaveProcessCardResponse200) & {
+  headers: Headers;
+};
+;
+
+export type internalServiceProductsControllerSaveProcessCardResponse = (internalServiceProductsControllerSaveProcessCardResponseSuccess)
+
+export const getInternalServiceProductsControllerSaveProcessCardUrl = (serviceSessionId: unknown,
+    companyId: unknown,
+    venueId: unknown,
+    productId: string,) => {
+
+
+
+
+  return `/api/v1/internal/service-sessions/${serviceSessionId}/companies/${companyId}/venues/${venueId}/products/${productId}/process-card`
+}
+
+/**
+ * @summary Сохранить технологическую карту в служебной области
+ */
+export const internalServiceProductsControllerSaveProcessCard = async (serviceSessionId: unknown,
+    companyId: unknown,
+    venueId: unknown,
+    productId: string,
+    processCardDraftDto: ProcessCardDraftDto, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<internalServiceProductsControllerSaveProcessCardResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+const res = await (fetchFn ?? fetch)(getInternalServiceProductsControllerSaveProcessCardUrl(serviceSessionId,companyId,venueId,productId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(processCardDraftDto)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: internalServiceProductsControllerSaveProcessCardResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as internalServiceProductsControllerSaveProcessCardResponse
+}
+
+
+
+
+
+export const getInternalServiceProductsControllerSaveProcessCardMutationKey = () => ['internalServiceProductsControllerSaveProcessCard'] as const;
+
+export const getInternalServiceProductsControllerSaveProcessCardMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof internalServiceProductsControllerSaveProcessCard>>, TError,InternalServiceProductsControllerSaveProcessCardMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+): UseMutationOptions<Awaited<ReturnType<typeof internalServiceProductsControllerSaveProcessCard>>, TError,InternalServiceProductsControllerSaveProcessCardMutationVariables, TContext> => {
+
+const mutationKey = getInternalServiceProductsControllerSaveProcessCardMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof internalServiceProductsControllerSaveProcessCard>>, InternalServiceProductsControllerSaveProcessCardMutationVariables> = (props) => {
+          const {serviceSessionId,companyId,venueId,productId,data} = props ?? {};
+
+          return  internalServiceProductsControllerSaveProcessCard(serviceSessionId,companyId,venueId,productId,data,fetchOptions, fetcherFn)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type InternalServiceProductsControllerSaveProcessCardMutationResult = NonNullable<Awaited<ReturnType<typeof internalServiceProductsControllerSaveProcessCard>>>
+    export type InternalServiceProductsControllerSaveProcessCardMutationBody = ProcessCardDraftDto
+    export type InternalServiceProductsControllerSaveProcessCardMutationError = unknown
+    export type InternalServiceProductsControllerSaveProcessCardMutationVariables = {serviceSessionId: unknown;companyId: unknown;venueId: unknown;productId: string;data: ProcessCardDraftDto}
+
+    /**
+ * @summary Сохранить технологическую карту в служебной области
+ */
+export const useInternalServiceProductsControllerSaveProcessCard = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof internalServiceProductsControllerSaveProcessCard>>, TError,InternalServiceProductsControllerSaveProcessCardMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+ , queryClient?: QueryClient): UseMutationReturnType<
+        Awaited<ReturnType<typeof internalServiceProductsControllerSaveProcessCard>>,
+        TError,
+        InternalServiceProductsControllerSaveProcessCardMutationVariables,
+        TContext
+      > => {
+      return useMutation(getInternalServiceProductsControllerSaveProcessCardMutationOptions(options), queryClient);
+    }
+    export type internalServiceProductsControllerAcknowledgeProcessReviewResponse200 = {
+  data: void
+  status: 200
+}
+
+export type internalServiceProductsControllerAcknowledgeProcessReviewResponseSuccess = (internalServiceProductsControllerAcknowledgeProcessReviewResponse200) & {
+  headers: Headers;
+};
+;
+
+export type internalServiceProductsControllerAcknowledgeProcessReviewResponse = (internalServiceProductsControllerAcknowledgeProcessReviewResponseSuccess)
+
+export const getInternalServiceProductsControllerAcknowledgeProcessReviewUrl = (serviceSessionId: unknown,
+    companyId: unknown,
+    venueId: unknown,
+    productId: string,
+    origin: string,) => {
+
+
+
+
+  return `/api/v1/internal/service-sessions/${serviceSessionId}/companies/${companyId}/venues/${venueId}/products/${productId}/process-card/review/${origin}`
+}
+
+/**
+ * @summary Подтвердить проверку карты в служебной области
+ */
+export const internalServiceProductsControllerAcknowledgeProcessReview = async (serviceSessionId: unknown,
+    companyId: unknown,
+    venueId: unknown,
+    productId: string,
+    origin: string, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<internalServiceProductsControllerAcknowledgeProcessReviewResponse> => {
+
+  const res = await (fetchFn ?? fetch)(getInternalServiceProductsControllerAcknowledgeProcessReviewUrl(serviceSessionId,companyId,venueId,productId,origin),
+  {
+    ...options,
+    method: 'PATCH'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: internalServiceProductsControllerAcknowledgeProcessReviewResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as internalServiceProductsControllerAcknowledgeProcessReviewResponse
+}
+
+
+
+
+
+export const getInternalServiceProductsControllerAcknowledgeProcessReviewMutationKey = () => ['internalServiceProductsControllerAcknowledgeProcessReview'] as const;
+
+export const getInternalServiceProductsControllerAcknowledgeProcessReviewMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof internalServiceProductsControllerAcknowledgeProcessReview>>, TError,InternalServiceProductsControllerAcknowledgeProcessReviewMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+): UseMutationOptions<Awaited<ReturnType<typeof internalServiceProductsControllerAcknowledgeProcessReview>>, TError,InternalServiceProductsControllerAcknowledgeProcessReviewMutationVariables, TContext> => {
+
+const mutationKey = getInternalServiceProductsControllerAcknowledgeProcessReviewMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof internalServiceProductsControllerAcknowledgeProcessReview>>, InternalServiceProductsControllerAcknowledgeProcessReviewMutationVariables> = (props) => {
+          const {serviceSessionId,companyId,venueId,productId,origin} = props ?? {};
+
+          return  internalServiceProductsControllerAcknowledgeProcessReview(serviceSessionId,companyId,venueId,productId,origin,fetchOptions, fetcherFn)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type InternalServiceProductsControllerAcknowledgeProcessReviewMutationResult = NonNullable<Awaited<ReturnType<typeof internalServiceProductsControllerAcknowledgeProcessReview>>>
+
+    export type InternalServiceProductsControllerAcknowledgeProcessReviewMutationError = unknown
+    export type InternalServiceProductsControllerAcknowledgeProcessReviewMutationVariables = {serviceSessionId: unknown;companyId: unknown;venueId: unknown;productId: string;origin: string}
+
+    /**
+ * @summary Подтвердить проверку карты в служебной области
+ */
+export const useInternalServiceProductsControllerAcknowledgeProcessReview = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof internalServiceProductsControllerAcknowledgeProcessReview>>, TError,InternalServiceProductsControllerAcknowledgeProcessReviewMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+ , queryClient?: QueryClient): UseMutationReturnType<
+        Awaited<ReturnType<typeof internalServiceProductsControllerAcknowledgeProcessReview>>,
+        TError,
+        InternalServiceProductsControllerAcknowledgeProcessReviewMutationVariables,
+        TContext
+      > => {
+      return useMutation(getInternalServiceProductsControllerAcknowledgeProcessReviewMutationOptions(options), queryClient);
     }

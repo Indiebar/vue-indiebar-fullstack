@@ -9,3 +9,5 @@ export {
   ProductExportDownloadResponseDto,
 } from "./export.dto.js";
 export type { ClosureExportKind, ExportKind, ExportParameters, ExportState } from "./export.dto.js";
+
+export { ExportRendererService } from "./export-renderer.service.js";

@@ -7,10 +7,12 @@
  */
 import type { CocktailGarnishSelectionDto } from './cocktailGarnishSelectionDto';
 import type { CreateCocktailDtoWorkflowStatus } from './createCocktailDtoWorkflowStatus';
+import type { ProcessCardDraftDto } from './processCardDraftDto';
 import type { ProductComponentDto } from './productComponentDto';
 import type { ProductOutputDto } from './productOutputDto';
 
 export interface CreateCocktailDto {
+  processCard?: ProcessCardDraftDto;
   workflowStatus?: CreateCocktailDtoWorkflowStatus;
   /** @maxLength 160 */
   name: string;

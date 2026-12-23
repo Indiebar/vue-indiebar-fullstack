@@ -67,6 +67,7 @@ import type {
   PreparationCategoryResponseDto,
   PreparationImpactResponseDto,
   PreparationListResponseDto,
+  ProcessCardDraftDto,
   ProductCreatedDto,
   ProductReferencesResponseDto,
   ProductSearchItemResponseDto,
@@ -3621,6 +3622,343 @@ export const useProductsControllerUpdateLocalIngredientName = <TError = void,
         TContext
       > => {
       return useMutation(getProductsControllerUpdateLocalIngredientNameMutationOptions(options), queryClient);
+    }
+    export type productsControllerGetProcessCardResponse200 = {
+  data: void
+  status: 200
+}
+
+export type productsControllerGetProcessCardResponse404 = {
+  data: void
+  status: 404
+}
+
+export type productsControllerGetProcessCardResponseSuccess = (productsControllerGetProcessCardResponse200) & {
+  headers: Headers;
+};
+export type productsControllerGetProcessCardResponseError = (productsControllerGetProcessCardResponse404) & {
+  headers: Headers;
+};
+
+export type productsControllerGetProcessCardResponse = (productsControllerGetProcessCardResponseSuccess | productsControllerGetProcessCardResponseError)
+
+export const getProductsControllerGetProcessCardUrl = (companyId: string,
+    venueId: string,
+    productId: string,) => {
+
+
+
+
+  return `/api/v1/organizations/companies/${companyId}/venues/${venueId}/products/${productId}/process-card`
+}
+
+/**
+ * @summary Получить подробную технологическую карту
+ */
+export const productsControllerGetProcessCard = async (companyId: string,
+    venueId: string,
+    productId: string, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<productsControllerGetProcessCardResponse> => {
+
+  const res = await (fetchFn ?? fetch)(getProductsControllerGetProcessCardUrl(companyId,venueId,productId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: productsControllerGetProcessCardResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as productsControllerGetProcessCardResponse
+}
+
+
+
+
+
+export const getProductsControllerGetProcessCardQueryKey = (companyId: MaybeRefOrGetter<string>,
+    venueId: MaybeRefOrGetter<string>,
+    productId: MaybeRefOrGetter<string>,) => {
+    return [
+    'api','v1','organizations','companies',companyId,'venues',venueId,'products',productId,'process-card'
+    ] as const;
+    }
+
+
+export const getProductsControllerGetProcessCardQueryOptions = <TData = Awaited<ReturnType<typeof productsControllerGetProcessCard>>, TError = void>(companyId: MaybeRefOrGetter<string>,
+    venueId: MaybeRefOrGetter<string>,
+    productId: MaybeRefOrGetter<string>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productsControllerGetProcessCard>>, TError, TData>>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?? {};
+
+  const queryKey =  getProductsControllerGetProcessCardQueryKey(companyId,venueId,productId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof productsControllerGetProcessCard>>> = ({ signal }) => productsControllerGetProcessCard(toValue(companyId),toValue(venueId),toValue(productId), { signal, ...fetchOptions }, fetcherFn);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: computed(() => toValue(companyId) !== null && toValue(companyId) !== undefined && toValue(venueId) !== null && toValue(venueId) !== undefined && toValue(productId) !== null && toValue(productId) !== undefined), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof productsControllerGetProcessCard>>, TError, TData>
+}
+
+export type ProductsControllerGetProcessCardQueryResult = NonNullable<Awaited<ReturnType<typeof productsControllerGetProcessCard>>>
+export type ProductsControllerGetProcessCardQueryError = void
+
+
+/**
+ * @summary Получить подробную технологическую карту
+ */
+
+export function useProductsControllerGetProcessCard<TData = Awaited<ReturnType<typeof productsControllerGetProcessCard>>, TError = void>(
+ companyId: MaybeRefOrGetter<string>,
+    venueId: MaybeRefOrGetter<string>,
+    productId: MaybeRefOrGetter<string>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof productsControllerGetProcessCard>>, TError, TData>>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+ , queryClient?: QueryClient
+ ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getProductsControllerGetProcessCardQueryOptions(companyId,venueId,productId,options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>;
+
+  return query;
+}
+
+
+
+
+
+
+export type productsControllerSaveProcessCardResponse200 = {
+  data: void
+  status: 200
+}
+
+export type productsControllerSaveProcessCardResponse404 = {
+  data: void
+  status: 404
+}
+
+export type productsControllerSaveProcessCardResponseSuccess = (productsControllerSaveProcessCardResponse200) & {
+  headers: Headers;
+};
+export type productsControllerSaveProcessCardResponseError = (productsControllerSaveProcessCardResponse404) & {
+  headers: Headers;
+};
+
+export type productsControllerSaveProcessCardResponse = (productsControllerSaveProcessCardResponseSuccess | productsControllerSaveProcessCardResponseError)
+
+export const getProductsControllerSaveProcessCardUrl = (companyId: string,
+    venueId: string,
+    productId: string,) => {
+
+
+
+
+  return `/api/v1/organizations/companies/${companyId}/venues/${venueId}/products/${productId}/process-card`
+}
+
+/**
+ * @summary Сохранить черновик технологической карты
+ */
+export const productsControllerSaveProcessCard = async (companyId: string,
+    venueId: string,
+    productId: string,
+    processCardDraftDto: ProcessCardDraftDto, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<productsControllerSaveProcessCardResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+const res = await (fetchFn ?? fetch)(getProductsControllerSaveProcessCardUrl(companyId,venueId,productId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(processCardDraftDto)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: productsControllerSaveProcessCardResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as productsControllerSaveProcessCardResponse
+}
+
+
+
+
+
+export const getProductsControllerSaveProcessCardMutationKey = () => ['productsControllerSaveProcessCard'] as const;
+
+export const getProductsControllerSaveProcessCardMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productsControllerSaveProcessCard>>, TError,ProductsControllerSaveProcessCardMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+): UseMutationOptions<Awaited<ReturnType<typeof productsControllerSaveProcessCard>>, TError,ProductsControllerSaveProcessCardMutationVariables, TContext> => {
+
+const mutationKey = getProductsControllerSaveProcessCardMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof productsControllerSaveProcessCard>>, ProductsControllerSaveProcessCardMutationVariables> = (props) => {
+          const {companyId,venueId,productId,data} = props ?? {};
+
+          return  productsControllerSaveProcessCard(companyId,venueId,productId,data,fetchOptions, fetcherFn)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ProductsControllerSaveProcessCardMutationResult = NonNullable<Awaited<ReturnType<typeof productsControllerSaveProcessCard>>>
+    export type ProductsControllerSaveProcessCardMutationBody = ProcessCardDraftDto
+    export type ProductsControllerSaveProcessCardMutationError = void
+    export type ProductsControllerSaveProcessCardMutationVariables = {companyId: string;venueId: string;productId: string;data: ProcessCardDraftDto}
+
+    /**
+ * @summary Сохранить черновик технологической карты
+ */
+export const useProductsControllerSaveProcessCard = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productsControllerSaveProcessCard>>, TError,ProductsControllerSaveProcessCardMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+ , queryClient?: QueryClient): UseMutationReturnType<
+        Awaited<ReturnType<typeof productsControllerSaveProcessCard>>,
+        TError,
+        ProductsControllerSaveProcessCardMutationVariables,
+        TContext
+      > => {
+      return useMutation(getProductsControllerSaveProcessCardMutationOptions(options), queryClient);
+    }
+    export type productsControllerAcknowledgeProcessReviewResponse200 = {
+  data: void
+  status: 200
+}
+
+export type productsControllerAcknowledgeProcessReviewResponse404 = {
+  data: void
+  status: 404
+}
+
+export type productsControllerAcknowledgeProcessReviewResponseSuccess = (productsControllerAcknowledgeProcessReviewResponse200) & {
+  headers: Headers;
+};
+export type productsControllerAcknowledgeProcessReviewResponseError = (productsControllerAcknowledgeProcessReviewResponse404) & {
+  headers: Headers;
+};
+
+export type productsControllerAcknowledgeProcessReviewResponse = (productsControllerAcknowledgeProcessReviewResponseSuccess | productsControllerAcknowledgeProcessReviewResponseError)
+
+export const getProductsControllerAcknowledgeProcessReviewUrl = (companyId: string,
+    venueId: string,
+    productId: string,
+    origin: string,) => {
+
+
+
+
+  return `/api/v1/organizations/companies/${companyId}/venues/${venueId}/products/${productId}/process-card/review/${origin}`
+}
+
+/**
+ * @summary Подтвердить проверку технологической карты
+ */
+export const productsControllerAcknowledgeProcessReview = async (companyId: string,
+    venueId: string,
+    productId: string,
+    origin: string, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<productsControllerAcknowledgeProcessReviewResponse> => {
+
+  const res = await (fetchFn ?? fetch)(getProductsControllerAcknowledgeProcessReviewUrl(companyId,venueId,productId,origin),
+  {
+    ...options,
+    method: 'PATCH'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: productsControllerAcknowledgeProcessReviewResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as productsControllerAcknowledgeProcessReviewResponse
+}
+
+
+
+
+
+export const getProductsControllerAcknowledgeProcessReviewMutationKey = () => ['productsControllerAcknowledgeProcessReview'] as const;
+
+export const getProductsControllerAcknowledgeProcessReviewMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productsControllerAcknowledgeProcessReview>>, TError,ProductsControllerAcknowledgeProcessReviewMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+): UseMutationOptions<Awaited<ReturnType<typeof productsControllerAcknowledgeProcessReview>>, TError,ProductsControllerAcknowledgeProcessReviewMutationVariables, TContext> => {
+
+const mutationKey = getProductsControllerAcknowledgeProcessReviewMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof productsControllerAcknowledgeProcessReview>>, ProductsControllerAcknowledgeProcessReviewMutationVariables> = (props) => {
+          const {companyId,venueId,productId,origin} = props ?? {};
+
+          return  productsControllerAcknowledgeProcessReview(companyId,venueId,productId,origin,fetchOptions, fetcherFn)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ProductsControllerAcknowledgeProcessReviewMutationResult = NonNullable<Awaited<ReturnType<typeof productsControllerAcknowledgeProcessReview>>>
+
+    export type ProductsControllerAcknowledgeProcessReviewMutationError = void
+    export type ProductsControllerAcknowledgeProcessReviewMutationVariables = {companyId: string;venueId: string;productId: string;origin: string}
+
+    /**
+ * @summary Подтвердить проверку технологической карты
+ */
+export const useProductsControllerAcknowledgeProcessReview = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productsControllerAcknowledgeProcessReview>>, TError,ProductsControllerAcknowledgeProcessReviewMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+ , queryClient?: QueryClient): UseMutationReturnType<
+        Awaited<ReturnType<typeof productsControllerAcknowledgeProcessReview>>,
+        TError,
+        ProductsControllerAcknowledgeProcessReviewMutationVariables,
+        TContext
+      > => {
+      return useMutation(getProductsControllerAcknowledgeProcessReviewMutationOptions(options), queryClient);
     }
     export type productsControllerCreateUnitResponse403 = {
   data: void

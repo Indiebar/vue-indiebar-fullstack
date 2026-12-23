@@ -3,7 +3,8 @@
     :visible="visible"
     dismissable
     position="right"
-    class="drawer-size-md"
+    class="drawer-size-md product-view-drawer"
+    :class="{ 'drawer-size-lg': showProcess }"
     :pt="{
       header: { class: '!items-start sm:!items-center' },
       title: { style: { fontSize: '1.25rem', fontWeight: '600' } },
@@ -43,7 +44,62 @@
     </AppMessage>
     <LoadingIndicator v-else-if="cocktailQuery.isLoading.value" />
     <article v-else-if="cocktail" class="flex min-h-0 flex-1 flex-col gap-3">
-      <div class="min-h-0 flex-1 overflow-y-auto">
+      <ProcessCardWarning
+        v-if="!showProcess"
+        :company-id="companyId"
+        :venue-id="venueId"
+        :product-id="cocktail.id"
+        :can-manage="canManage"
+      />
+      <SelectButton
+        :model-value="showProcess ? 'process' : 'card'"
+        :options="cardViewOptions"
+        option-label="label"
+        option-value="value"
+        size="small"
+        :allow-empty="false"
+        aria-label="Вид карточки"
+        class="self-start"
+        @update:model-value="showProcess = $event === 'process'"
+      />
+      <ProcessCardViewer
+        v-if="showProcess"
+        :company-id="companyId"
+        :venue-id="venueId"
+        :product-id="cocktail.id"
+        :can-manage="canManage"
+        :can-export="canExport"
+        :technology="cocktail.technology"
+        :garnishes="
+          cocktail.garnishes.map((item) => ({
+            name: item.name,
+            quantity: item.amount + ' ' + item.unit,
+          }))
+        "
+        :flow-ingredients="[
+          ...cocktail.components.map((item) => ({
+            id: item.productId,
+            name: item.name,
+            amount: String(item.amount),
+            unit: item.unit,
+          })),
+          ...cocktail.garnishes.map((item) => ({
+            id: item.id,
+            name: item.name,
+            amount: String(item.amount),
+            unit: item.unit,
+          })),
+        ]"
+        :ingredients="
+          cocktail.components.map((item) => ({
+            name: item.name,
+            quantity: item.amount + ' ' + item.unit,
+          }))
+        "
+        @edit="requestProcessEdit"
+        @back="showProcess = false"
+      />
+      <div v-if="!showProcess" class="min-h-0 flex-1 overflow-y-auto">
         <Card class="!border-0 !bg-transparent !shadow-none" :pt="cocktailCardPt">
           <template #content>
             <div class="flex flex-col gap-3">
@@ -73,7 +129,7 @@
                 </ul>
                 <div
                   v-if="cocktail.output"
-                  class="mt-2 flex items-center justify-between gap-4 border-t border-[var(--p-content-border-color)] pt-1.5 text-sm"
+                  class="flex items-center justify-between gap-4 border-t border-[var(--p-content-border-color)] pt-1.5 text-sm"
                 >
                   <span class="text-color-secondary">Фактический выход:</span>
                   <span class="whitespace-nowrap">
@@ -169,7 +225,12 @@
           </template>
         </Card>
       </div>
+    </article>
+    <template v-if="cocktail" #footer>
+      <div v-if="showProcess" :id="'process-card-footer-' + cocktail.id"></div>
       <ProductCardActions
+        v-if="!showProcess"
+        drawer-footer
         :company-id="companyId"
         :venue-id="venueId"
         :product-id="cocktail.id"
@@ -184,12 +245,14 @@
         @archived="emit('archived', cocktail.id)"
         @deleted="emit('deleted', $event)"
       />
-    </article>
+    </template>
   </AppDrawer>
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
+import ProcessCardWarning from "~/features/product-process/components/ProcessCardWarning.vue";
+import ProcessCardViewer from "~/features/product-process/components/ProcessCardViewer.vue";
 import type { Workspace } from "~/types/user-workspaces";
 import { useCocktails, type CocktailCardResponseDto } from "../composables/useCocktails";
 import ProductCardActions from "~/features/products/components/ProductCardActions.vue";
@@ -202,11 +265,23 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{
   "update:visible": [visible: boolean];
+  "edit-process": [id: string];
   edit: [cocktailId: string];
   "edit-product": [cocktail: CocktailCardResponseDto];
   archived: [cocktailId: string];
   deleted: [cocktailId: string];
 }>();
+const cardViewOptions = [
+  { label: "Стационная карта", value: "card" },
+  { label: "Технологическая карта", value: "process" },
+];
+const showProcess = ref(false);
+watch(
+  () => [props.visible, props.cocktailId],
+  () => {
+    showProcess.value = false;
+  },
+);
 const companyId = computed(() => props.workspace.company.id);
 const venueId = computed(() => props.workspace.venue.id);
 const { cocktailQuery: createCocktailQuery } = useCocktails(companyId, venueId);
@@ -231,6 +306,9 @@ const cocktailCardPt = {
 };
 const sectionHeadingStyle = { backgroundColor: "var(--p-surface-50)" };
 
+function requestProcessEdit(): void {
+  if (cocktail.value) emit("edit-process", cocktail.value.id);
+}
 function requestEdit(): void {
   if (!cocktail.value) return;
   emit("edit-product", cocktail.value);

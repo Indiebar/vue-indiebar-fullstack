@@ -1,7 +1,8 @@
 <template>
   <div
     v-if="hasActions"
-    class="mt-auto hidden w-full shrink-0 flex-nowrap gap-2 bg-surface-0 py-2 sm:flex"
+    class="mt-auto hidden w-full shrink-0 flex-nowrap gap-2 bg-surface-0 sm:flex"
+    :class="drawerFooter ? '' : 'py-2'"
   >
     <Button
       v-if="canManage"
@@ -34,7 +35,8 @@
   </div>
   <div
     v-if="hasActions"
-    class="mt-auto flex w-full shrink-0 justify-end bg-surface-0 py-2 sm:hidden"
+    class="mt-auto flex w-full shrink-0 justify-end bg-surface-0 sm:hidden"
+    :class="drawerFooter ? '' : 'py-2'"
   >
     <Button
       :icon="popoverVisible ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
@@ -134,6 +136,7 @@ import ExportActionButton from "~/features/exports/components/ExportActionButton
 import { venueRouteFromParams } from "~/utils/workspace-route";
 
 const props = defineProps<{
+  drawerFooter?: boolean;
   companyId: string;
   venueId: string;
   productId: string;

@@ -86,7 +86,7 @@
                 </ul>
                 <div
                   v-if="product.output"
-                  class="mt-2 flex items-center justify-between gap-4 border-t border-[var(--p-content-border-color)] pt-1.5 text-sm"
+                  class="flex items-center justify-between gap-4 border-t border-[var(--p-content-border-color)] pt-1.5 text-sm"
                 >
                   <span class="text-color-secondary">Фактический выход:</span>
                   <span class="whitespace-nowrap">

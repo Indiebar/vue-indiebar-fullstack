@@ -67,6 +67,7 @@ model Product {
   createdBy                                                          User?                  @relation("ProductCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
   updatedBy                                                          User?                  @relation("ProductUpdatedBy", fields: [updatedByUserId], references: [id], onDelete: SetNull)
   outputUnit                                                         Unit?                  @relation("ProductOutputUnit", fields: [outputUnitId], references: [id], onDelete: Restrict)
+  processCard                                                        ProductProcessCard?
   ingredient                                                         IngredientDetails?
   preparation                                                        PreparationDetails?
   cocktail                                                           CocktailDetails?
@@ -285,4 +286,14 @@ model CatalogMatchRequest {
 
   @@index([status, processedAt], map: "catalog_match_requests_status_processed_idx")
   @@map("catalog_match_requests")
+}
+
+model ProductProcessCard {
+  productId String @id @db.Uuid
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  draft Json
+  stale Boolean @default(false)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  @@map("product_process_cards")
 }

@@ -16,9 +16,11 @@ export function requestApi<T>(result: Promise<ApiResponse>): Promise<T>;
 export async function requestApi<T>(result: Promise<ApiResponse>): Promise<T> {
   const response = await result;
   if (response.status < 200 || response.status >= 300) {
-    const problem = response.data as ApiError;
+    const problem = (
+      response.data && typeof response.data === "object" ? response.data : {}
+    ) as ApiError;
     throw new ApiRequestError(
-      problem.detail ?? problem.message ?? "Не удалось выполнить запрос. Попробуйте ещё раз.",
+      problem.detail ?? problem.message ?? `Ошибка запроса (HTTP ${response.status}).`,
       response.status,
       problem.code,
       problem.requestId,

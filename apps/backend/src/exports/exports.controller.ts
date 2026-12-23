@@ -1,15 +1,29 @@
-import { Controller, Get, Param, ParseUUIDPipe, Post, Body, UseGuards } from "@nestjs/common";
+import { ProductProcessCardService } from "@indiebar/backend-products";
+import {
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Body,
+  UseGuards,
+  Query,
+  StreamableFile,
+  BadRequestException,
+} from "@nestjs/common";
 import {
   ApiCreatedResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
+  ApiQuery,
   ApiTags,
 } from "@nestjs/swagger";
 import { CurrentUser, SessionGuard, type AuthenticatedUser } from "@indiebar/backend-identity";
 import {
   ExportService,
+  ExportRendererService,
   CreateProductExportDto,
   ProductExportResponseDto,
   ProductExportDownloadResponseDto,
@@ -29,7 +43,37 @@ import type { WorkspaceSummary } from "@indiebar/backend-organizations";
 @ApiParam({ name: "venueId", format: "uuid" })
 @ApiNotFoundResponse({ description: "Рабочее пространство или запрос выгрузки недоступны" })
 export class ExportsController {
-  constructor(private readonly exports: ExportService) {}
+  constructor(
+    private readonly exports: ExportService,
+    private readonly processCards: ProductProcessCardService,
+    private readonly renderer: ExportRendererService,
+  ) {}
+
+  @Get("products/:productId/process-card/pdf")
+  @ApiOperation({ summary: "Скачать технологическую карту в PDF" })
+  @ApiQuery({ name: "format", required: false, enum: ["classic", "detailed"] })
+  async processCardPdf(
+    @CurrentUser() user: AuthenticatedUser,
+    @CurrentWorkspace() workspace: WorkspaceSummary,
+    @Param("productId", new ParseUUIDPipe()) productId: string,
+    @Query("format") format?: string,
+  ) {
+    if (format !== undefined && format !== "classic" && format !== "detailed") {
+      throw new BadRequestException("Некорректный формат документа");
+    }
+    const content = await this.processCards.pdfContent(context(user, workspace), productId);
+    const buffer =
+      format === "classic"
+        ? await this.renderer.renderClassicProcessCard(content, {
+            company: workspace.company.name,
+            venue: workspace.venue.name,
+          })
+        : await this.renderer.renderProcessCard(content);
+    return new StreamableFile(buffer, {
+      type: "application/pdf",
+      disposition: `attachment; filename="process-card-${productId}.pdf"`,
+    });
+  }
 
   @Post("products/:productId/pdf")
   @ApiOperation({ summary: "Поставить в очередь PDF одной техкарты" })

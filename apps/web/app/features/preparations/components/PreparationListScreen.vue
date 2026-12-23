@@ -198,12 +198,13 @@
       </div>
     </section>
     <PreparationCardDrawer
-      v-if="selectedPreparationId && !editPreparationId"
-      :visible="Boolean(selectedPreparationId)"
+      v-if="selectedPreparationId"
+      :visible="Boolean(selectedPreparationId && !editPreparation)"
       :preparation-id="selectedPreparationId"
       :workspace="workspace"
       @update:visible="handleCardVisibilityChange"
       @edit="openPreparationForEdit"
+      @edit-process="openProcessForEdit"
       @archived="handlePreparationArchived"
       @deleted="handlePermanentDelete"
     />
@@ -221,6 +222,7 @@
       :company-id="companyId"
       :venue-id="venueId"
       :can-manage="canManage"
+      :initial-process="route.query.processEditor === '1'"
       mode="edit"
       :preparation="editPreparation"
       @updated="handlePreparationUpdated"
@@ -287,7 +289,7 @@ const editPreparationId = computed(() => (canManage.value ? requestedEditPrepara
 const editDrawerVisible = computed({
   get: () => Boolean(editPreparationId.value),
   set: (visible) => {
-    if (!visible) void closeEditDrawer();
+    if (!visible && !closingAfterSave.value) void closeEditDrawer();
   },
 });
 const editQuery = createPreparationQuery(() => editPreparationId.value);
@@ -407,18 +409,39 @@ async function handlePreparationArchived(): Promise<void> {
 function handlePreparationCreated(): void {
   void listQuery.refetch();
 }
-async function openPreparationForEdit(id: string): Promise<void> {
+async function openProcessForEdit(id: string): Promise<void> {
+  await openPreparationForEdit(id, true);
+}
+async function openPreparationForEdit(id: string, process = false): Promise<void> {
   if (!canManage.value) return;
   const query: LocationQueryRaw = { ...route.query, editPreparation: id };
-  if (props.preparationId) query.preparation = id;
+  if (process) {
+    delete query.preparation;
+    query.processEditor = "1";
+  } else {
+    if (props.preparationId) query.preparation = id;
+    delete query.processEditor;
+  }
   await navigateTo({ path: listPath.value, query });
 }
-function handlePreparationUpdated(): void {
+const closingAfterSave = ref(false);
+async function handlePreparationUpdated(id: string): Promise<void> {
+  closingAfterSave.value = true;
   void listQuery.refetch();
+  const query = { ...route.query };
+  delete query.editPreparation;
+  delete query.processEditor;
+  query.preparation = id;
+  try {
+    await navigateTo({ path: listPath.value, query });
+  } finally {
+    closingAfterSave.value = false;
+  }
 }
 async function closeEditDrawer(): Promise<void> {
   const query = { ...route.query };
   delete query.editPreparation;
+  delete query.processEditor;
   if (props.preparationId) query.preparation = props.preparationId;
   await navigateTo({ path: listPath.value, query });
 }

@@ -6,10 +6,12 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { CreatePreparationDtoWorkflowStatus } from './createPreparationDtoWorkflowStatus';
+import type { ProcessCardDraftDto } from './processCardDraftDto';
 import type { ProductComponentDto } from './productComponentDto';
 import type { ProductOutputDto } from './productOutputDto';
 
 export interface CreatePreparationDto {
+  processCard?: ProcessCardDraftDto;
   workflowStatus?: CreatePreparationDtoWorkflowStatus;
   /** @maxLength 160 */
   name: string;

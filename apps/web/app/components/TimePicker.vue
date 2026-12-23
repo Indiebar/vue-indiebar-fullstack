@@ -5,7 +5,7 @@
       :input-id="inputId"
       time-only
       hour-format="24"
-      :step-minute="5"
+      :step-minute="minuteStep"
       :manual-input="true"
       show-icon
       icon-display="input"
@@ -19,12 +19,18 @@
         <i class="pi pi-clock" @click="slotProps.clickCallback" />
       </template>
     </DatePicker>
-    <label :for="inputId" class="text-xs">Введите время</label>
+    <label :for="inputId" class="text-xs">{{ label }}</label>
   </FloatLabel>
 </template>
 
 <script setup lang="ts">
 const value = defineModel<Date | null>();
-defineProps<{ inputId: string; disabled?: boolean }>();
+withDefaults(
+  defineProps<{ inputId: string; disabled?: boolean; label?: string; minuteStep?: number }>(),
+  {
+    label: "Введите время",
+    minuteStep: 5,
+  },
+);
 const emit = defineEmits<{ show: [] }>();
 </script>

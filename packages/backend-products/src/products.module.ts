@@ -1,3 +1,4 @@
+import { ProductProcessCardService } from "./product-process-card.service.js";
 import { Module } from "@nestjs/common";
 import { OrganizationsModule } from "@indiebar/backend-organizations";
 import { ProductContextAccessModule } from "./product-context-access.module.js";
@@ -34,9 +35,15 @@ import { ProductCostCalculatorService } from "./cost-calculator/product-cost-cal
     CatalogManagementModule,
     CatalogCategoriesModule,
   ],
-  providers: [ProductsRepository, ProductsService, ProductCostCalculatorService],
+  providers: [
+    ProductsRepository,
+    ProductsService,
+    ProductCostCalculatorService,
+    ProductProcessCardService,
+  ],
   exports: [
     ProductsService,
+    ProductProcessCardService,
     ProductCostCalculatorService,
     ProductSearchModule,
     IngredientMatchingModule,

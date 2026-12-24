@@ -9944,6 +9944,162 @@
         ]
       }
     },
+    "/api/v1/organizations/companies/{companyId}/venues/{venueId}/checklists/{checklistId}/progress": {
+      "get": {
+        "operationId": "ChecklistsController_getProgress",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "checklistId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VenueChecklistProgressDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Получить личные отметки чек-листа",
+        "tags": [
+          "checklists"
+        ]
+      },
+      "patch": {
+        "operationId": "ChecklistsController_updateProgress",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "checklistId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateVenueChecklistProgressDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VenueChecklistProgressDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Изменить личные отметки пунктов чек-листа",
+        "tags": [
+          "checklists"
+        ]
+      },
+      "delete": {
+        "operationId": "ChecklistsController_resetProgress",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "checklistId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VenueChecklistProgressDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Сбросить личные отметки чек-листа",
+        "tags": [
+          "checklists"
+        ]
+      }
+    },
     "/api/v1/organizations/companies/{companyId}/venues/{venueId}/checklists/{checklistId}": {
       "patch": {
         "operationId": "ChecklistsController_update",
@@ -17153,6 +17309,23 @@
           "body"
         ]
       },
+      "VenueChecklistStepDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ]
+      },
       "VenueChecklistDto": {
         "type": "object",
         "properties": {
@@ -17168,7 +17341,7 @@
             "maxItems": 50,
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/VenueChecklistStepDto"
             }
           },
           "createdAt": {
@@ -17188,6 +17361,53 @@
           "updatedAt"
         ]
       },
+      "VenueChecklistProgressDto": {
+        "type": "object",
+        "properties": {
+          "completedStepIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "completedStepIds"
+        ]
+      },
+      "VenueChecklistStepChangeDto": {
+        "type": "object",
+        "properties": {
+          "stepId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "completed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "stepId",
+          "completed"
+        ]
+      },
+      "UpdateVenueChecklistProgressDto": {
+        "type": "object",
+        "properties": {
+          "changes": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VenueChecklistStepChangeDto"
+            }
+          }
+        },
+        "required": [
+          "changes"
+        ]
+      },
       "SaveVenueChecklistDto": {
         "type": "object",
         "properties": {
@@ -17201,8 +17421,7 @@
             "maxItems": 50,
             "type": "array",
             "items": {
-              "type": "string",
-              "maxLength": 1000
+              "$ref": "#/components/schemas/VenueChecklistStepDto"
             }
           }
         },

@@ -109,6 +109,7 @@ model User {
   venuePersonalReminders            VenuePersonalReminder[]
   venueAnnouncementsCreated         VenueAnnouncement[]            @relation("VenueAnnouncementAuthor")
   venueChecklistsCreated            VenueChecklist[]                @relation("VenueChecklistAuthor")
+  venueChecklistProgress             VenueChecklistProgress[]
   revokedSupportAccessGrants        SupportAccessGrant[]            @relation("SupportAccessGrantRevoker")
 
   @@index([status, deletionScheduledAt], map: "users_pending_deletion_idx")

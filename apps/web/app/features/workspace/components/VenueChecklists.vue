@@ -90,6 +90,9 @@
       v-if="viewDialogMounted"
       v-model:visible="viewDialogVisible"
       :checklist="selectedChecklist"
+      :company-id="companyId"
+      :venue-id="venueId"
+      :can-mark="canMark"
     />
     <VenueChecklistEditorDialog
       v-if="editorDialogMounted"
@@ -148,7 +151,12 @@ import { defineAsyncComponent, computed, ref, watch } from "vue";
 import type { SaveVenueChecklistDto, VenueChecklistDto } from "@indiebar/api-client";
 import { useVenueChecklists } from "~/features/workspace/composables/useVenueChecklists";
 
-const props = defineProps<{ companyId: string; venueId: string; canManage: boolean }>();
+const props = defineProps<{
+  companyId: string;
+  venueId: string;
+  canManage: boolean;
+  canMark: boolean;
+}>();
 const { checklistsQuery, createMutation, updateMutation, deleteMutation } = useVenueChecklists(
   () => props.companyId,
   () => props.venueId,

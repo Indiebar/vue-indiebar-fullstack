@@ -5,13 +5,14 @@
  * Служебный контракт API IndieBar
  * OpenAPI spec version: 1.0.0
  */
+import type { VenueChecklistStepDto } from './venueChecklistStepDto';
 
 export interface VenueChecklistDto {
   id: string;
   /** @maxLength 100 */
   title: string;
   /** @maxItems 50 */
-  steps: string[];
+  steps: VenueChecklistStepDto[];
   createdAt: string;
   updatedAt: string;
 }

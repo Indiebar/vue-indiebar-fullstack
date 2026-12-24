@@ -136,7 +136,7 @@ import { computed, nextTick, ref, watch } from "vue";
 import { VueDraggable } from "vue-draggable-plus";
 import type { SaveVenueChecklistDto, VenueChecklistDto } from "@indiebar/api-client";
 
-type ChecklistStepDraft = { id: number; text: string };
+type ChecklistStepDraft = { id: string; text: string };
 
 const props = defineProps<{
   visible: boolean;
@@ -154,10 +154,13 @@ const emit = defineEmits<{
 const targetSelectId = useId();
 const title = ref("");
 const steps = ref<ChecklistStepDraft[]>([]);
-let nextStepId = 0;
 const attempted = ref(false);
 const targetInvalid = ref(false);
-const normalizedSteps = computed(() => steps.value.map((step) => step.text.trim()).filter(Boolean));
+const normalizedSteps = computed(() =>
+  steps.value
+    .map((step) => ({ id: step.id, text: step.text.trim() }))
+    .filter((step) => Boolean(step.text)),
+);
 const titleInvalid = computed(
   () => attempted.value && (!title.value.trim() || title.value.trim().length > 100),
 );
@@ -184,8 +187,9 @@ watch(
       return;
     }
     title.value = checklist?.title ?? "";
-    nextStepId = 0;
-    steps.value = checklist?.steps.length ? checklist.steps.map(createStep) : [createStep("")];
+    steps.value = checklist?.steps.length
+      ? checklist.steps.map((step) => createStep(step.text, step.id))
+      : [createStep("")];
     attempted.value = false;
   },
   { immediate: true },
@@ -207,11 +211,11 @@ async function addStep(): Promise<void> {
   document.getElementById(`venue-checklist-step-${step.id}`)?.focus();
 }
 
-function createStep(text: string): ChecklistStepDraft {
-  return { id: nextStepId++, text };
+function createStep(text: string, id = crypto.randomUUID()): ChecklistStepDraft {
+  return { id, text };
 }
 
-function removeStep(stepId: number): void {
+function removeStep(stepId: string): void {
   steps.value = steps.value.filter((step) => step.id !== stepId);
 }
 </script>

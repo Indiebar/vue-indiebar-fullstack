@@ -32,7 +32,9 @@ import type {
 
 import type {
   SaveVenueChecklistDto,
-  VenueChecklistDto
+  UpdateVenueChecklistProgressDto,
+  VenueChecklistDto,
+  VenueChecklistProgressDto
 } from '../models';
 
 
@@ -249,6 +251,320 @@ export const useChecklistsControllerCreate = <TError = unknown,
         TContext
       > => {
       return useMutation(getChecklistsControllerCreateMutationOptions(options), queryClient);
+    }
+    export type checklistsControllerGetProgressResponse200 = {
+  data: VenueChecklistProgressDto
+  status: 200
+}
+
+export type checklistsControllerGetProgressResponseSuccess = (checklistsControllerGetProgressResponse200) & {
+  headers: Headers;
+};
+;
+
+export type checklistsControllerGetProgressResponse = (checklistsControllerGetProgressResponseSuccess)
+
+export const getChecklistsControllerGetProgressUrl = (companyId: string,
+    venueId: string,
+    checklistId: string,) => {
+
+
+
+
+  return `/api/v1/organizations/companies/${companyId}/venues/${venueId}/checklists/${checklistId}/progress`
+}
+
+/**
+ * @summary Получить личные отметки чек-листа
+ */
+export const checklistsControllerGetProgress = async (companyId: string,
+    venueId: string,
+    checklistId: string, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<checklistsControllerGetProgressResponse> => {
+
+  const res = await (fetchFn ?? fetch)(getChecklistsControllerGetProgressUrl(companyId,venueId,checklistId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: checklistsControllerGetProgressResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as checklistsControllerGetProgressResponse
+}
+
+
+
+
+
+export const getChecklistsControllerGetProgressQueryKey = (companyId: MaybeRefOrGetter<string>,
+    venueId: MaybeRefOrGetter<string>,
+    checklistId: MaybeRefOrGetter<string>,) => {
+    return [
+    'api','v1','organizations','companies',companyId,'venues',venueId,'checklists',checklistId,'progress'
+    ] as const;
+    }
+
+
+export const getChecklistsControllerGetProgressQueryOptions = <TData = Awaited<ReturnType<typeof checklistsControllerGetProgress>>, TError = unknown>(companyId: MaybeRefOrGetter<string>,
+    venueId: MaybeRefOrGetter<string>,
+    checklistId: MaybeRefOrGetter<string>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof checklistsControllerGetProgress>>, TError, TData>>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?? {};
+
+  const queryKey =  getChecklistsControllerGetProgressQueryKey(companyId,venueId,checklistId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof checklistsControllerGetProgress>>> = ({ signal }) => checklistsControllerGetProgress(toValue(companyId),toValue(venueId),toValue(checklistId), { signal, ...fetchOptions }, fetcherFn);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: computed(() => toValue(companyId) !== null && toValue(companyId) !== undefined && toValue(venueId) !== null && toValue(venueId) !== undefined && toValue(checklistId) !== null && toValue(checklistId) !== undefined), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof checklistsControllerGetProgress>>, TError, TData>
+}
+
+export type ChecklistsControllerGetProgressQueryResult = NonNullable<Awaited<ReturnType<typeof checklistsControllerGetProgress>>>
+export type ChecklistsControllerGetProgressQueryError = unknown
+
+
+/**
+ * @summary Получить личные отметки чек-листа
+ */
+
+export function useChecklistsControllerGetProgress<TData = Awaited<ReturnType<typeof checklistsControllerGetProgress>>, TError = unknown>(
+ companyId: MaybeRefOrGetter<string>,
+    venueId: MaybeRefOrGetter<string>,
+    checklistId: MaybeRefOrGetter<string>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof checklistsControllerGetProgress>>, TError, TData>>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+ , queryClient?: QueryClient
+ ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getChecklistsControllerGetProgressQueryOptions(companyId,venueId,checklistId,options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>;
+
+  return query;
+}
+
+
+
+
+
+
+export type checklistsControllerUpdateProgressResponse200 = {
+  data: VenueChecklistProgressDto
+  status: 200
+}
+
+export type checklistsControllerUpdateProgressResponseSuccess = (checklistsControllerUpdateProgressResponse200) & {
+  headers: Headers;
+};
+;
+
+export type checklistsControllerUpdateProgressResponse = (checklistsControllerUpdateProgressResponseSuccess)
+
+export const getChecklistsControllerUpdateProgressUrl = (companyId: string,
+    venueId: string,
+    checklistId: string,) => {
+
+
+
+
+  return `/api/v1/organizations/companies/${companyId}/venues/${venueId}/checklists/${checklistId}/progress`
+}
+
+/**
+ * @summary Изменить личные отметки пунктов чек-листа
+ */
+export const checklistsControllerUpdateProgress = async (companyId: string,
+    venueId: string,
+    checklistId: string,
+    updateVenueChecklistProgressDto: UpdateVenueChecklistProgressDto, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<checklistsControllerUpdateProgressResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+const res = await (fetchFn ?? fetch)(getChecklistsControllerUpdateProgressUrl(companyId,venueId,checklistId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(updateVenueChecklistProgressDto)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: checklistsControllerUpdateProgressResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as checklistsControllerUpdateProgressResponse
+}
+
+
+
+
+
+export const getChecklistsControllerUpdateProgressMutationKey = () => ['checklistsControllerUpdateProgress'] as const;
+
+export const getChecklistsControllerUpdateProgressMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checklistsControllerUpdateProgress>>, TError,ChecklistsControllerUpdateProgressMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+): UseMutationOptions<Awaited<ReturnType<typeof checklistsControllerUpdateProgress>>, TError,ChecklistsControllerUpdateProgressMutationVariables, TContext> => {
+
+const mutationKey = getChecklistsControllerUpdateProgressMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof checklistsControllerUpdateProgress>>, ChecklistsControllerUpdateProgressMutationVariables> = (props) => {
+          const {companyId,venueId,checklistId,data} = props ?? {};
+
+          return  checklistsControllerUpdateProgress(companyId,venueId,checklistId,data,fetchOptions, fetcherFn)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ChecklistsControllerUpdateProgressMutationResult = NonNullable<Awaited<ReturnType<typeof checklistsControllerUpdateProgress>>>
+    export type ChecklistsControllerUpdateProgressMutationBody = UpdateVenueChecklistProgressDto
+    export type ChecklistsControllerUpdateProgressMutationError = unknown
+    export type ChecklistsControllerUpdateProgressMutationVariables = {companyId: string;venueId: string;checklistId: string;data: UpdateVenueChecklistProgressDto}
+
+    /**
+ * @summary Изменить личные отметки пунктов чек-листа
+ */
+export const useChecklistsControllerUpdateProgress = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checklistsControllerUpdateProgress>>, TError,ChecklistsControllerUpdateProgressMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+ , queryClient?: QueryClient): UseMutationReturnType<
+        Awaited<ReturnType<typeof checklistsControllerUpdateProgress>>,
+        TError,
+        ChecklistsControllerUpdateProgressMutationVariables,
+        TContext
+      > => {
+      return useMutation(getChecklistsControllerUpdateProgressMutationOptions(options), queryClient);
+    }
+    export type checklistsControllerResetProgressResponse200 = {
+  data: VenueChecklistProgressDto
+  status: 200
+}
+
+export type checklistsControllerResetProgressResponseSuccess = (checklistsControllerResetProgressResponse200) & {
+  headers: Headers;
+};
+;
+
+export type checklistsControllerResetProgressResponse = (checklistsControllerResetProgressResponseSuccess)
+
+export const getChecklistsControllerResetProgressUrl = (companyId: string,
+    venueId: string,
+    checklistId: string,) => {
+
+
+
+
+  return `/api/v1/organizations/companies/${companyId}/venues/${venueId}/checklists/${checklistId}/progress`
+}
+
+/**
+ * @summary Сбросить личные отметки чек-листа
+ */
+export const checklistsControllerResetProgress = async (companyId: string,
+    venueId: string,
+    checklistId: string, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<checklistsControllerResetProgressResponse> => {
+
+  const res = await (fetchFn ?? fetch)(getChecklistsControllerResetProgressUrl(companyId,venueId,checklistId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: checklistsControllerResetProgressResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as checklistsControllerResetProgressResponse
+}
+
+
+
+
+
+export const getChecklistsControllerResetProgressMutationKey = () => ['checklistsControllerResetProgress'] as const;
+
+export const getChecklistsControllerResetProgressMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checklistsControllerResetProgress>>, TError,ChecklistsControllerResetProgressMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+): UseMutationOptions<Awaited<ReturnType<typeof checklistsControllerResetProgress>>, TError,ChecklistsControllerResetProgressMutationVariables, TContext> => {
+
+const mutationKey = getChecklistsControllerResetProgressMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof checklistsControllerResetProgress>>, ChecklistsControllerResetProgressMutationVariables> = (props) => {
+          const {companyId,venueId,checklistId} = props ?? {};
+
+          return  checklistsControllerResetProgress(companyId,venueId,checklistId,fetchOptions, fetcherFn)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ChecklistsControllerResetProgressMutationResult = NonNullable<Awaited<ReturnType<typeof checklistsControllerResetProgress>>>
+
+    export type ChecklistsControllerResetProgressMutationError = unknown
+    export type ChecklistsControllerResetProgressMutationVariables = {companyId: string;venueId: string;checklistId: string}
+
+    /**
+ * @summary Сбросить личные отметки чек-листа
+ */
+export const useChecklistsControllerResetProgress = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checklistsControllerResetProgress>>, TError,ChecklistsControllerResetProgressMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+ , queryClient?: QueryClient): UseMutationReturnType<
+        Awaited<ReturnType<typeof checklistsControllerResetProgress>>,
+        TError,
+        ChecklistsControllerResetProgressMutationVariables,
+        TContext
+      > => {
+      return useMutation(getChecklistsControllerResetProgressMutationOptions(options), queryClient);
     }
     export type checklistsControllerUpdateResponse200 = {
   data: VenueChecklistDto

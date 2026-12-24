@@ -28,6 +28,7 @@
             :company-id="workspace.company.id"
             :venue-id="workspace.venue.id"
             :can-manage="workspace.permissions.includes('manage_venue')"
+            :can-mark="workspace.role === 'bartender' || workspace.role === 'senior_bartender'"
           />
         </div>
         <div class="order-4 min-w-0 lg:order-none">

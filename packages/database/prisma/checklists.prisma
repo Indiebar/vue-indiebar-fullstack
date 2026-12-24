@@ -4,12 +4,26 @@ model VenueChecklist {
   venueId      String   @db.Uuid
   authorUserId String?  @db.Uuid
   title        String   @db.VarChar(100)
-  steps        String[]
+  steps        Json
   createdAt    DateTime @default(now()) @db.Timestamptz(6)
   updatedAt    DateTime @updatedAt @db.Timestamptz(6)
   venue        Venue    @relation(fields: [venueId, companyId], references: [id, companyId], onDelete: Cascade)
   author       User?    @relation("VenueChecklistAuthor", fields: [authorUserId], references: [id], onDelete: SetNull)
+  progress     VenueChecklistProgress[]
 
   @@index([companyId, venueId, createdAt], map: "venue_checklists_workspace_created_idx")
   @@map("venue_checklists")
+}
+
+model VenueChecklistProgress {
+  id               String        @id @default(uuid()) @db.Uuid
+  checklistId      String        @db.Uuid
+  userId           String        @db.Uuid
+  completedStepIds String[]      @default([])
+  updatedAt        DateTime      @updatedAt @db.Timestamptz(6)
+  checklist        VenueChecklist @relation(fields: [checklistId], references: [id], onDelete: Cascade)
+  user             User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([checklistId, userId], map: "venue_checklist_progress_checklist_user_key")
+  @@map("venue_checklist_progress")
 }

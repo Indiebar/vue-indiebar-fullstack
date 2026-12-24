@@ -21,7 +21,12 @@ import {
 import { CurrentUser, SessionGuard, type AuthenticatedUser } from "@indiebar/backend-identity";
 import { OrganizationsService, type WorkspaceSummary } from "@indiebar/backend-organizations";
 import { ChecklistsService } from "@indiebar/backend-checklists";
-import { SaveVenueChecklistDto, VenueChecklistDto } from "./checklists.dto.js";
+import {
+  SaveVenueChecklistDto,
+  UpdateVenueChecklistProgressDto,
+  VenueChecklistDto,
+  VenueChecklistProgressDto,
+} from "./checklists.dto.js";
 
 @ApiTags("checklists")
 @Controller("organizations/companies/:companyId/venues/:venueId/checklists")
@@ -44,6 +49,52 @@ export class ChecklistsController {
   ) {
     await this.requireWorkspace(user.id, companyId, venueId);
     return this.checklists.list(companyId, venueId);
+  }
+
+  @Get(":checklistId/progress")
+  @ApiOperation({ summary: "Получить личные отметки чек-листа" })
+  @ApiParam({ name: "checklistId", format: "uuid" })
+  @ApiOkResponse({ type: VenueChecklistProgressDto })
+  async getProgress(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param("companyId", new ParseUUIDPipe()) companyId: string,
+    @Param("venueId", new ParseUUIDPipe()) venueId: string,
+    @Param("checklistId", new ParseUUIDPipe()) checklistId: string,
+  ) {
+    const workspace = await this.requireWorkspace(user.id, companyId, venueId);
+    this.requirePersonalChecklistRole(workspace);
+    return this.checklists.getProgress(user.id, companyId, venueId, checklistId);
+  }
+
+  @Patch(":checklistId/progress")
+  @ApiOperation({ summary: "Изменить личные отметки пунктов чек-листа" })
+  @ApiParam({ name: "checklistId", format: "uuid" })
+  @ApiOkResponse({ type: VenueChecklistProgressDto })
+  async updateProgress(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param("companyId", new ParseUUIDPipe()) companyId: string,
+    @Param("venueId", new ParseUUIDPipe()) venueId: string,
+    @Param("checklistId", new ParseUUIDPipe()) checklistId: string,
+    @Body() body: UpdateVenueChecklistProgressDto,
+  ) {
+    const workspace = await this.requireWorkspace(user.id, companyId, venueId);
+    this.requirePersonalChecklistRole(workspace);
+    return this.checklists.updateProgress(user.id, companyId, venueId, checklistId, body.changes);
+  }
+
+  @Delete(":checklistId/progress")
+  @ApiOperation({ summary: "Сбросить личные отметки чек-листа" })
+  @ApiParam({ name: "checklistId", format: "uuid" })
+  @ApiOkResponse({ type: VenueChecklistProgressDto })
+  async resetProgress(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param("companyId", new ParseUUIDPipe()) companyId: string,
+    @Param("venueId", new ParseUUIDPipe()) venueId: string,
+    @Param("checklistId", new ParseUUIDPipe()) checklistId: string,
+  ) {
+    const workspace = await this.requireWorkspace(user.id, companyId, venueId);
+    this.requirePersonalChecklistRole(workspace);
+    return this.checklists.resetProgress(user.id, companyId, venueId, checklistId);
   }
 
   @Post()
@@ -101,5 +152,11 @@ export class ChecklistsController {
       throw new ForbiddenException("Недостаточно прав для управления чек-листами");
     }
     return workspace;
+  }
+
+  private requirePersonalChecklistRole(workspace: WorkspaceSummary): void {
+    if (workspace.role !== "bartender" && workspace.role !== "senior_bartender") {
+      throw new ForbiddenException("Отмечать пункты чек-листа могут только сотрудники заведения");
+    }
   }
 }

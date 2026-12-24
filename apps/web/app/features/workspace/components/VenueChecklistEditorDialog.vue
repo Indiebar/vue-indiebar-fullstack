@@ -211,7 +211,7 @@ async function addStep(): Promise<void> {
   document.getElementById(`venue-checklist-step-${step.id}`)?.focus();
 }
 
-function createStep(text: string, id = crypto.randomUUID()): ChecklistStepDraft {
+function createStep(text: string, id: string = crypto.randomUUID()): ChecklistStepDraft {
   return { id, text };
 }
 

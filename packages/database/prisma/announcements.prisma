@@ -1,17 +1,32 @@
 model VenueAnnouncement {
-  id           String    @id @default(uuid()) @db.Uuid
-  companyId    String    @db.Uuid
-  venueId      String    @db.Uuid
-  authorUserId String?   @db.Uuid
-  title        String    @db.VarChar(100)
-  body         String    @db.VarChar(1000)
-  eventDate    DateTime? @db.Date
-  eventTime    String?   @db.VarChar(5)
-  createdAt    DateTime  @default(now()) @db.Timestamptz(6)
-  updatedAt    DateTime  @updatedAt @db.Timestamptz(6)
-  venue        Venue    @relation(fields: [venueId, companyId], references: [id, companyId], onDelete: Cascade)
-  author       User?    @relation("VenueAnnouncementAuthor", fields: [authorUserId], references: [id], onDelete: SetNull)
+  id               String                             @id @default(uuid()) @db.Uuid
+  companyId        String                             @db.Uuid
+  venueId          String                             @db.Uuid
+  authorUserId     String?                            @db.Uuid
+  title            String                             @db.VarChar(100)
+  body             String                             @db.VarChar(1000)
+  eventDate        DateTime?                          @db.Date
+  eventTime        String?                            @db.VarChar(5)
+  externalUrl      String?                            @db.VarChar(2048)
+  createdAt        DateTime                           @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime                           @updatedAt @db.Timestamptz(6)
+  venue            Venue                              @relation(fields: [venueId, companyId], references: [id, companyId], onDelete: Cascade)
+  author           User?                              @relation("VenueAnnouncementAuthor", fields: [authorUserId], references: [id], onDelete: SetNull)
+  acknowledgements VenueAnnouncementAcknowledgement[]
 
   @@index([companyId, venueId, createdAt], map: "venue_announcements_workspace_created_idx")
   @@map("venue_announcements")
+}
+
+model VenueAnnouncementAcknowledgement {
+  id             String            @id @default(uuid()) @db.Uuid
+  announcementId String            @db.Uuid
+  userId         String            @db.Uuid
+  acknowledgedAt DateTime          @default(now()) @db.Timestamptz(6)
+  announcement   VenueAnnouncement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([announcementId, userId], map: "venue_announcement_acknowledgements_announcement_user_key")
+  @@index([announcementId], map: "venue_announcement_acknowledgements_announcement_idx")
+  @@map("venue_announcement_acknowledgements")
 }

@@ -21,6 +21,12 @@ export class SaveVenueAnnouncementDto {
   @IsOptional()
   @Matches(/^([01]\d|2[0-3]):[0-5]\d$/)
   eventTime?: string | null;
+
+  @ApiPropertyOptional({ type: String, format: "uri", maxLength: 2048, nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2048)
+  externalUrl?: string | null;
 }
 
 export class VenueAnnouncementDto {
@@ -39,9 +45,31 @@ export class VenueAnnouncementDto {
   @ApiProperty({ type: String, pattern: "^([01]\\d|2[0-3]):[0-5]\\d$", nullable: true })
   eventTime!: string | null;
 
+  @ApiProperty({ type: String, format: "uri", nullable: true })
+  externalUrl!: string | null;
+
+  @ApiProperty()
+  isAcknowledged!: boolean;
+
+  @ApiProperty()
+  isAuthor!: boolean;
+
+  @ApiProperty({ type: Number, nullable: true })
+  acknowledgementCount!: number | null;
+
   @ApiProperty({ format: "date-time" })
   createdAt!: Date;
 
   @ApiProperty({ format: "date-time" })
   updatedAt!: Date;
+}
+
+export class VenueAnnouncementAcknowledgementDto {
+  @ApiProperty()
+  fullName!: string;
+}
+
+export class VenueAnnouncementAcknowledgementResultDto {
+  @ApiProperty()
+  isAcknowledged!: boolean;
 }

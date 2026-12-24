@@ -419,6 +419,8 @@ export * from './updateTeamMemberDtoPermissionsItem';
 export * from './updateTeamMemberDtoRole';
 export * from './updateVenueChecklistProgressDto';
 export * from './venueAccessRecoveryDto';
+export * from './venueAnnouncementAcknowledgementDto';
+export * from './venueAnnouncementAcknowledgementResultDto';
 export * from './venueAnnouncementDto';
 export * from './venueChecklistDto';
 export * from './venueChecklistProgressDto';

@@ -108,6 +108,7 @@ model User {
   scheduleAssignments               ScheduleAssignment[]
   venuePersonalReminders            VenuePersonalReminder[]
   venueAnnouncementsCreated         VenueAnnouncement[]            @relation("VenueAnnouncementAuthor")
+  venueAnnouncementAcknowledgements VenueAnnouncementAcknowledgement[]
   venueChecklistsCreated            VenueChecklist[]                @relation("VenueChecklistAuthor")
   venueChecklistProgress             VenueChecklistProgress[]
   revokedSupportAccessGrants        SupportAccessGrant[]            @relation("SupportAccessGrantRevoker")

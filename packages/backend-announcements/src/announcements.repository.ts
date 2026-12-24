@@ -3,22 +3,84 @@ import { DATABASE_CLIENT, Prisma, PrismaClient } from "@indiebar/database";
 
 type VenueAnnouncementRecord =
   Prisma.VenueAnnouncementGetPayload<Prisma.VenueAnnouncementDefaultArgs>;
+type VenueAnnouncementListRecord = Prisma.VenueAnnouncementGetPayload<{
+  include: {
+    acknowledgements: { select: { id: true } };
+    _count: { select: { acknowledgements: true } };
+  };
+}>;
 
 type AnnouncementContent = {
   title: string;
   body: string;
   eventDate: Date | null;
   eventTime: string | null;
+  externalUrl: string | null;
 };
 
 @Injectable()
 export class AnnouncementsRepository {
   constructor(@Inject(DATABASE_CLIENT) private readonly database: PrismaClient) {}
 
-  findForVenue(companyId: string, venueId: string): Promise<VenueAnnouncementRecord[]> {
+  findForVenue(
+    userId: string,
+    companyId: string,
+    venueId: string,
+  ): Promise<VenueAnnouncementListRecord[]> {
     return this.database.venueAnnouncement.findMany({
       where: { companyId, venueId },
+      include: {
+        acknowledgements: { where: { userId }, select: { id: true } },
+        _count: { select: { acknowledgements: true } },
+      },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    });
+  }
+
+  async listAcknowledgements(
+    id: string,
+    companyId: string,
+    venueId: string,
+  ): Promise<Array<{ userId: string; fullName: string }> | null> {
+    const announcement = await this.database.venueAnnouncement.findFirst({
+      where: { id, companyId, venueId },
+      select: {
+        acknowledgements: {
+          select: { userId: true, user: { select: { profile: { select: { fullName: true } } } } },
+          orderBy: [{ acknowledgedAt: "asc" }, { userId: "asc" }],
+        },
+      },
+    });
+    if (!announcement) return null;
+    return announcement.acknowledgements
+      .map(({ userId, user }) => ({
+        userId,
+        fullName: user.profile?.fullName ?? "Сотрудник недоступен",
+      }))
+      .sort((left, right) => left.fullName.localeCompare(right.fullName, "ru"));
+  }
+
+  async acknowledge(
+    id: string,
+    userId: string,
+    companyId: string,
+    venueId: string,
+  ): Promise<"created" | "existing" | "author" | "not-found"> {
+    return this.database.$transaction(async (transaction) => {
+      const locked = await transaction.$queryRaw<Array<{ authorUserId: string | null }>>(Prisma.sql`
+        SELECT "authorUserId"
+        FROM "venue_announcements"
+        WHERE "id" = ${id}::uuid AND "companyId" = ${companyId}::uuid AND "venueId" = ${venueId}::uuid
+        FOR UPDATE
+      `);
+      const announcement = locked[0];
+      if (!announcement) return "not-found";
+      if (announcement.authorUserId === userId) return "author";
+      const result = await transaction.venueAnnouncementAcknowledgement.createMany({
+        data: [{ announcementId: id, userId }],
+        skipDuplicates: true,
+      });
+      return result.count ? "created" : "existing";
     });
   }
 
@@ -51,11 +113,34 @@ export class AnnouncementsRepository {
     content: AnnouncementContent,
   ): Promise<VenueAnnouncementRecord | null> {
     return this.database.$transaction(async (transaction) => {
+      const locked = await transaction.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+        SELECT "id"
+        FROM "venue_announcements"
+        WHERE "id" = ${id}::uuid AND "companyId" = ${companyId}::uuid AND "venueId" = ${venueId}::uuid
+        FOR UPDATE
+      `);
+      if (!locked.length) return null;
+      const current = await transaction.venueAnnouncement.findFirst({
+        where: { id, companyId, venueId },
+      });
+      if (!current) return null;
+
+      const contentChanged =
+        current.title !== content.title ||
+        current.body !== content.body ||
+        current.eventDate?.getTime() !== content.eventDate?.getTime() ||
+        current.eventTime !== content.eventTime ||
+        current.externalUrl !== content.externalUrl;
       const result = await transaction.venueAnnouncement.updateMany({
         where: { id, companyId, venueId },
         data: content,
       });
       if (!result.count) return null;
+      if (contentChanged) {
+        await transaction.venueAnnouncementAcknowledgement.deleteMany({
+          where: { announcementId: id },
+        });
+      }
 
       const announcement = await transaction.venueAnnouncement.findFirstOrThrow({
         where: { id, companyId, venueId },

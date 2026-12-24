@@ -19,6 +19,12 @@ export interface VenueAnnouncementDto {
      * @pattern ^([01]\d|2[0-3]):[0-5]\d$
      */
   eventTime: string | null;
+  /** @nullable */
+  externalUrl: string | null;
+  isAcknowledged: boolean;
+  isAuthor: boolean;
+  /** @nullable */
+  acknowledgementCount: number | null;
   createdAt: string;
   updatedAt: string;
 }

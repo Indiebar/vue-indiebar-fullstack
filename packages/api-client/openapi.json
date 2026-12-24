@@ -9851,6 +9851,109 @@
         ]
       }
     },
+    "/api/v1/organizations/companies/{companyId}/venues/{venueId}/announcements/{announcementId}/acknowledge": {
+      "post": {
+        "operationId": "AnnouncementsController_acknowledge",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "announcementId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VenueAnnouncementAcknowledgementResultDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Подтвердить ознакомление с объявлением",
+        "tags": [
+          "announcements"
+        ]
+      }
+    },
+    "/api/v1/organizations/companies/{companyId}/venues/{venueId}/announcements/{announcementId}/acknowledgements": {
+      "get": {
+        "operationId": "AnnouncementsController_acknowledgements",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "announcementId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VenueAnnouncementAcknowledgementDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Получить список подтвердивших ознакомление",
+        "tags": [
+          "announcements"
+        ]
+      }
+    },
     "/api/v1/organizations/companies/{companyId}/venues/{venueId}/checklists": {
       "get": {
         "operationId": "ChecklistsController_list",
@@ -17261,6 +17364,21 @@
             "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
             "nullable": true
           },
+          "externalUrl": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true
+          },
+          "isAcknowledged": {
+            "type": "boolean"
+          },
+          "isAuthor": {
+            "type": "boolean"
+          },
+          "acknowledgementCount": {
+            "type": "number",
+            "nullable": true
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -17276,6 +17394,10 @@
           "body",
           "eventDate",
           "eventTime",
+          "externalUrl",
+          "isAcknowledged",
+          "isAuthor",
+          "acknowledgementCount",
           "createdAt",
           "updatedAt"
         ]
@@ -17302,11 +17424,39 @@
             "type": "string",
             "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
             "nullable": true
+          },
+          "externalUrl": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2048,
+            "nullable": true
           }
         },
         "required": [
           "title",
           "body"
+        ]
+      },
+      "VenueAnnouncementAcknowledgementResultDto": {
+        "type": "object",
+        "properties": {
+          "isAcknowledged": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "isAcknowledged"
+        ]
+      },
+      "VenueAnnouncementAcknowledgementDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fullName"
         ]
       },
       "VenueChecklistStepDto": {

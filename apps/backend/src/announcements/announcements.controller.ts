@@ -21,7 +21,12 @@ import {
 import { CurrentUser, SessionGuard, type AuthenticatedUser } from "@indiebar/backend-identity";
 import { OrganizationsService, type WorkspaceSummary } from "@indiebar/backend-organizations";
 import { AnnouncementsService } from "@indiebar/backend-announcements";
-import { SaveVenueAnnouncementDto, VenueAnnouncementDto } from "./announcements.dto.js";
+import {
+  SaveVenueAnnouncementDto,
+  VenueAnnouncementAcknowledgementDto,
+  VenueAnnouncementAcknowledgementResultDto,
+  VenueAnnouncementDto,
+} from "./announcements.dto.js";
 
 @ApiTags("announcements")
 @Controller("organizations/companies/:companyId/venues/:venueId/announcements")
@@ -42,8 +47,13 @@ export class AnnouncementsController {
     @Param("companyId", new ParseUUIDPipe()) companyId: string,
     @Param("venueId", new ParseUUIDPipe()) venueId: string,
   ) {
-    await this.requireWorkspace(user.id, companyId, venueId);
-    return this.announcements.list(companyId, venueId);
+    const workspace = await this.requireWorkspace(user.id, companyId, venueId);
+    return this.announcements.list(
+      user.id,
+      companyId,
+      venueId,
+      workspace.permissions.includes("manage_venue"),
+    );
   }
 
   @Post()
@@ -87,6 +97,34 @@ export class AnnouncementsController {
     await this.requireWorkspace(user.id, companyId, venueId, true);
     await this.announcements.delete(announcementId, user.id, companyId, venueId);
     return { success: true };
+  }
+
+  @Post(":announcementId/acknowledge")
+  @ApiOperation({ summary: "Подтвердить ознакомление с объявлением" })
+  @ApiParam({ name: "announcementId", format: "uuid" })
+  @ApiOkResponse({ type: VenueAnnouncementAcknowledgementResultDto })
+  async acknowledge(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param("companyId", new ParseUUIDPipe()) companyId: string,
+    @Param("venueId", new ParseUUIDPipe()) venueId: string,
+    @Param("announcementId", new ParseUUIDPipe()) announcementId: string,
+  ) {
+    await this.requireWorkspace(user.id, companyId, venueId);
+    return this.announcements.acknowledge(announcementId, user.id, companyId, venueId);
+  }
+
+  @Get(":announcementId/acknowledgements")
+  @ApiOperation({ summary: "Получить список подтвердивших ознакомление" })
+  @ApiParam({ name: "announcementId", format: "uuid" })
+  @ApiOkResponse({ type: [VenueAnnouncementAcknowledgementDto] })
+  async acknowledgements(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param("companyId", new ParseUUIDPipe()) companyId: string,
+    @Param("venueId", new ParseUUIDPipe()) venueId: string,
+    @Param("announcementId", new ParseUUIDPipe()) announcementId: string,
+  ) {
+    await this.requireWorkspace(user.id, companyId, venueId, true);
+    return this.announcements.acknowledgements(announcementId, companyId, venueId);
   }
 
   private async requireWorkspace(

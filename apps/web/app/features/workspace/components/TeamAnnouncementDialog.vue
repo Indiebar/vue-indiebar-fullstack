@@ -95,6 +95,30 @@
           {{ bodyError }}
         </p>
       </div>
+      <div class="space-y-1 pt-2">
+        <FloatLabel variant="on">
+          <InputText
+            id="venue-announcement-external-url"
+            v-model="externalUrl"
+            type="url"
+            size="small"
+            maxlength="2048"
+            class="w-full"
+            :invalid="Boolean(externalUrlError)"
+            :disabled="busy"
+            aria-describedby="venue-announcement-external-url-error"
+          />
+          <label for="venue-announcement-external-url" class="text-xs">Внешняя ссылка</label>
+        </FloatLabel>
+        <p
+          v-if="externalUrlError"
+          id="venue-announcement-external-url-error"
+          class="text-xs text-red-500"
+          role="alert"
+        >
+          {{ externalUrlError }}
+        </p>
+      </div>
       <p class="text-xs text-color-secondary">Увидят все сотрудники текущего заведения.</p>
     </form>
     <template #footer>
@@ -138,6 +162,7 @@ const emit = defineEmits<{
 const targetSelectId = useId();
 const title = ref("");
 const body = ref("");
+const externalUrl = ref("");
 const eventDate = ref<Date | null>(null);
 const eventTime = ref<Date | null>(null);
 const attempted = ref(false);
@@ -154,6 +179,24 @@ const bodyError = computed(() => {
   if (body.value.trim().length > 1000) return "Текст должен быть не длиннее 1000 символов.";
   return "";
 });
+const externalUrlError = computed(() => {
+  if (!attempted.value || !externalUrl.value.trim()) return "";
+  if (externalUrl.value.trim().length > 2048) return "Ссылка должна быть не длиннее 2048 символов.";
+  try {
+    const url = new URL(externalUrl.value.trim());
+    if (
+      !["http:", "https:"].includes(url.protocol) ||
+      !url.hostname ||
+      url.username ||
+      url.password
+    ) {
+      throw new Error();
+    }
+  } catch {
+    return "Укажите полную ссылку HTTP или HTTPS без логина и пароля.";
+  }
+  return "";
+});
 
 watch(
   () => [props.visible, props.announcement] as const,
@@ -165,6 +208,7 @@ watch(
     }
     title.value = announcement?.title ?? "";
     body.value = announcement?.body ?? "";
+    externalUrl.value = announcement?.externalUrl ?? "";
     eventDate.value = announcement?.eventDate ? parseLocalDate(announcement.eventDate) : null;
     eventTime.value = announcement?.eventTime ? parseLocalTime(announcement.eventTime) : null;
     attempted.value = false;
@@ -176,12 +220,13 @@ function submit(): void {
   attempted.value = true;
   targetInvalid.value = Boolean(props.targetOptions && !props.target);
   if (targetInvalid.value) return;
-  if (titleError.value || bodyError.value) return;
+  if (titleError.value || bodyError.value || externalUrlError.value) return;
   emit("submit", {
     title: title.value.trim(),
     body: body.value.trim(),
     eventDate: eventDate.value ? formatLocalDate(eventDate.value) : null,
     eventTime: eventTime.value ? formatLocalTime(eventTime.value) : null,
+    externalUrl: externalUrl.value.trim() || null,
   });
 }
 

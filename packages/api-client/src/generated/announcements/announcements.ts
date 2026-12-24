@@ -32,6 +32,8 @@ import type {
 
 import type {
   SaveVenueAnnouncementDto,
+  VenueAnnouncementAcknowledgementDto,
+  VenueAnnouncementAcknowledgementResultDto,
   VenueAnnouncementDto
 } from '../models';
 
@@ -457,3 +459,200 @@ export const useAnnouncementsControllerDelete = <TError = unknown,
       > => {
       return useMutation(getAnnouncementsControllerDeleteMutationOptions(options), queryClient);
     }
+    export type announcementsControllerAcknowledgeResponse200 = {
+  data: VenueAnnouncementAcknowledgementResultDto
+  status: 200
+}
+
+export type announcementsControllerAcknowledgeResponseSuccess = (announcementsControllerAcknowledgeResponse200) & {
+  headers: Headers;
+};
+;
+
+export type announcementsControllerAcknowledgeResponse = (announcementsControllerAcknowledgeResponseSuccess)
+
+export const getAnnouncementsControllerAcknowledgeUrl = (companyId: string,
+    venueId: string,
+    announcementId: string,) => {
+
+
+
+
+  return `/api/v1/organizations/companies/${companyId}/venues/${venueId}/announcements/${announcementId}/acknowledge`
+}
+
+/**
+ * @summary Подтвердить ознакомление с объявлением
+ */
+export const announcementsControllerAcknowledge = async (companyId: string,
+    venueId: string,
+    announcementId: string, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<announcementsControllerAcknowledgeResponse> => {
+
+  const res = await (fetchFn ?? fetch)(getAnnouncementsControllerAcknowledgeUrl(companyId,venueId,announcementId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: announcementsControllerAcknowledgeResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as announcementsControllerAcknowledgeResponse
+}
+
+
+
+
+
+export const getAnnouncementsControllerAcknowledgeMutationKey = () => ['announcementsControllerAcknowledge'] as const;
+
+export const getAnnouncementsControllerAcknowledgeMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof announcementsControllerAcknowledge>>, TError,AnnouncementsControllerAcknowledgeMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+): UseMutationOptions<Awaited<ReturnType<typeof announcementsControllerAcknowledge>>, TError,AnnouncementsControllerAcknowledgeMutationVariables, TContext> => {
+
+const mutationKey = getAnnouncementsControllerAcknowledgeMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof announcementsControllerAcknowledge>>, AnnouncementsControllerAcknowledgeMutationVariables> = (props) => {
+          const {companyId,venueId,announcementId} = props ?? {};
+
+          return  announcementsControllerAcknowledge(companyId,venueId,announcementId,fetchOptions, fetcherFn)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AnnouncementsControllerAcknowledgeMutationResult = NonNullable<Awaited<ReturnType<typeof announcementsControllerAcknowledge>>>
+
+    export type AnnouncementsControllerAcknowledgeMutationError = unknown
+    export type AnnouncementsControllerAcknowledgeMutationVariables = {companyId: string;venueId: string;announcementId: string}
+
+    /**
+ * @summary Подтвердить ознакомление с объявлением
+ */
+export const useAnnouncementsControllerAcknowledge = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof announcementsControllerAcknowledge>>, TError,AnnouncementsControllerAcknowledgeMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+ , queryClient?: QueryClient): UseMutationReturnType<
+        Awaited<ReturnType<typeof announcementsControllerAcknowledge>>,
+        TError,
+        AnnouncementsControllerAcknowledgeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAnnouncementsControllerAcknowledgeMutationOptions(options), queryClient);
+    }
+    export type announcementsControllerAcknowledgementsResponse200 = {
+  data: VenueAnnouncementAcknowledgementDto[]
+  status: 200
+}
+
+export type announcementsControllerAcknowledgementsResponseSuccess = (announcementsControllerAcknowledgementsResponse200) & {
+  headers: Headers;
+};
+;
+
+export type announcementsControllerAcknowledgementsResponse = (announcementsControllerAcknowledgementsResponseSuccess)
+
+export const getAnnouncementsControllerAcknowledgementsUrl = (companyId: string,
+    venueId: string,
+    announcementId: string,) => {
+
+
+
+
+  return `/api/v1/organizations/companies/${companyId}/venues/${venueId}/announcements/${announcementId}/acknowledgements`
+}
+
+/**
+ * @summary Получить список подтвердивших ознакомление
+ */
+export const announcementsControllerAcknowledgements = async (companyId: string,
+    venueId: string,
+    announcementId: string, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<announcementsControllerAcknowledgementsResponse> => {
+
+  const res = await (fetchFn ?? fetch)(getAnnouncementsControllerAcknowledgementsUrl(companyId,venueId,announcementId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: announcementsControllerAcknowledgementsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as announcementsControllerAcknowledgementsResponse
+}
+
+
+
+
+
+export const getAnnouncementsControllerAcknowledgementsQueryKey = (companyId: MaybeRefOrGetter<string>,
+    venueId: MaybeRefOrGetter<string>,
+    announcementId: MaybeRefOrGetter<string>,) => {
+    return [
+    'api','v1','organizations','companies',companyId,'venues',venueId,'announcements',announcementId,'acknowledgements'
+    ] as const;
+    }
+
+
+export const getAnnouncementsControllerAcknowledgementsQueryOptions = <TData = Awaited<ReturnType<typeof announcementsControllerAcknowledgements>>, TError = unknown>(companyId: MaybeRefOrGetter<string>,
+    venueId: MaybeRefOrGetter<string>,
+    announcementId: MaybeRefOrGetter<string>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof announcementsControllerAcknowledgements>>, TError, TData>>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?? {};
+
+  const queryKey =  getAnnouncementsControllerAcknowledgementsQueryKey(companyId,venueId,announcementId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof announcementsControllerAcknowledgements>>> = ({ signal }) => announcementsControllerAcknowledgements(toValue(companyId),toValue(venueId),toValue(announcementId), { signal, ...fetchOptions }, fetcherFn);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: computed(() => toValue(companyId) !== null && toValue(companyId) !== undefined && toValue(venueId) !== null && toValue(venueId) !== undefined && toValue(announcementId) !== null && toValue(announcementId) !== undefined), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof announcementsControllerAcknowledgements>>, TError, TData>
+}
+
+export type AnnouncementsControllerAcknowledgementsQueryResult = NonNullable<Awaited<ReturnType<typeof announcementsControllerAcknowledgements>>>
+export type AnnouncementsControllerAcknowledgementsQueryError = unknown
+
+
+/**
+ * @summary Получить список подтвердивших ознакомление
+ */
+
+export function useAnnouncementsControllerAcknowledgements<TData = Awaited<ReturnType<typeof announcementsControllerAcknowledgements>>, TError = unknown>(
+ companyId: MaybeRefOrGetter<string>,
+    venueId: MaybeRefOrGetter<string>,
+    announcementId: MaybeRefOrGetter<string>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof announcementsControllerAcknowledgements>>, TError, TData>>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+ , queryClient?: QueryClient
+ ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAnnouncementsControllerAcknowledgementsQueryOptions(companyId,venueId,announcementId,options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>;
+
+  return query;
+}

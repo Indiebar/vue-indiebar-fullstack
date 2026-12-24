@@ -3,10 +3,16 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
 import {
   announcementsControllerCreate,
   announcementsControllerDelete,
+  announcementsControllerAcknowledge,
+  announcementsControllerAcknowledgements,
   announcementsControllerList,
   announcementsControllerUpdate,
 } from "@indiebar/api-client/announcements";
-import type { SaveVenueAnnouncementDto, VenueAnnouncementDto } from "@indiebar/api-client";
+import type {
+  SaveVenueAnnouncementDto,
+  VenueAnnouncementAcknowledgementDto,
+  VenueAnnouncementDto,
+} from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
 
@@ -44,6 +50,42 @@ export function useVenueAnnouncements(
 
   async function invalidate(): Promise<void> {
     await queryClient.invalidateQueries({ queryKey: queryKey.value, exact: true });
+    await queryClient.invalidateQueries({
+      queryKey: [
+        "venue-announcement-acknowledgements",
+        userId.value,
+        toValue(companyId),
+        toValue(venueId),
+      ],
+    });
+  }
+
+  function useAcknowledgements(announcementId: MaybeRefOrGetter<string>) {
+    const acknowledgementQueryKey = computed(() => [
+      "venue-announcement-acknowledgements",
+      userId.value,
+      toValue(companyId),
+      toValue(venueId),
+      toValue(announcementId),
+    ]);
+    return useQuery({
+      queryKey: acknowledgementQueryKey,
+      enabled: computed(() => Boolean(userId.value && toValue(announcementId))),
+      staleTime: 0,
+      retry: false,
+      queryFn: async ({ signal }): Promise<VenueAnnouncementAcknowledgementDto[]> =>
+        requestApi(
+          Promise.resolve(
+            await announcementsControllerAcknowledgements(
+              toValue(companyId),
+              toValue(venueId),
+              toValue(announcementId),
+              { credentials: "include", signal },
+              identity.apiFetch,
+            ),
+          ),
+        ),
+    });
   }
 
   const createMutation = useMutation({
@@ -110,5 +152,32 @@ export function useVenueAnnouncements(
     onSuccess: invalidate,
   });
 
-  return { announcementsQuery, createMutation, updateMutation, deleteMutation };
+  const acknowledgeMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await identity.refreshCsrf();
+      return requestApi(
+        Promise.resolve(
+          await announcementsControllerAcknowledge(
+            toValue(companyId),
+            toValue(venueId),
+            id,
+            { credentials: "include", headers: { "x-csrf-token": identity.csrfToken.value } },
+            identity.apiFetch,
+          ),
+        ),
+      );
+    },
+    onSuccess: async () => {
+      await invalidate();
+    },
+  });
+
+  return {
+    announcementsQuery,
+    createMutation,
+    updateMutation,
+    deleteMutation,
+    acknowledgeMutation,
+    useAcknowledgements,
+  };
 }

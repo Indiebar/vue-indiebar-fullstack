@@ -7,25 +7,60 @@ export type VenueAnnouncement = {
   body: string;
   eventDate: string | null;
   eventTime: string | null;
+  externalUrl: string | null;
+  isAcknowledged: boolean;
+  isAuthor: boolean;
+  acknowledgementCount: number | null;
   createdAt: Date;
   updatedAt: Date;
 };
+
+export type VenueAnnouncementAcknowledgement = { userId: string; fullName: string };
 
 type AnnouncementInput = {
   title: string;
   body: string;
   eventDate?: string | null;
   eventTime?: string | null;
+  externalUrl?: string | null;
 };
 
 @Injectable()
 export class AnnouncementsService {
   constructor(private readonly announcements: AnnouncementsRepository) {}
 
-  list(companyId: string, venueId: string): Promise<VenueAnnouncement[]> {
+  list(
+    userId: string,
+    companyId: string,
+    venueId: string,
+    canManage: boolean,
+  ): Promise<VenueAnnouncement[]> {
     return this.announcements
-      .findForVenue(companyId, venueId)
-      .then((items) => items.map((item) => this.toDto(item)));
+      .findForVenue(userId, companyId, venueId)
+      .then((items) => items.map((item) => this.toDto(item, canManage, userId)));
+  }
+
+  acknowledgements(
+    id: string,
+    companyId: string,
+    venueId: string,
+  ): Promise<VenueAnnouncementAcknowledgement[]> {
+    return this.announcements.listAcknowledgements(id, companyId, venueId).then((items) => {
+      if (!items) throw new NotFoundException("Объявление не найдено");
+      return items;
+    });
+  }
+
+  async acknowledge(
+    id: string,
+    userId: string,
+    companyId: string,
+    venueId: string,
+  ): Promise<{ isAcknowledged: true }> {
+    const result = await this.announcements.acknowledge(id, userId, companyId, venueId);
+    if (result === "not-found") throw new NotFoundException("Объявление не найдено");
+    if (result === "author") throw new BadRequestException("Автор не подтверждает своё объявление");
+    return { isAcknowledged: true };
   }
 
   create(
@@ -67,6 +102,7 @@ export class AnnouncementsService {
     body: string;
     eventDate: Date | null;
     eventTime: string | null;
+    externalUrl: string | null;
   } {
     const title = input.title.trim();
     const body = input.body.trim();
@@ -90,16 +126,52 @@ export class AnnouncementsService {
     if (eventTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(eventTime)) {
       throw new BadRequestException("Укажите корректное время события");
     }
+    const externalUrl = input.externalUrl?.trim() || null;
+    if (externalUrl) {
+      if (externalUrl.length > 2048) {
+        throw new BadRequestException("Ссылка должна быть не длиннее 2048 символов");
+      }
+      try {
+        const parsed = new URL(externalUrl);
+        if (
+          !["http:", "https:"].includes(parsed.protocol) ||
+          !parsed.hostname ||
+          parsed.username ||
+          parsed.password
+        ) {
+          throw new Error();
+        }
+      } catch {
+        throw new BadRequestException(
+          "Укажите корректную ссылку HTTP или HTTPS без логина и пароля",
+        );
+      }
+    }
     return {
       title,
       body,
       eventDate: eventDate ? new Date(`${eventDate}T00:00:00.000Z`) : null,
       eventTime,
+      externalUrl,
     };
   }
 
   private toDto(
-    item: Awaited<ReturnType<AnnouncementsRepository["findForVenue"]>>[number],
+    item: {
+      id: string;
+      title: string;
+      body: string;
+      eventDate: Date | null;
+      eventTime: string | null;
+      externalUrl: string | null;
+      authorUserId?: string | null;
+      createdAt: Date;
+      updatedAt: Date;
+      acknowledgements?: Array<{ id: string }>;
+      _count?: { acknowledgements: number };
+    },
+    canManage = false,
+    currentUserId?: string,
   ): VenueAnnouncement {
     return {
       id: item.id,
@@ -107,6 +179,10 @@ export class AnnouncementsService {
       body: item.body,
       eventDate: item.eventDate?.toISOString().slice(0, 10) ?? null,
       eventTime: item.eventTime,
+      externalUrl: item.externalUrl,
+      isAcknowledged: Boolean(item.acknowledgements?.length),
+      isAuthor: currentUserId !== undefined && item.authorUserId === currentUserId,
+      acknowledgementCount: canManage ? (item._count?.acknowledgements ?? 0) : null,
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,
     };

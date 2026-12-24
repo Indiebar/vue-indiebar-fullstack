@@ -73,26 +73,81 @@
                     <template v-if="announcement.eventTime">
                       <AppTag :value="announcement.eventTime" severity="secondary" />
                     </template>
-                  </div>
-                  <div v-if="canManage" class="flex shrink-0 items-center gap-1">
                     <Button
-                      icon="pi pi-pencil"
+                      v-if="announcement.externalUrl"
+                      v-tooltip.top="{ value: 'Открыть ссылку', class: 'app-tooltip' }"
+                      as="a"
+                      icon="pi pi-external-link"
                       severity="secondary"
                       variant="text"
                       size="small"
-                      aria-label="Редактировать объявление"
-                      :disabled="isMutating"
-                      @click="openEditDialog(announcement)"
+                      class="workspace-action-icon-button"
+                      aria-label="Открыть внешнюю ссылку в новой вкладке"
+                      :href="announcement.externalUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
                     />
+                  </div>
+                  <div class="flex shrink-0 items-center gap-1">
                     <Button
-                      icon="pi pi-trash"
-                      severity="danger"
+                      v-if="canManage"
+                      v-tooltip.top="{
+                        value: acknowledgementTooltipText(announcement),
+                        class: 'app-tooltip announcement-acknowledgements-tooltip',
+                        showDelay: 250,
+                      }"
+                      :label="String(announcement.acknowledgementCount ?? 0)"
+                      icon="pi pi-users"
+                      severity="secondary"
                       variant="text"
                       size="small"
-                      aria-label="Удалить объявление"
-                      :disabled="isMutating"
-                      @click="openDeleteDialog(announcement)"
+                      :aria-label="`Ознакомились с объявлением: ${announcement.acknowledgementCount ?? 0}`"
+                      @pointerenter="selectAcknowledgementAnnouncement(announcement)"
+                      @focus="selectAcknowledgementAnnouncement(announcement)"
                     />
+                    <Button
+                      v-if="!announcement.isAuthor"
+                      v-tooltip.top="{
+                        value: announcement.isAcknowledged
+                          ? 'Ознакомление подтверждено'
+                          : 'Подтвердить ознакомление с объявлением',
+                        class: 'app-tooltip',
+                      }"
+                      :icon="announcement.isAcknowledged ? 'pi pi-check-circle' : 'pi pi-check'"
+                      :severity="announcement.isAcknowledged ? 'secondary' : 'danger'"
+                      variant="text"
+                      size="small"
+                      :aria-label="
+                        announcement.isAcknowledged
+                          ? 'Ознакомление подтверждено'
+                          : 'Подтвердить ознакомление с объявлением'
+                      "
+                      :disabled="
+                        announcement.isAcknowledged || pendingAcknowledgementId === announcement.id
+                      "
+                      :loading="pendingAcknowledgementId === announcement.id"
+                      @click="acknowledge(announcement)"
+                    />
+                    <template v-if="canManage">
+                      <Button
+                        icon="pi pi-pencil"
+                        severity="secondary"
+                        variant="text"
+                        size="small"
+                        aria-label="Редактировать объявление"
+                        :disabled="isMutating"
+                        @click="openEditDialog(announcement)"
+                      />
+                      <Button
+                        icon="pi pi-trash"
+                        severity="danger"
+                        variant="text"
+                        size="small"
+                        aria-label="Удалить объявление"
+                        :disabled="isMutating"
+                        @click="openDeleteDialog(announcement)"
+                      />
+                    </template>
                   </div>
                 </div>
                 <AnnouncementBody :body="announcement.body" />
@@ -163,11 +218,17 @@ import { useVenueAnnouncements } from "~/features/workspace/composables/useVenue
 import AnnouncementBody from "./AnnouncementBody.vue";
 
 const props = defineProps<{ companyId: string; venueId: string; canManage: boolean }>();
-const { announcementsQuery, createMutation, updateMutation, deleteMutation } =
-  useVenueAnnouncements(
-    () => props.companyId,
-    () => props.venueId,
-  );
+const {
+  announcementsQuery,
+  createMutation,
+  updateMutation,
+  deleteMutation,
+  acknowledgeMutation,
+  useAcknowledgements,
+} = useVenueAnnouncements(
+  () => props.companyId,
+  () => props.venueId,
+);
 const announcements = computed(() => announcementsQuery.data.value ?? []);
 const collapsed = ref(false);
 const dialogVisible = ref(false);
@@ -179,6 +240,12 @@ const deleteDialogVisible = ref(false);
 const deleteDialogMounted = ref(false);
 const selectedAnnouncement = ref<VenueAnnouncementDto | null>(null);
 const selectedForDeletion = ref<VenueAnnouncementDto | null>(null);
+const selectedAcknowledgementId = ref("");
+const pendingAcknowledgementId = ref<string | null>(null);
+const acknowledgementsQuery = useAcknowledgements(() => selectedAcknowledgementId.value);
+const acknowledgedNames = computed(
+  () => acknowledgementsQuery.data.value?.map(({ fullName }) => fullName) ?? [],
+);
 const mutationError = ref("");
 const isSaving = computed(() => createMutation.isPending.value || updateMutation.isPending.value);
 const isMutating = computed(() => isSaving.value || deleteMutation.isPending.value);
@@ -200,6 +267,35 @@ function openDeleteDialog(announcement: VenueAnnouncementDto): void {
   mutationError.value = "";
   selectedForDeletion.value = announcement;
   deleteDialogVisible.value = true;
+}
+
+function selectAcknowledgementAnnouncement(announcement: VenueAnnouncementDto): void {
+  if ((announcement.acknowledgementCount ?? 0) > 0)
+    selectedAcknowledgementId.value = announcement.id;
+}
+
+function acknowledgementTooltipText(announcement: VenueAnnouncementDto): string {
+  if ((announcement.acknowledgementCount ?? 0) === 0) return "Никем не прочитано";
+  if (selectedAcknowledgementId.value !== announcement.id) return "Наведите, чтобы увидеть список.";
+  if (acknowledgementsQuery.isLoading.value) return "Загружаем список ознакомившихся…";
+  if (acknowledgementsQuery.isError.value) return "Не удалось загрузить список ознакомившихся.";
+  if (acknowledgedNames.value.length) return acknowledgedNames.value.join("\n");
+  return "Список подтвердивших пока недоступен.";
+}
+
+async function acknowledge(announcement: VenueAnnouncementDto): Promise<void> {
+  if (announcement.isAuthor || announcement.isAcknowledged || pendingAcknowledgementId.value)
+    return;
+  mutationError.value = "";
+  pendingAcknowledgementId.value = announcement.id;
+  try {
+    await acknowledgeMutation.mutateAsync(announcement.id);
+  } catch (error) {
+    mutationError.value =
+      error instanceof Error ? error.message : "Не удалось подтвердить ознакомление с объявлением.";
+  } finally {
+    pendingAcknowledgementId.value = null;
+  }
 }
 
 async function saveAnnouncement(input: SaveVenueAnnouncementDto): Promise<void> {
@@ -240,3 +336,11 @@ function formatEventDate(value: string): string {
 }
 const TeamAnnouncementDialog = defineAsyncComponent(() => import("./TeamAnnouncementDialog.vue"));
 </script>
+
+<style scoped>
+:global(.announcement-acknowledgements-tooltip .p-tooltip-text) {
+  max-width: 20rem;
+  text-align: left;
+  white-space: pre-line;
+}
+</style>

@@ -656,3 +656,9 @@ export function useAnnouncementsControllerAcknowledgements<TData = Awaited<Retur
 
   return query;
 }
+
+
+
+
+
+

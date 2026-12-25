@@ -41,7 +41,7 @@ import {
 } from "@indiebar/backend-organizations";
 import {
   CurrentWorkspace,
-  RequirePermissions,
+  RequireWorkspaceMembership,
   WorkspacePermissionGuard,
 } from "./workspace-permission.guard.js";
 import type { WorkspaceSummary } from "@indiebar/backend-organizations";
@@ -463,7 +463,7 @@ export class OrganizationsController {
 
   @Get("companies/:companyId/venues/:venueId")
   @UseGuards(SessionGuard, WorkspacePermissionGuard)
-  @RequirePermissions("view_products")
+  @RequireWorkspaceMembership()
   @ApiOperation({ summary: "Получить доступный рабочий контекст заведения" })
   @ApiParam({ name: "companyId", format: "uuid" })
   @ApiParam({ name: "venueId", format: "uuid" })
@@ -493,9 +493,7 @@ export class OrganizationsController {
       companySlug,
       venueSlug,
     );
-    if (!workspace?.permissions.includes("view_products")) {
-      throw new NotFoundException("Рабочее пространство не найдено");
-    }
+    if (!workspace) throw new NotFoundException("Рабочее пространство не найдено");
     return workspace;
   }
 

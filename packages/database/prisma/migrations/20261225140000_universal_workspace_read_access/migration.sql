@@ -1,0 +1,29 @@
+DELETE FROM "venue_permission_overrides"
+WHERE "code" IN ('VIEW_PRODUCTS', 'VIEW_TEAM', 'VIEW_SCHEDULE');
+
+CREATE TYPE "PermissionCode_new" AS ENUM (
+  'VIEW_ARCHIVE',
+  'MANAGE_PRODUCTS',
+  'MANAGE_PRODUCT_ARCHIVE',
+  'DELETE_PRODUCTS_PERMANENTLY',
+  'EXPORT_DATA',
+  'INVITE_EMPLOYEES',
+  'INVITE_BAR_MANAGER',
+  'INVITE_CHEF_BARTENDER',
+  'MANAGE_TEAM',
+  'MANAGE_DELEGATED_PERMISSIONS',
+  'CREATE_VENUES',
+  'MANAGE_VENUE',
+  'MANAGE_VENUES',
+  'MANAGE_COMPANY',
+  'VIEW_HISTORY',
+  'MANAGE_SCHEDULE',
+  'MANAGE_WORK_TASKS'
+);
+
+ALTER TABLE "venue_permission_overrides"
+ALTER COLUMN "code" TYPE "PermissionCode_new"
+USING ("code"::text::"PermissionCode_new");
+
+DROP TYPE "PermissionCode";
+ALTER TYPE "PermissionCode_new" RENAME TO "PermissionCode";

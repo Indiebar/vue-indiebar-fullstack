@@ -25,7 +25,7 @@ export class ProductSearchService {
       categoryCode?: string;
     },
   ) {
-    await this.access.assert(context, "view_products");
+    await this.access.assert(context);
 
     const query = normalizeSearchText(input.query);
     if (query.length < 2) throw new BadRequestException("Введите не менее двух символов");
@@ -85,7 +85,7 @@ export class ProductSearchService {
       categoryCode?: string;
     },
   ) {
-    await this.access.assert(context, "view_products");
+    await this.access.assert(context);
     const query = normalizeSearchText(input.query);
     if (query.length < 2) throw new BadRequestException("Введите не менее двух символов");
     validateCategory(input.categoryType, input.categoryCode);
@@ -107,7 +107,7 @@ export class ProductSearchService {
     type: "COCKTAIL" | "PREPARATION" | "GARNISH",
     rawQuery: string,
   ): Promise<string[]> {
-    await this.access.assert(context, "view_products");
+    await this.access.assert(context);
     const query = normalizeSearchText(rawQuery);
     if (!query) return [];
     return this.repository.findWorkspaceMatches({

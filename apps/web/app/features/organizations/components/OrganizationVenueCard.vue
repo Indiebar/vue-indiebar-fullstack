@@ -57,7 +57,7 @@ import VenueTimeZoneDialog from "./VenueTimeZoneDialog.vue";
 
 const props = defineProps<{ workspace: Workspace }>();
 const lifecyclePanel = ref<InstanceType<typeof OrganizationLifecyclePanel> | null>(null);
-const canCloseVenue = computed(() => props.workspace.permissions.includes("manage_venue"));
+const canCloseVenue = computed(() => props.workspace.permissions.includes("create_venues"));
 const canLeaveVenue = computed(
   () =>
     props.workspace.role === "bar_manager" ||

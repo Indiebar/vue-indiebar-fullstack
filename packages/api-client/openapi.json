@@ -1920,57 +1920,6 @@
         ]
       }
     },
-    "/api/v1/organizations/companies/{companyId}/venues/{venueId}/team/add-existing": {
-      "post": {
-        "operationId": "TeamController_addExistingMember",
-        "parameters": [
-          {
-            "name": "companyId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "name": "venueId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddExistingTeamMemberDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TeamMemberUpdateResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Добавить существующего сотрудника компании в заведение",
-        "tags": [
-          "team"
-        ]
-      }
-    },
     "/api/v1/organizations/companies/{companyId}/venues/{venueId}/team/{membershipId}": {
       "patch": {
         "operationId": "TeamController_updateMember",
@@ -10641,9 +10590,9 @@
           },
           "permissions": {
             "example": [
-              "view_products",
               "view_archive",
-              "manage_products"
+              "manage_products",
+              "manage_schedule"
             ],
             "type": "array",
             "items": {
@@ -11742,26 +11691,6 @@
           "canRevoke"
         ]
       },
-      "AvailableCompanyTeamMemberDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "fullName": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "fullName",
-          "email"
-        ]
-      },
       "VenueTeamResponseDto": {
         "type": "object",
         "properties": {
@@ -11776,18 +11705,11 @@
             "items": {
               "$ref": "#/components/schemas/VenueInvitationDto"
             }
-          },
-          "availableCompanyMembers": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AvailableCompanyTeamMemberDto"
-            }
           }
         },
         "required": [
           "members",
-          "invitations",
-          "availableCompanyMembers"
+          "invitations"
         ]
       },
       "CreateVenueInvitationDto": {
@@ -11944,41 +11866,6 @@
           }
         }
       },
-      "AddExistingTeamMemberDto": {
-        "type": "object",
-        "properties": {
-          "userId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "role": {
-            "type": "string",
-            "enum": [
-              "BAR_MANAGER",
-              "SENIOR_BARTENDER",
-              "BARTENDER"
-            ]
-          }
-        },
-        "required": [
-          "userId",
-          "role"
-        ]
-      },
-      "TeamMemberUpdateResponseDto": {
-        "type": "object",
-        "properties": {
-          "accepted": {
-            "type": "boolean",
-            "enum": [
-              true
-            ]
-          }
-        },
-        "required": [
-          "accepted"
-        ]
-      },
       "UpdateTeamMemberDto": {
         "type": "object",
         "properties": {
@@ -11997,9 +11884,7 @@
             "items": {
               "type": "string",
               "enum": [
-                "view_products",
                 "view_archive",
-                "view_team",
                 "manage_products",
                 "manage_product_archive",
                 "delete_products_permanently",
@@ -12010,11 +11895,11 @@
                 "manage_team",
                 "manage_delegated_permissions",
                 "create_venues",
-                "manage_venue",
+                "manage_announcements",
+                "manage_checklists",
                 "manage_venues",
                 "manage_company",
                 "view_history",
-                "view_schedule",
                 "manage_schedule",
                 "manage_work_tasks"
               ]
@@ -12027,6 +11912,20 @@
         "required": [
           "role",
           "permissions"
+        ]
+      },
+      "TeamMemberUpdateResponseDto": {
+        "type": "object",
+        "properties": {
+          "accepted": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "accepted"
         ]
       },
       "TeamTaskTransferDto": {

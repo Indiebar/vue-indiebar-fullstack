@@ -507,7 +507,7 @@ export class ProductProcessCardService {
   }
 
   async get(context: CreateProductContext, id: string) {
-    await this.access.assert(context, "view_products");
+    await this.access.assert(context);
     return this.repository.databaseClient.$transaction(async (tx) => {
       await this.product(context, id, tx);
       return this.read(tx, id);
@@ -614,7 +614,7 @@ export class ProductProcessCardService {
   }
 
   async pdfContent(context: CreateProductContext, id: string) {
-    await this.access.assert(context, "view_products");
+    await this.access.assert(context);
     return this.repository.databaseClient.$transaction(async (tx) => {
       await this.product(context, id, tx);
       await this.lock(tx, id);

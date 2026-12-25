@@ -72,7 +72,7 @@ function isAuditMutation(pathname: string, method: string): boolean {
   // Список соответствует операциям, создающим видимые записи AuditEvent.
   return [
     /^\/api\/v1\/organizations\/companies\/[^/]+\/venues\/[^/]+\/(?:announcements|checklists)(?:\/[^/]+)?$/,
-    /^\/api\/v1\/organizations\/companies\/[^/]+\/venues\/[^/]+\/team\/(?:add-existing|[^/]+(?:\/end)?)$/,
+    /^\/api\/v1\/organizations\/companies\/[^/]+\/venues\/[^/]+\/team\/[0-9a-f-]{36}(?:\/end)?$/i,
     /^\/api\/v1\/organizations\/companies\/[^/]+\/(?:chef-invitations|venue-invitations)(?:\/revoke)?$/,
     /^\/api\/v1\/organizations\/companies\/[^/]+\/venues\/[^/]+\/invitations(?:\/revoke)?$/,
     /^\/api\/v1\/invitations\/(?:accept|decline|cancel|complete)$/,

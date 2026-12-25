@@ -10,9 +10,7 @@ export type UpdateTeamMemberDtoPermissionsItem = typeof UpdateTeamMemberDtoPermi
 
 
 export const UpdateTeamMemberDtoPermissionsItem = {
-  view_products: 'view_products',
   view_archive: 'view_archive',
-  view_team: 'view_team',
   manage_products: 'manage_products',
   manage_product_archive: 'manage_product_archive',
   delete_products_permanently: 'delete_products_permanently',
@@ -23,11 +21,11 @@ export const UpdateTeamMemberDtoPermissionsItem = {
   manage_team: 'manage_team',
   manage_delegated_permissions: 'manage_delegated_permissions',
   create_venues: 'create_venues',
-  manage_venue: 'manage_venue',
+  manage_announcements: 'manage_announcements',
+  manage_checklists: 'manage_checklists',
   manage_venues: 'manage_venues',
   manage_company: 'manage_company',
   view_history: 'view_history',
-  view_schedule: 'view_schedule',
   manage_schedule: 'manage_schedule',
   manage_work_tasks: 'manage_work_tasks',
 } as const;

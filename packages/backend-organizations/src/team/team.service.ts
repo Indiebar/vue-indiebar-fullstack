@@ -38,11 +38,6 @@ export type UpdateTeamMemberInput = {
   permissions: PermissionCode[];
   hasFullManagementPackage?: boolean;
 };
-export type AddExistingMemberInput = {
-  userId: string;
-  role: "BAR_MANAGER" | "SENIOR_BARTENDER" | "BARTENDER";
-};
-
 @Injectable()
 export class TeamService {
   constructor(
@@ -117,102 +112,6 @@ export class TeamService {
       data: { managementRoleEverPresent: true },
     });
     return { membershipId: membership.id, alreadyAssigned: false };
-  }
-
-  async addExistingMember(
-    actorId: string,
-    companyId: string,
-    venueId: string,
-    input: AddExistingMemberInput,
-  ): Promise<{ accepted: true }> {
-    await this.database.$transaction(async (transaction) => {
-      const lockedCompany = await transaction.$queryRaw<Array<{ id: string }>>`
-        SELECT "id" FROM "companies" WHERE "id" = ${companyId}::uuid AND "status" = 'ACTIVE' FOR UPDATE
-      `;
-      if (!lockedCompany.length) throw new NotFoundException("Заведение недоступно");
-      const lockedVenue = await transaction.$queryRaw<Array<{ id: string }>>`
-        SELECT "id" FROM "venues" WHERE "id" = ${venueId}::uuid AND "companyId" = ${companyId}::uuid AND "status" = 'ACTIVE' FOR UPDATE
-      `;
-      if (!lockedVenue.length) throw new NotFoundException("Заведение недоступно");
-      const [actorCompany, actorVenue, targetCompany, existingVenue] = await Promise.all([
-        transaction.companyMembership.findFirst({
-          where: {
-            userId: actorId,
-            companyId,
-            OR: [{ endedOn: null }, { endedOn: { gt: currentDate() } }],
-          },
-        }),
-        transaction.venueMembership.findFirst({
-          where: { companyId, venueId, userId: actorId, endedOn: null },
-        }),
-        transaction.companyMembership.findFirst({
-          where: {
-            userId: input.userId,
-            companyId,
-            OR: [{ endedOn: null }, { endedOn: { gt: currentDate() } }],
-          },
-        }),
-        transaction.venueMembership.findFirst({
-          where: {
-            companyId,
-            venueId,
-            userId: input.userId,
-            OR: [{ endedOn: null }, { endedOn: { gt: currentDate() } }],
-          },
-        }),
-      ]);
-      if (!targetCompany || targetCompany.companyRole) {
-        throw new NotFoundException("Сотрудник компании не найден");
-      }
-      if (existingVenue) throw new ConflictException("Сотрудник уже добавлен в это заведение");
-      const isChef = actorCompany?.companyRole === "CHEF_BARTENDER";
-      const canManage = Boolean(
-        isChef || actorVenue?.role === "BAR_MANAGER" || actorVenue?.hasFullManagementPackage,
-      );
-      if (!canManage) throw new ForbiddenException("У вас нет доступа к управлению заведением");
-      const today = currentDate();
-      const membership = await transaction.venueMembership.create({
-        data: {
-          companyId,
-          venueId,
-          userId: input.userId,
-          role: input.role,
-          hasFullManagementPackage: input.role === "BAR_MANAGER",
-          ...(input.role === "BAR_MANAGER"
-            ? { fullManagementChangedAt: new Date(), fullManagementChangedByUserId: actorId }
-            : {}),
-          startedOn: today,
-        },
-      });
-      await transaction.venueRolePeriod.create({
-        data: {
-          venueMembershipId: membership.id,
-          role: input.role,
-          startedOn: today,
-          changedByUserId: actorId,
-          reason: "DIRECT_COMPANY_MEMBER_ADD",
-        },
-      });
-      if (input.role === "BAR_MANAGER") {
-        await transaction.company.update({
-          where: { id: companyId },
-          data: { managementRoleEverPresent: true },
-        });
-      }
-      await transaction.auditEvent.create({
-        data: {
-          eventType: "membership.added_from_company",
-          actorType: "USER",
-          actorId,
-          companyId,
-          venueId,
-          entityType: "venue_membership",
-          entityId: membership.id,
-          metadata: { subjectUserId: input.userId, role: input.role },
-        },
-      });
-    });
-    return { accepted: true };
   }
 
   async updateMember(

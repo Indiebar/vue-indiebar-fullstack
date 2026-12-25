@@ -52,7 +52,7 @@ export class AnnouncementsController {
       user.id,
       companyId,
       venueId,
-      workspace.permissions.includes("manage_venue"),
+      workspace.permissions.includes("manage_announcements"),
     );
   }
 
@@ -135,7 +135,7 @@ export class AnnouncementsController {
   ): Promise<WorkspaceSummary> {
     const workspace = await this.organizations.findWorkspaceForUser(userId, companyId, venueId);
     if (!workspace) throw new NotFoundException("Рабочее пространство не найдено");
-    if (requireManagement && !workspace.permissions.includes("manage_venue")) {
+    if (requireManagement && !workspace.permissions.includes("manage_announcements")) {
       throw new ForbiddenException("Недостаточно прав для управления объявлениями");
     }
     return workspace;

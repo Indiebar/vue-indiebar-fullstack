@@ -250,26 +250,22 @@ const menuItems = computed<MenuItem[]>(() => {
       ),
     );
   }
-  if (props.workspace.permissions.includes("view_team")) {
-    teamItems.push(
-      linkItem("График работы", paths.value.schedule, route.path === paths.value.schedule),
-    );
-  }
+  teamItems.push(
+    linkItem("График работы", paths.value.schedule, route.path === paths.value.schedule),
+  );
   if (teamItems.length) {
     items.push({ key: "team", label: "Команда", items: teamItems });
   }
-  if (props.workspace.permissions.includes("view_products")) {
-    items.push({
-      key: "catalog",
-      label: "Каталог",
-      items: [
-        linkItem("Коктейли", paths.value.cocktails, isPathActive(paths.value.cocktails)),
-        linkItem("Заготовки", paths.value.preparations, isPathActive(paths.value.preparations)),
-        linkItem("Гарниры", paths.value.garnishes, isPathActive(paths.value.garnishes)),
-        linkItem("Ингредиенты", paths.value.ingredients, isPathActive(paths.value.ingredients)),
-      ],
-    });
-  }
+  items.push({
+    key: "catalog",
+    label: "Каталог",
+    items: [
+      linkItem("Коктейли", paths.value.cocktails, isPathActive(paths.value.cocktails)),
+      linkItem("Заготовки", paths.value.preparations, isPathActive(paths.value.preparations)),
+      linkItem("Гарниры", paths.value.garnishes, isPathActive(paths.value.garnishes)),
+      linkItem("Ингредиенты", paths.value.ingredients, isPathActive(paths.value.ingredients)),
+    ],
+  });
   const managementItems: MenuItem[] = [];
   if (props.workspace.permissions.includes("view_archive")) {
     managementItems.push(linkItem("Архив", paths.value.archive, isPathActive(paths.value.archive)));

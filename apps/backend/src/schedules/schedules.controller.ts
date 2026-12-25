@@ -31,6 +31,7 @@ import type { WorkspaceSummary } from "@indiebar/backend-organizations";
 import {
   CurrentWorkspace,
   RequirePermissions,
+  RequireWorkspaceMembership,
   WorkspacePermissionGuard,
 } from "../organizations/workspace-permission.guard.js";
 import {
@@ -61,7 +62,7 @@ export class SchedulesController {
   ) {}
 
   @Get()
-  @RequirePermissions("view_schedule")
+  @RequireWorkspaceMembership()
   @ApiOperation({ summary: "Получить график сотрудников за месяц" })
   @ApiOkResponse({ description: "Месячный график с сотрудниками, значениями и итогами" })
   getMonth(@CurrentWorkspace() workspace: WorkspaceSummary, @Query() query: ScheduleMonthQueryDto) {
@@ -74,7 +75,7 @@ export class SchedulesController {
   }
 
   @Get("roster")
-  @RequirePermissions("view_schedule")
+  @RequireWorkspaceMembership()
   @ApiOperation({ summary: "Получить смены за три дня вокруг указанной даты" })
   @ApiOkResponse({ type: ScheduleRosterDto })
   getRoster(
@@ -249,7 +250,7 @@ export class SchedulesController {
   }
 
   @Put("comments/:membershipId/:date")
-  @RequirePermissions("view_schedule")
+  @RequireWorkspaceMembership()
   @ApiOperation({ summary: "Добавить или заменить комментарий к дню" })
   saveComment(
     @CurrentUser() user: AuthenticatedUser,

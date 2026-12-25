@@ -24,6 +24,7 @@ import {
 import {
   CurrentWorkspace,
   RequirePermissions,
+  RequireWorkspaceMembership,
   WorkspacePermissionGuard,
 } from "./workspace-permission.guard.js";
 import type { WorkspaceSummary } from "@indiebar/backend-organizations";
@@ -140,7 +141,7 @@ export class InvitationsController {
 
   @Get("organizations/companies/:companyId/venues/:venueId/team")
   @UseGuards(SessionGuard, WorkspacePermissionGuard)
-  @RequirePermissions("view_team")
+  @RequireWorkspaceMembership()
   @ApiOperation({ summary: "Получить команду и открытые приглашения заведения" })
   @ApiOkResponse({
     description: "Команда в пределах доступного заведения",
@@ -178,7 +179,7 @@ export class InvitationsController {
 
   @Post("organizations/companies/:companyId/venues/:venueId/invitations/revoke")
   @UseGuards(SessionGuard, WorkspacePermissionGuard)
-  @RequirePermissions("view_team")
+  @RequireWorkspaceMembership()
   @ApiOperation({ summary: "Отозвать приглашение в заведение" })
   @ApiOkResponse({ description: "Приглашение и его сессия закрыты" })
   async revoke(

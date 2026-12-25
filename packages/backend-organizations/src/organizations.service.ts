@@ -469,7 +469,6 @@ export class OrganizationsService {
       hasFullManagementPackage: boolean;
       canManageFullManagementPackage: boolean;
     }>;
-    availableCompanyMembers: Array<{ id: string; fullName: string; email: string }>;
     invitations: Array<{
       id: string;
       email: string;
@@ -481,12 +480,10 @@ export class OrganizationsService {
     }>;
   }> {
     const workspace = await this.findWorkspaceForUser(userId, companyId, venueId);
-    if (!workspace || !workspace.permissions.includes("view_team")) {
-      throw new NotFoundException("Команда не найдена");
-    }
+    if (!workspace) throw new NotFoundException("Команда не найдена");
 
     const now = new Date();
-    const [members, invitations, hasChefBartender, companyMemberships] = await Promise.all([
+    const [members, invitations, hasChefBartender] = await Promise.all([
       this.database.venueMembership.findMany({
         where: { companyId, venueId, OR: [{ endedOn: null }, { endedOn: { gt: currentDate() } }] },
         include: {
@@ -521,25 +518,6 @@ export class OrganizationsService {
           },
         })
         .then((count) => count > 0),
-      workspace.permissions.includes("manage_team")
-        ? this.database.companyMembership.findMany({
-            where: {
-              companyId,
-              OR: [{ endedOn: null }, { endedOn: { gt: currentDate() } }],
-              companyRole: null,
-            },
-            include: {
-              user: { include: { profile: true } },
-              venueMemberships: {
-                where: {
-                  venueId,
-                  OR: [{ endedOn: null }, { endedOn: { gt: currentDate() } }],
-                },
-                select: { id: true },
-              },
-            },
-          })
-        : Promise.resolve([]),
     ]);
 
     return {
@@ -625,16 +603,6 @@ export class OrganizationsService {
         canRevoke:
           invitation.createdByUserId === userId || workspace.permissions.includes("manage_team"),
       })),
-      availableCompanyMembers: companyMemberships
-        .filter(
-          ({ userId: memberUserId, venueMemberships: localMemberships }) =>
-            memberUserId !== userId && localMemberships.length === 0,
-        )
-        .map(({ userId: memberUserId, user }) => ({
-          id: memberUserId,
-          fullName: user.profile?.fullName ?? "",
-          email: user.email,
-        })),
     };
   }
 }
@@ -649,10 +617,7 @@ export type WorkspaceSummary = {
 };
 
 const readOnlyCompanyPermissions = new Set<PermissionCode>([
-  "view_products",
   "view_archive",
-  "view_team",
-  "view_schedule",
   "export_data",
   "view_history",
 ]);

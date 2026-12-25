@@ -245,7 +245,7 @@ const isPending = computed(() => closureQuery.data.value?.status === "PENDING_CL
 const canOperate = computed(() => closureQuery.isSuccess.value && !isPending.value);
 const canLeaveAndClose = computed(() => leaveAndCloseQuery.data.value?.available === true);
 const canCloseVenue = computed(() =>
-  Boolean(props.workspace?.permissions.includes("manage_venue")),
+  Boolean(props.workspace?.permissions.includes("create_venues")),
 );
 const canCloseCompany = computed(() => props.workspace?.role === "chef_bartender");
 const expectedName = computed(() =>

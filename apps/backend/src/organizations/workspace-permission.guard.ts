@@ -17,6 +17,7 @@ import type { AuthenticatedUser } from "@indiebar/backend-identity";
 import type { Request } from "express";
 
 const REQUIRED_PERMISSIONS = Symbol("required-permissions");
+const WORKSPACE_MEMBERSHIP_REQUIRED = Symbol("workspace-membership-required");
 
 type WorkspaceRequest = Request & {
   user: AuthenticatedUser;
@@ -25,6 +26,7 @@ type WorkspaceRequest = Request & {
 
 export const RequirePermissions = (...permissions: PermissionCode[]) =>
   SetMetadata(REQUIRED_PERMISSIONS, permissions);
+export const RequireWorkspaceMembership = () => SetMetadata(WORKSPACE_MEMBERSHIP_REQUIRED, true);
 
 export const CurrentWorkspace = createParamDecorator(
   (_data: unknown, context: ExecutionContext) =>
@@ -57,9 +59,11 @@ export class WorkspacePermissionGuard implements CanActivate {
       REQUIRED_PERMISSIONS,
       [context.getHandler(), context.getClass()],
     );
-    if (!requiredPermissions?.length) {
-      return false;
-    }
+    const membershipRequired = this.reflector.getAllAndOverride<boolean>(
+      WORKSPACE_MEMBERSHIP_REQUIRED,
+      [context.getHandler(), context.getClass()],
+    );
+    if (!requiredPermissions?.length && !membershipRequired) return false;
     if (requiredPermissions?.some((permission) => !workspace.permissions.includes(permission))) {
       throw new ForbiddenException("У вас нет доступа к этому действию");
     }

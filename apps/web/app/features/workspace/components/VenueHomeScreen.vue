@@ -27,7 +27,7 @@
           <VenueChecklists
             :company-id="workspace.company.id"
             :venue-id="workspace.venue.id"
-            :can-manage="workspace.permissions.includes('manage_venue')"
+            :can-manage="workspace.permissions.includes('manage_checklists')"
             :can-mark="workspace.role === 'bartender' || workspace.role === 'senior_bartender'"
           />
         </div>
@@ -35,7 +35,7 @@
           <TeamAnnouncements
             :company-id="workspace.company.id"
             :venue-id="workspace.venue.id"
-            :can-manage="workspace.permissions.includes('manage_venue')"
+            :can-manage="workspace.permissions.includes('manage_announcements')"
           />
         </div>
       </section>

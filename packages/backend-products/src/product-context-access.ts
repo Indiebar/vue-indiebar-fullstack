@@ -13,7 +13,7 @@ export class ProductContextAccess {
 
   async assert(
     context: CreateProductContext,
-    permission: "view_products" | "manage_products",
+    permission?: "manage_products",
     transaction?: Prisma.TransactionClient,
     allowedRoles?: readonly WorkspaceRole[],
   ) {
@@ -36,7 +36,7 @@ export class ProductContextAccess {
     );
     if (!workspace) throw new NotFoundException("Рабочее пространство не найдено");
     if (
-      !workspace.permissions.includes(permission) ||
+      (permission && !workspace.permissions.includes(permission)) ||
       (allowedRoles && !allowedRoles.includes(workspace.role))
     ) {
       throw new ForbiddenException("У вас нет доступа к этому действию");

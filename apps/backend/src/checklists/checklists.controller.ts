@@ -148,7 +148,7 @@ export class ChecklistsController {
   ): Promise<WorkspaceSummary> {
     const workspace = await this.organizations.findWorkspaceForUser(userId, companyId, venueId);
     if (!workspace) throw new NotFoundException("Рабочее пространство не найдено");
-    if (requireManagement && !workspace.permissions.includes("manage_venue")) {
+    if (requireManagement && !workspace.permissions.includes("manage_checklists")) {
       throw new ForbiddenException("Недостаточно прав для управления чек-листами");
     }
     return workspace;

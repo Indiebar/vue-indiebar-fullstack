@@ -44,7 +44,7 @@ export class GarnishReadService {
   }
 
   private async assertViewAccess(context: CreateProductContext): Promise<void> {
-    await this.access.assert(context, "view_products");
+    await this.access.assert(context);
   }
 }
 

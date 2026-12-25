@@ -158,26 +158,12 @@ export class VenueInvitationDto {
   canRevoke!: boolean;
 }
 
-export class AvailableCompanyTeamMemberDto {
-  @ApiProperty({ format: "uuid" })
-  id!: string;
-
-  @ApiProperty()
-  fullName!: string;
-
-  @ApiProperty()
-  email!: string;
-}
-
 export class VenueTeamResponseDto {
   @ApiProperty({ type: [VenueTeamMemberDto] })
   members!: VenueTeamMemberDto[];
 
   @ApiProperty({ type: [VenueInvitationDto] })
   invitations!: VenueInvitationDto[];
-
-  @ApiProperty({ type: [AvailableCompanyTeamMemberDto] })
-  availableCompanyMembers!: AvailableCompanyTeamMemberDto[];
 }
 
 export class PublicInvitationDto {

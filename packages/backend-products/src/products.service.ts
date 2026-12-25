@@ -41,7 +41,7 @@ export class ProductsService {
   ) {}
 
   async getReferences(context: CreateProductContext) {
-    await this.assertPermission(context, "view_products");
+    await this.access.assert(context);
     return this.repository.getReferences(context.venueId);
   }
 
@@ -52,7 +52,7 @@ export class ProductsService {
     offset = 0,
     limit = 20,
   ) {
-    await this.assertPermission(context, "view_products");
+    await this.access.assert(context);
     return this.repository.listLocalIngredients(
       context.venueId,
       query?.trim().replace(/\s+/gu, " ") || undefined,
@@ -110,7 +110,7 @@ export class ProductsService {
   }
 
   async getLocalIngredient(context: CreateProductContext, productId: string) {
-    await this.assertPermission(context, "view_products");
+    await this.access.assert(context);
     const ingredient = await this.repository.findLocalIngredient(
       this.database(),
       context.venueId,
@@ -701,7 +701,7 @@ export class ProductsService {
 
   private async assertPermission(
     context: CreateProductContext,
-    permission: "view_products" | "manage_products",
+    permission: "manage_products",
     transaction?: Prisma.TransactionClient,
   ): Promise<void> {
     await this.access.assert(context, permission, transaction);

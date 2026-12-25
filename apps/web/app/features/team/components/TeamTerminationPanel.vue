@@ -1,6 +1,6 @@
 <template>
   <section class="space-y-4">
-    <h2 class="text-base font-semibold">Увольнение сотрудника</h2>
+    <h2 class="text-base font-semibold">Удаление сотрудника</h2>
     <div class="pt-2">
       <FloatLabel variant="on">
         <Select

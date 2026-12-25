@@ -31,49 +31,6 @@
       <Divider class="!my-0 lg:!hidden" />
       <aside v-if="canInvite || canManageTeam" class="min-h-0 min-w-0 overflow-y-auto">
         <div class="space-y-4">
-          <section v-if="availableCompanyMembers.length" class="space-y-3">
-            <h2 class="text-base font-semibold">Добавить сотрудника компании</h2>
-            <FloatLabel variant="on">
-              <Select
-                v-model="selectedCompanyMember"
-                input-id="existing-company-member"
-                :options="availableCompanyMembers"
-                option-label="label"
-                option-value="value"
-                size="small"
-                class="w-full"
-                :disabled="existingMemberBusy"
-              />
-              <label for="existing-company-member" class="text-xs">Сотрудник</label>
-            </FloatLabel>
-            <FloatLabel variant="on">
-              <Select
-                v-model="existingMemberRole"
-                input-id="existing-company-member-role"
-                :options="existingRoleOptions"
-                option-label="label"
-                option-value="value"
-                size="small"
-                class="w-full"
-                :disabled="existingMemberBusy"
-              />
-              <label for="existing-company-member-role" class="text-xs"
-                >Должность в заведении</label
-              >
-            </FloatLabel>
-            <AppMessage v-if="existingMemberError" severity="error" :closable="false">
-              {{ existingMemberError }}
-            </AppMessage>
-            <Button
-              label="Добавить сотрудника"
-              size="small"
-              class="w-full"
-              :loading="existingMemberBusy"
-              :disabled="!selectedCompanyMember || existingMemberBusy"
-              @click="addCompanyMember"
-            />
-          </section>
-          <Divider v-if="availableCompanyMembers.length && (canInvite || canManageTeam)" />
           <TeamInvitationPanel
             v-if="canInvite"
             :allow-venue-invites="canInviteVenue"
@@ -127,30 +84,11 @@ import TeamInvitationPanel from "./TeamInvitationPanel.vue";
 import TeamTerminationPanel from "./TeamTerminationPanel.vue";
 
 const props = defineProps<{ workspace: Workspace }>();
-const {
-  teamQuery,
-  createInvitation,
-  revokeInvitation,
-  updateMember,
-  endMembership,
-  addExistingMember,
-} = useVenueTeam(props.workspace.company.id, props.workspace.venue.id);
-const displayedMembers = computed(() => teamQuery.data.value?.members ?? []);
-const availableCompanyMembers = computed(() =>
-  (teamQuery.data.value?.availableCompanyMembers ?? []).map(({ id, fullName, email }) => ({
-    value: id,
-    label: `${fullName} (${email})`,
-  })),
+const { teamQuery, createInvitation, revokeInvitation, updateMember, endMembership } = useVenueTeam(
+  props.workspace.company.id,
+  props.workspace.venue.id,
 );
-const selectedCompanyMember = ref<string | null>(null);
-const existingMemberRole = ref<"BAR_MANAGER" | "SENIOR_BARTENDER" | "BARTENDER">("BARTENDER");
-const existingMemberBusy = ref(false);
-const existingMemberError = ref("");
-const existingRoleOptions = [
-  { label: "Бар-менеджер", value: "BAR_MANAGER" },
-  { label: "Старший бармен", value: "SENIOR_BARTENDER" },
-  { label: "Бармен", value: "BARTENDER" },
-];
+const displayedMembers = computed(() => teamQuery.data.value?.members ?? []);
 const canInviteVenue = props.workspace.permissions.includes("invite_employees");
 const canInviteChef = props.workspace.permissions.includes("invite_chef_bartender");
 const canInvite = canInviteVenue || canInviteChef;
@@ -256,21 +194,6 @@ async function confirmMemberRole(role: VenueRole): Promise<void> {
     editorError.value = cause instanceof Error ? cause.message : "Не удалось изменить должность";
   } finally {
     editorBusy.value = false;
-  }
-}
-
-async function addCompanyMember(): Promise<void> {
-  if (!selectedCompanyMember.value) return;
-  existingMemberBusy.value = true;
-  existingMemberError.value = "";
-  try {
-    await addExistingMember(selectedCompanyMember.value, existingMemberRole.value);
-    selectedCompanyMember.value = null;
-  } catch (cause) {
-    existingMemberError.value =
-      cause instanceof Error ? cause.message : "Не удалось добавить сотрудника";
-  } finally {
-    existingMemberBusy.value = false;
   }
 }
 

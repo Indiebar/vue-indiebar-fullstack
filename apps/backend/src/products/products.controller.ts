@@ -40,6 +40,7 @@ import {
 import type { CostCalculationInput, CreateProductContext } from "@indiebar/backend-products";
 import {
   RequirePermissions,
+  RequireWorkspaceMembership,
   WorkspacePermissionGuard,
 } from "../organizations/workspace-permission.guard.js";
 import {
@@ -120,7 +121,7 @@ export class ProductsController {
   ) {}
 
   @Get("cost-calculator/:productId")
-  @RequirePermissions("view_products")
+  @RequireWorkspaceMembership()
   @ApiOperation({
     summary: "Загрузить актуальный состав продукта для временного расчёта себестоимости",
   })
@@ -136,7 +137,7 @@ export class ProductsController {
   }
 
   @Post("cost-calculator/:productId/calculate")
-  @RequirePermissions("view_products")
+  @RequireWorkspaceMembership()
   @ApiOperation({ summary: "Рассчитать себестоимость по текущим временным ценам" })
   @ApiParam({ name: "productId", format: "uuid" })
   @ApiOkResponse({ type: CostCalculationResponseDto })
@@ -156,7 +157,7 @@ export class ProductsController {
   }
 
   @Get("local-ingredients")
-  @RequirePermissions("view_products")
+  @RequireWorkspaceMembership()
   @ApiOperation({ summary: "Получить активные локальные ингредиенты текущего заведения" })
   @ApiOkResponse({ type: LocalIngredientListResponseDto })
   listLocalIngredients(
@@ -310,7 +311,7 @@ export class ProductsController {
   }
 
   @Get("garnishes")
-  @RequirePermissions("view_products")
+  @RequireWorkspaceMembership()
   @ApiOperation({ summary: "Получить активные гарниры текущего заведения" })
   @ApiOkResponse({ type: GarnishListResponseDto })
   listGarnishes(
@@ -330,7 +331,7 @@ export class ProductsController {
   }
 
   @Get("garnishes/:garnishId")
-  @RequirePermissions("view_products")
+  @RequireWorkspaceMembership()
   @ApiOperation({ summary: "Получить доступную технологическую карту гарнира" })
   @ApiParam({ name: "garnishId", format: "uuid" })
   @ApiOkResponse({ type: GarnishCardResponseDto })
@@ -362,7 +363,7 @@ export class ProductsController {
   }
 
   @Get("preparations")
-  @RequirePermissions("view_products")
+  @RequireWorkspaceMembership()
   @ApiOperation({ summary: "Получить активные заготовки текущего заведения" })
   @ApiOkResponse({ type: PreparationListResponseDto })
   listPreparations(
@@ -383,7 +384,7 @@ export class ProductsController {
   }
 
   @Get("preparations/:preparationId")
-  @RequirePermissions("view_products")
+  @RequireWorkspaceMembership()
   @ApiOperation({ summary: "Получить доступную технологическую карту заготовки" })
   @ApiParam({ name: "preparationId", format: "uuid" })
   @ApiOkResponse({ type: PreparationCardResponseDto })
@@ -415,7 +416,7 @@ export class ProductsController {
   }
 
   @Get("cocktails")
-  @RequirePermissions("view_products")
+  @RequireWorkspaceMembership()
   @ApiOperation({ summary: "Получить неархивные коктейли текущего заведения" })
   @ApiOkResponse({ type: CocktailListResponseDto })
   listCocktails(
@@ -435,7 +436,7 @@ export class ProductsController {
   }
 
   @Get("cocktails/garnishes")
-  @RequirePermissions("view_products")
+  @RequireWorkspaceMembership()
   @ApiOperation({ summary: "Получить активные гарниры текущего заведения" })
   @ApiOkResponse({ type: CocktailGarnishOptionResponseDto, isArray: true })
   listCocktailGarnishes(
@@ -448,7 +449,7 @@ export class ProductsController {
   }
 
   @Get("cocktails/:cocktailId")
-  @RequirePermissions("view_products")
+  @RequireWorkspaceMembership()
   @ApiOperation({ summary: "Получить доступную технологическую карту коктейля" })
   @ApiParam({ name: "cocktailId", format: "uuid" })
   @ApiOkResponse({ type: CocktailCardResponseDto })
@@ -462,7 +463,7 @@ export class ProductsController {
   }
 
   @Get("references")
-  @RequirePermissions("view_products")
+  @RequireWorkspaceMembership()
   @ApiOperation({ summary: "Получить системные и локальные справочники продукции" })
   @ApiOkResponse({ type: ProductReferencesResponseDto })
   getReferences(
@@ -474,7 +475,7 @@ export class ProductsController {
   }
 
   @Get("search")
-  @RequirePermissions("view_products")
+  @RequireWorkspaceMembership()
   @ApiOperation({ summary: "Найти доступную продукцию в текущем заведении" })
   @ApiQuery({ name: "query", required: true, maxLength: 160 })
   @ApiQuery({ name: "scope", required: true, enum: ["COMPONENT", "WORKSPACE", "SELECTION"] })
@@ -491,7 +492,7 @@ export class ProductsController {
   }
 
   @Get("workspace-search")
-  @RequirePermissions("view_products")
+  @RequireWorkspaceMembership()
   @ApiOperation({ summary: "Постранично найти продукцию текущего заведения" })
   @ApiOkResponse({ type: ProductSearchPageResponseDto })
   @ApiBadRequestResponse({ description: "Параметры поиска некорректны" })
@@ -604,7 +605,7 @@ export class ProductsController {
   }
 
   @Get(":productId/process-card")
-  @RequirePermissions("view_products")
+  @RequireWorkspaceMembership()
   @ApiOperation({ summary: "Получить подробную технологическую карту" })
   getProcessCard(
     @CurrentUser() user: AuthenticatedUser,
@@ -638,7 +639,11 @@ export class ProductsController {
     @Param("productId", new ParseUUIDPipe()) productId: string,
     @Param("origin") origin: string,
   ) {
-    return this.processCards.acknowledgeReview(context(user, companyId, venueId), productId, origin);
+    return this.processCards.acknowledgeReview(
+      context(user, companyId, venueId),
+      productId,
+      origin,
+    );
   }
 
   @Post("units")

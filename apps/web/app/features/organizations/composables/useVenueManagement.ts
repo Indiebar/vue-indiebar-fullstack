@@ -1,19 +1,9 @@
 import { organizationsControllerCreateVenue } from "@indiebar/api-client/organizations";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
-import type { Workspace } from "~/types/user-workspaces";
 import { requestApi } from "~/utils/api-response";
 
 export function useVenueManagement(companyId: string) {
   const identity = useIdentityFlow();
-  const managedWorkspaces = computed(() =>
-    (identity.currentUser.value?.workplaces ?? []).filter(
-      (workspace: Workspace) =>
-        workspace.company.id === companyId &&
-        ["manage_venue", "manage_venues"].some((permission) =>
-          workspace.permissions.includes(permission),
-        ),
-    ),
-  );
   const canCreateVenue = computed(
     () =>
       (identity.currentUser.value?.workplaces ?? []).some(
@@ -54,5 +44,5 @@ export function useVenueManagement(companyId: string) {
     );
   }
 
-  return { canCreateVenue, canInviteManager, createVenue, isChefBartender, managedWorkspaces };
+  return { canCreateVenue, canInviteManager, createVenue, isChefBartender };
 }

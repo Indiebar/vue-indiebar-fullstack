@@ -46,7 +46,7 @@ export class WorkspaceSummaryDto {
 
   @ApiProperty({
     type: [String],
-    example: ["view_products", "view_archive", "manage_products"],
+    example: ["view_archive", "manage_products", "manage_schedule"],
   })
   permissions!: string[];
 }

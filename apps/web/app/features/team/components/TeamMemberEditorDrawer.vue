@@ -4,75 +4,95 @@
     :dismissable="!busy"
     :close-button-props="{ disabled: busy, severity: 'secondary', text: true, rounded: false }"
     position="right"
-    class="drawer-size-sm"
-    :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
+    class="drawer-size-sm h-screen max-h-screen h-dvh max-h-dvh"
+    :pt="{
+      pcCloseButton: { root: { class: '!rounded-md' } },
+      content: { class: '!flex !min-h-0 !flex-col !overflow-hidden' },
+    }"
   >
     <template #header="{ class: titleClass }">
       <span :class="[titleClass, 'leading-none']">Управление сотрудником</span>
     </template>
     <template v-if="member">
-      <div class="space-y-3">
-        <AppMessage v-if="roleChanged" severity="warn" :closable="false">
+      <form
+        id="team-member-editor-form"
+        class="flex min-h-0 flex-1 flex-col gap-3"
+        @submit.prevent="save"
+      >
+        <AppMessage v-if="roleChanged" severity="warn" :closable="false" class="shrink-0">
           При смене должности персональные права заменятся правами новой роли.
         </AppMessage>
-        <header>
-          <h2 class="text-sm font-medium text-color-secondary">{{ member.fullName }}</h2>
+        <header class="shrink-0 pt-2">
+          <FloatLabel variant="on">
+            <InputText
+              :model-value="member.fullName"
+              input-id="team-member-name"
+              readonly
+              size="small"
+              class="w-full"
+            />
+            <label for="team-member-name" class="text-xs">Сотрудник</label>
+          </FloatLabel>
         </header>
 
-        <form class="space-y-6" @submit.prevent="save">
-          <section v-if="member.availableRoles.length" class="space-y-3">
-            <div class="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
-              <FloatLabel variant="on">
-                <Select
-                  v-model="role"
-                  input-id="team-member-role"
-                  :options="availableRoles"
-                  option-label="label"
-                  option-value="value"
-                  size="small"
-                  class="w-full"
-                  :disabled="busy"
-                />
-                <label for="team-member-role" class="text-xs">Должность</label>
-              </FloatLabel>
-              <Button
-                label="Подтвердить"
+        <section v-if="member.availableRoles.length" class="shrink-0 space-y-3">
+          <div class="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
+            <FloatLabel variant="on">
+              <Select
+                v-model="role"
+                input-id="team-member-role"
+                :options="availableRoles"
+                option-label="label"
+                option-value="value"
                 size="small"
-                :loading="busy"
-                :disabled="busy || !roleChanged"
-                @click="emit('confirm-role', role)"
+                class="w-full"
+                :disabled="busy"
               />
-            </div>
-          </section>
+              <label for="team-member-role" class="text-xs">Должность</label>
+            </FloatLabel>
+            <Button
+              label="Подтвердить"
+              size="small"
+              :loading="busy"
+              :disabled="busy || !roleChanged"
+              @click="emit('confirm-role', role)"
+            />
+          </div>
+        </section>
 
-          <section class="space-y-3">
-            <h3 class="text-sm font-medium">Разрешения сотрудника</h3>
-            <div
-              v-if="member.canManageFullManagementPackage"
-              class="flex items-center gap-2 text-sm"
-            >
-              <ToggleSwitch
-                v-model="hasFullManagementPackage"
-                input-id="team-full-management-package"
-                :disabled="busy || roleChanged"
-                class="scale-75 origin-left"
-              />
-              <label for="team-full-management-package" class="text-xs">
-                Полный набор прав заведения
-              </label>
-            </div>
-            <p
-              v-if="
-                !member.canManagePermissionOverrides &&
-                member.role !== 'BAR_MANAGER' &&
-                !roleChanged
-              "
-              class="text-sm text-color-secondary"
-            >
-              {{ permissionNames(member.permissions) || "Разрешений нет" }}
-            </p>
-            <template v-else-if="shouldShowPermissionToggles">
-              <div class="flex flex-col gap-0.5">
+        <AppMessage v-if="error" severity="error" :closable="false" class="shrink-0">{{
+          error
+        }}</AppMessage>
+
+        <section class="flex min-h-0 flex-1 flex-col gap-3">
+          <h3 class="shrink-0 text-sm font-medium">Разрешения сотрудника</h3>
+          <div class="min-h-0 flex-1 overflow-y-auto">
+            <div class="flex flex-col gap-0.5">
+              <div
+                v-if="member.canManageFullManagementPackage"
+                class="flex items-center gap-2 text-sm"
+              >
+                <ToggleSwitch
+                  v-model="hasFullManagementPackage"
+                  input-id="team-full-management-package"
+                  :disabled="busy || roleChanged"
+                  class="scale-75 origin-left"
+                />
+                <label for="team-full-management-package" class="text-xs"
+                  >Все права заведения</label
+                >
+              </div>
+              <p
+                v-if="
+                  !member.canManagePermissionOverrides &&
+                  member.role !== 'BAR_MANAGER' &&
+                  !roleChanged
+                "
+                class="text-sm text-color-secondary"
+              >
+                {{ permissionNames(member.permissions) || "Разрешений нет" }}
+              </p>
+              <template v-else-if="shouldShowPermissionToggles">
                 <div
                   v-for="permission in availablePermissionOptions"
                   :key="permission.value"
@@ -89,33 +109,33 @@
                     {{ permission.label }}
                   </label>
                 </div>
-              </div>
-            </template>
-            <p v-else class="text-sm text-color-secondary">
-              {{ permissionNames(member.permissions) || "Разрешений нет" }}
-            </p>
-          </section>
-
-          <AppMessage v-if="error" severity="error" :closable="false">{{ error }}</AppMessage>
-
-          <div class="flex justify-end gap-2">
-            <Button
-              label="Отмена"
-              severity="secondary"
-              variant="text"
-              size="small"
-              :disabled="busy"
-              @click="requestClose"
-            />
-            <Button
-              type="submit"
-              label="Сохранить"
-              size="small"
-              :loading="busy"
-              :disabled="busy || roleChanged || (!permissionsChanged && !packageChanged)"
-            />
+              </template>
+              <p v-else class="text-sm text-color-secondary">
+                {{ permissionNames(member.permissions) || "Разрешений нет" }}
+              </p>
+            </div>
           </div>
-        </form>
+        </section>
+      </form>
+    </template>
+    <template v-if="member" #footer>
+      <div class="flex justify-end gap-2">
+        <Button
+          label="Отмена"
+          severity="secondary"
+          variant="text"
+          size="small"
+          :disabled="busy"
+          @click="requestClose"
+        />
+        <Button
+          type="submit"
+          form="team-member-editor-form"
+          label="Сохранить"
+          size="small"
+          :loading="busy"
+          :disabled="busy || roleChanged || (!permissionsChanged && !packageChanged)"
+        />
       </div>
     </template>
   </AppDrawer>
@@ -156,29 +176,72 @@ const availableRoles: Array<{ label: string; value: VenueRole }> = [
   { label: "Бар-менеджер", value: "BAR_MANAGER" },
 ];
 const permissionOptions = [
-  { label: "Просмотр продукции", value: "view_products" },
-  { label: "Просмотр архива", value: "view_archive" },
-  { label: "Просмотр команды", value: "view_team" },
-  { label: "Управление продукцией", value: "manage_products" },
-  { label: "Управление архивом", value: "manage_product_archive" },
-  { label: "Безвозвратное удаление продукции", value: "delete_products_permanently" },
-  { label: "Выгрузка данных", value: "export_data" },
-  { label: "Приглашение сотрудников", value: "invite_employees" },
-  { label: "Приглашение бар-менеджера", value: "invite_bar_manager" },
-  { label: "Управление командой", value: "manage_team" },
-  { label: "Управление разрешениями", value: "manage_delegated_permissions" },
-  { label: "Управление своим заведением", value: "manage_venue" },
-  { label: "Просмотр истории действий", value: "view_history" },
-  { label: "Просмотр графика сотрудников", value: "view_schedule" },
-  { label: "Управление графиком сотрудников", value: "manage_schedule" },
-  { label: "Управление рабочими задачами", value: "manage_work_tasks" },
+  {
+    label: "Просмотр архивной продукции",
+    value: "view_archive",
+  },
+  {
+    label: "Создание и редактирование продукции",
+    value: "manage_products",
+  },
+  {
+    label: "Архивирование и восстановление продукции",
+    value: "manage_product_archive",
+  },
+  {
+    label: "Безвозвратное удаление продукции",
+    value: "delete_products_permanently",
+  },
+  {
+    label: "Скачивание техкарт и архива",
+    value: "export_data",
+  },
+  {
+    label: "Приглашение сотрудников",
+    value: "invite_employees",
+  },
+  {
+    label: "Приглашение для создания заведения",
+    value: "invite_bar_manager",
+  },
+  {
+    label: "Изменение должностей и состава команды",
+    value: "manage_team",
+  },
+  {
+    label: "Выдача и отзыв прав сотрудников",
+    value: "manage_delegated_permissions",
+  },
+  {
+    label: "Управление объявлениями",
+    value: "manage_announcements",
+  },
+  {
+    label: "Управление шаблонами чек-листов",
+    value: "manage_checklists",
+  },
+  {
+    label: "Изменение графика сотрудников",
+    value: "manage_schedule",
+  },
+  {
+    label: "Создание и назначение задач",
+    value: "manage_work_tasks",
+  },
 ] satisfies Array<{ label: string; value: PermissionCode }>;
+const permissionLabels: Record<string, string> = {
+  ...Object.fromEntries(permissionOptions.map(({ value, label }) => [value, label])),
+  view_history: "Просмотр истории",
+};
 const roleChanged = computed(() => Boolean(props.member && role.value !== props.member.role));
 const canEditPermissions = computed(() => Boolean(props.member?.canManagePermissionOverrides));
 const shouldShowPermissionToggles = computed(
   () => canEditPermissions.value || props.member?.role === "BAR_MANAGER",
 );
-const availablePermissionOptions = computed(() => permissionOptions);
+const availablePermissionOptions = computed(() => {
+  const allowedPermissions = new Set(props.member?.availablePermissions ?? []);
+  return permissionOptions.filter((permission) => allowedPermissions.has(permission.value));
+});
 const permissionsChanged = computed(() => {
   const member = props.member;
   if (!member) return false;
@@ -230,7 +293,7 @@ function requestClose(): void {
 
 function permissionNames(codes: string[]): string {
   return codes
-    .map((code) => permissionOptions.find((permission) => permission.value === code)?.label)
+    .map((code) => permissionLabels[code])
     .filter((label): label is string => Boolean(label))
     .join(", ");
 }

@@ -4,11 +4,7 @@ import {
   invitationsControllerRevoke,
   invitationsControllerTeam,
 } from "@indiebar/api-client/invitations";
-import {
-  teamControllerEndMembership,
-  teamControllerAddExistingMember,
-  teamControllerUpdateMember,
-} from "@indiebar/api-client/team";
+import { teamControllerEndMembership, teamControllerUpdateMember } from "@indiebar/api-client/team";
 import type { TeamControllerUpdateMemberMutationBody } from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
@@ -33,7 +29,6 @@ export type TeamMember = {
   canManageFullManagementPackage: boolean;
   isCurrentUser: boolean;
 };
-export type AvailableCompanyMember = { id: string; fullName: string; email: string };
 export type VenueInvitation = {
   id: string;
   email: string;
@@ -60,7 +55,6 @@ export function useVenueTeam(companyId: string, venueId: string) {
       );
       return requestApi<{
         members: TeamMember[];
-        availableCompanyMembers: AvailableCompanyMember[];
         invitations: VenueInvitation[];
       }>(Promise.resolve(response));
     },
@@ -117,26 +111,6 @@ export function useVenueTeam(companyId: string, venueId: string) {
     await queryClient.invalidateQueries({ queryKey });
   }
 
-  async function addExistingMember(
-    userId: string,
-    role: "BAR_MANAGER" | "SENIOR_BARTENDER" | "BARTENDER",
-  ) {
-    await identity.refreshCsrf();
-    const response = await teamControllerAddExistingMember(
-      companyId,
-      venueId,
-      { userId, role },
-      {
-        credentials: "include",
-        headers: { "x-csrf-token": identity.csrfToken.value },
-      },
-      identity.apiFetch,
-    );
-    await requestApi(Promise.resolve(response));
-    await queryClient.invalidateQueries({ queryKey });
-    await queryClient.invalidateQueries({ queryKey: ["workspace"] });
-  }
-
   async function endMembership(
     membershipId: string,
     terminationDate: string,
@@ -166,6 +140,5 @@ export function useVenueTeam(companyId: string, venueId: string) {
     revokeInvitation,
     updateMember,
     endMembership,
-    addExistingMember,
   };
 }

@@ -42,16 +42,6 @@ export class TeamMemberUpdateResponseDto {
   accepted!: true;
 }
 
-export class AddExistingTeamMemberDto {
-  @ApiProperty({ format: "uuid" })
-  @IsUUID("all")
-  userId!: string;
-
-  @ApiProperty({ enum: ["BAR_MANAGER", "SENIOR_BARTENDER", "BARTENDER"] })
-  @IsIn(["BAR_MANAGER", "SENIOR_BARTENDER", "BARTENDER"])
-  role!: "BAR_MANAGER" | "SENIOR_BARTENDER" | "BARTENDER";
-}
-
 export class TeamTaskTransferDto {
   @ApiProperty({ format: "uuid" }) @IsUUID() taskId!: string;
   @ApiProperty({ type: String, format: "uuid", nullable: true }) @IsOptional() @IsUUID() memberId!:

@@ -133,6 +133,20 @@ export class VenueTeamMemberDto {
 
   @ApiProperty()
   isCurrentUser!: boolean;
+
+  @ApiProperty({ type: [String], format: "uuid" })
+  responsibilityAreaIds!: string[];
+}
+
+export class VenueResponsibilityAreaDto {
+  @ApiProperty({ format: "uuid" })
+  id!: string;
+
+  @ApiProperty()
+  name!: string;
+
+  @ApiProperty()
+  isBuiltIn!: boolean;
 }
 
 export class VenueInvitationDto {
@@ -164,6 +178,9 @@ export class VenueTeamResponseDto {
 
   @ApiProperty({ type: [VenueInvitationDto] })
   invitations!: VenueInvitationDto[];
+
+  @ApiProperty({ type: [VenueResponsibilityAreaDto] })
+  responsibilityAreas!: VenueResponsibilityAreaDto[];
 }
 
 export class PublicInvitationDto {

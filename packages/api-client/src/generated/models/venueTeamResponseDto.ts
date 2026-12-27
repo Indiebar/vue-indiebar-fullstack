@@ -6,9 +6,11 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { VenueInvitationDto } from './venueInvitationDto';
+import type { VenueResponsibilityAreaDto } from './venueResponsibilityAreaDto';
 import type { VenueTeamMemberDto } from './venueTeamMemberDto';
 
 export interface VenueTeamResponseDto {
   members: VenueTeamMemberDto[];
   invitations: VenueInvitationDto[];
+  responsibilityAreas: VenueResponsibilityAreaDto[];
 }

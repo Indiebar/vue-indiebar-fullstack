@@ -1964,7 +1964,7 @@
         },
         "responses": {
           "200": {
-            "description": "Должность и разрешения сохранены",
+            "description": "Должность, разрешения и зоны ответственности сохранены",
             "content": {
               "application/json": {
                 "schema": {
@@ -1983,7 +1983,158 @@
             "description": "Изменение нарушает правила команды или управления"
           }
         },
-        "summary": "Изменить должность и разрешения сотрудника",
+        "summary": "Изменить сотрудника и его зоны ответственности",
+        "tags": [
+          "team"
+        ]
+      }
+    },
+    "/api/v1/organizations/companies/{companyId}/venues/{venueId}/team/responsibility-areas": {
+      "post": {
+        "operationId": "TeamController_createResponsibilityArea",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateVenueResponsibilityAreaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VenueResponsibilityAreaUpdateResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Создать зону ответственности заведения",
+        "tags": [
+          "team"
+        ]
+      }
+    },
+    "/api/v1/organizations/companies/{companyId}/venues/{venueId}/team/responsibility-areas/{areaId}": {
+      "patch": {
+        "operationId": "TeamController_renameResponsibilityArea",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "areaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateVenueResponsibilityAreaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VenueResponsibilityAreaUpdateResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Переименовать зону ответственности заведения",
+        "tags": [
+          "team"
+        ]
+      },
+      "delete": {
+        "operationId": "TeamController_deleteResponsibilityArea",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "areaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VenueResponsibilityAreaDeleteResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Удалить пользовательскую зону ответственности заведения",
         "tags": [
           "team"
         ]
@@ -11669,6 +11820,13 @@
           },
           "isCurrentUser": {
             "type": "boolean"
+          },
+          "responsibilityAreaIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         },
         "required": [
@@ -11683,7 +11841,8 @@
           "canManagePermissionOverrides",
           "hasFullManagementPackage",
           "canManageFullManagementPackage",
-          "isCurrentUser"
+          "isCurrentUser",
+          "responsibilityAreaIds"
         ]
       },
       "VenueInvitationDto": {
@@ -11735,6 +11894,26 @@
           "canRevoke"
         ]
       },
+      "VenueResponsibilityAreaDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "isBuiltIn": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "isBuiltIn"
+        ]
+      },
       "VenueTeamResponseDto": {
         "type": "object",
         "properties": {
@@ -11749,11 +11928,18 @@
             "items": {
               "$ref": "#/components/schemas/VenueInvitationDto"
             }
+          },
+          "responsibilityAreas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VenueResponsibilityAreaDto"
+            }
           }
         },
         "required": [
           "members",
-          "invitations"
+          "invitations",
+          "responsibilityAreas"
         ]
       },
       "CreateVenueInvitationDto": {
@@ -11949,6 +12135,13 @@
               ]
             }
           },
+          "responsibilityAreaIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
           "hasFullManagementPackage": {
             "type": "boolean"
           }
@@ -11959,6 +12152,52 @@
         ]
       },
       "TeamMemberUpdateResponseDto": {
+        "type": "object",
+        "properties": {
+          "accepted": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "accepted"
+        ]
+      },
+      "CreateVenueResponsibilityAreaDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "VenueResponsibilityAreaUpdateResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "isBuiltIn": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "isBuiltIn"
+        ]
+      },
+      "VenueResponsibilityAreaDeleteResponseDto": {
         "type": "object",
         "properties": {
           "accepted": {

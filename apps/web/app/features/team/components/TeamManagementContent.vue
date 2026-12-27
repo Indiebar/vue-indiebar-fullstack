@@ -23,7 +23,11 @@
           v-if="displayedMembers.length"
           class="relative min-h-0 overflow-hidden lg:h-full lg:flex-1"
         >
-          <TeamMembersTable :members="displayedMembers" @edit="openMemberEditor" />
+          <TeamMembersTable
+            :members="displayedMembers"
+            :areas="teamQuery.data.value.responsibilityAreas"
+            @edit="openMemberEditor"
+          />
         </div>
         <p v-else class="text-xs text-color-secondary">В этом заведении пока нет сотрудников.</p>
       </section>
@@ -61,9 +65,14 @@
       :member="editingMember"
       :busy="editorBusy"
       :error="editorError"
+      :responsibility-areas="teamQuery.data.value?.responsibilityAreas ?? []"
+      :can-manage-responsibility-areas="canManageTeam"
       @close="closeMemberEditor"
       @confirm-role="confirmMemberRole"
       @save="saveMember"
+      @create-area="createResponsibilityArea"
+      @rename-area="renameResponsibilityArea"
+      @delete-area="deleteResponsibilityArea"
     />
   </section>
 </template>
@@ -84,10 +93,16 @@ import TeamInvitationPanel from "./TeamInvitationPanel.vue";
 import TeamTerminationPanel from "./TeamTerminationPanel.vue";
 
 const props = defineProps<{ workspace: Workspace }>();
-const { teamQuery, createInvitation, revokeInvitation, updateMember, endMembership } = useVenueTeam(
-  props.workspace.company.id,
-  props.workspace.venue.id,
-);
+const {
+  teamQuery,
+  createInvitation,
+  revokeInvitation,
+  updateMember,
+  createResponsibilityArea: createArea,
+  renameResponsibilityArea: renameArea,
+  deleteResponsibilityArea: deleteArea,
+  endMembership,
+} = useVenueTeam(props.workspace.company.id, props.workspace.venue.id);
 const displayedMembers = computed(() => teamQuery.data.value?.members ?? []);
 const canInviteVenue = props.workspace.permissions.includes("invite_employees");
 const canInviteChef = props.workspace.permissions.includes("invite_chef_bartender");
@@ -206,6 +221,39 @@ async function saveMember(input: UpdateTeamMemberInput): Promise<void> {
     editingMember.value = null;
   } catch (cause) {
     editorError.value = cause instanceof Error ? cause.message : "Не удалось изменить сотрудника";
+  } finally {
+    editorBusy.value = false;
+  }
+}
+
+async function createResponsibilityArea(name: string): Promise<void> {
+  await updateResponsibilityArea(() => createArea(name), "Не удалось создать зону ответственности");
+}
+
+async function renameResponsibilityArea(areaId: string, name: string): Promise<void> {
+  await updateResponsibilityArea(
+    () => renameArea(areaId, name),
+    "Не удалось переименовать зону ответственности",
+  );
+}
+
+async function deleteResponsibilityArea(areaId: string): Promise<void> {
+  await updateResponsibilityArea(
+    () => deleteArea(areaId),
+    "Не удалось удалить зону ответственности",
+  );
+}
+
+async function updateResponsibilityArea(
+  action: () => Promise<void>,
+  fallback: string,
+): Promise<void> {
+  editorBusy.value = true;
+  editorError.value = "";
+  try {
+    await action();
+  } catch (cause) {
+    editorError.value = cause instanceof Error ? cause.message : fallback;
   } finally {
     editorBusy.value = false;
   }

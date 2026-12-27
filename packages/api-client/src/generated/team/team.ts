@@ -16,9 +16,12 @@ import type {
 } from '@tanstack/vue-query';
 
 import type {
+  CreateVenueResponsibilityAreaDto,
   EndTeamMemberDto,
   TeamMemberUpdateResponseDto,
-  UpdateTeamMemberDto
+  UpdateTeamMemberDto,
+  VenueResponsibilityAreaDeleteResponseDto,
+  VenueResponsibilityAreaUpdateResponseDto
 } from '../models';
 
 
@@ -65,7 +68,7 @@ export const getTeamControllerUpdateMemberUrl = (companyId: string,
 }
 
 /**
- * @summary Изменить должность и разрешения сотрудника
+ * @summary Изменить сотрудника и его зоны ответственности
  */
 export const teamControllerUpdateMember = async (companyId: string,
     venueId: string,
@@ -141,7 +144,7 @@ const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = opt
     export type TeamControllerUpdateMemberMutationVariables = {companyId: string;venueId: string;membershipId: string;data: UpdateTeamMemberDto}
 
     /**
- * @summary Изменить должность и разрешения сотрудника
+ * @summary Изменить сотрудника и его зоны ответственности
  */
 export const useTeamControllerUpdateMember = <TError = void,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof teamControllerUpdateMember>>, TError,TeamControllerUpdateMemberMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
@@ -152,6 +155,322 @@ export const useTeamControllerUpdateMember = <TError = void,
         TContext
       > => {
       return useMutation(getTeamControllerUpdateMemberMutationOptions(options), queryClient);
+    }
+    export type teamControllerCreateResponsibilityAreaResponse200 = {
+  data: VenueResponsibilityAreaUpdateResponseDto
+  status: 200
+}
+
+export type teamControllerCreateResponsibilityAreaResponseSuccess = (teamControllerCreateResponsibilityAreaResponse200) & {
+  headers: Headers;
+};
+;
+
+export type teamControllerCreateResponsibilityAreaResponse = (teamControllerCreateResponsibilityAreaResponseSuccess)
+
+export const getTeamControllerCreateResponsibilityAreaUrl = (companyId: string,
+    venueId: string,) => {
+
+
+
+
+  return `/api/v1/organizations/companies/${companyId}/venues/${venueId}/team/responsibility-areas`
+}
+
+/**
+ * @summary Создать зону ответственности заведения
+ */
+export const teamControllerCreateResponsibilityArea = async (companyId: string,
+    venueId: string,
+    createVenueResponsibilityAreaDto: CreateVenueResponsibilityAreaDto, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<teamControllerCreateResponsibilityAreaResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+const res = await (fetchFn ?? fetch)(getTeamControllerCreateResponsibilityAreaUrl(companyId,venueId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(createVenueResponsibilityAreaDto)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: teamControllerCreateResponsibilityAreaResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as teamControllerCreateResponsibilityAreaResponse
+}
+
+
+
+
+
+export const getTeamControllerCreateResponsibilityAreaMutationKey = () => ['teamControllerCreateResponsibilityArea'] as const;
+
+export const getTeamControllerCreateResponsibilityAreaMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof teamControllerCreateResponsibilityArea>>, TError,TeamControllerCreateResponsibilityAreaMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+): UseMutationOptions<Awaited<ReturnType<typeof teamControllerCreateResponsibilityArea>>, TError,TeamControllerCreateResponsibilityAreaMutationVariables, TContext> => {
+
+const mutationKey = getTeamControllerCreateResponsibilityAreaMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof teamControllerCreateResponsibilityArea>>, TeamControllerCreateResponsibilityAreaMutationVariables> = (props) => {
+          const {companyId,venueId,data} = props ?? {};
+
+          return  teamControllerCreateResponsibilityArea(companyId,venueId,data,fetchOptions, fetcherFn)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TeamControllerCreateResponsibilityAreaMutationResult = NonNullable<Awaited<ReturnType<typeof teamControllerCreateResponsibilityArea>>>
+    export type TeamControllerCreateResponsibilityAreaMutationBody = CreateVenueResponsibilityAreaDto
+    export type TeamControllerCreateResponsibilityAreaMutationError = unknown
+    export type TeamControllerCreateResponsibilityAreaMutationVariables = {companyId: string;venueId: string;data: CreateVenueResponsibilityAreaDto}
+
+    /**
+ * @summary Создать зону ответственности заведения
+ */
+export const useTeamControllerCreateResponsibilityArea = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof teamControllerCreateResponsibilityArea>>, TError,TeamControllerCreateResponsibilityAreaMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+ , queryClient?: QueryClient): UseMutationReturnType<
+        Awaited<ReturnType<typeof teamControllerCreateResponsibilityArea>>,
+        TError,
+        TeamControllerCreateResponsibilityAreaMutationVariables,
+        TContext
+      > => {
+      return useMutation(getTeamControllerCreateResponsibilityAreaMutationOptions(options), queryClient);
+    }
+    export type teamControllerRenameResponsibilityAreaResponse200 = {
+  data: VenueResponsibilityAreaUpdateResponseDto
+  status: 200
+}
+
+export type teamControllerRenameResponsibilityAreaResponseSuccess = (teamControllerRenameResponsibilityAreaResponse200) & {
+  headers: Headers;
+};
+;
+
+export type teamControllerRenameResponsibilityAreaResponse = (teamControllerRenameResponsibilityAreaResponseSuccess)
+
+export const getTeamControllerRenameResponsibilityAreaUrl = (companyId: string,
+    venueId: string,
+    areaId: string,) => {
+
+
+
+
+  return `/api/v1/organizations/companies/${companyId}/venues/${venueId}/team/responsibility-areas/${areaId}`
+}
+
+/**
+ * @summary Переименовать зону ответственности заведения
+ */
+export const teamControllerRenameResponsibilityArea = async (companyId: string,
+    venueId: string,
+    areaId: string,
+    createVenueResponsibilityAreaDto: CreateVenueResponsibilityAreaDto, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<teamControllerRenameResponsibilityAreaResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+const res = await (fetchFn ?? fetch)(getTeamControllerRenameResponsibilityAreaUrl(companyId,venueId,areaId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(createVenueResponsibilityAreaDto)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: teamControllerRenameResponsibilityAreaResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as teamControllerRenameResponsibilityAreaResponse
+}
+
+
+
+
+
+export const getTeamControllerRenameResponsibilityAreaMutationKey = () => ['teamControllerRenameResponsibilityArea'] as const;
+
+export const getTeamControllerRenameResponsibilityAreaMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof teamControllerRenameResponsibilityArea>>, TError,TeamControllerRenameResponsibilityAreaMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+): UseMutationOptions<Awaited<ReturnType<typeof teamControllerRenameResponsibilityArea>>, TError,TeamControllerRenameResponsibilityAreaMutationVariables, TContext> => {
+
+const mutationKey = getTeamControllerRenameResponsibilityAreaMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof teamControllerRenameResponsibilityArea>>, TeamControllerRenameResponsibilityAreaMutationVariables> = (props) => {
+          const {companyId,venueId,areaId,data} = props ?? {};
+
+          return  teamControllerRenameResponsibilityArea(companyId,venueId,areaId,data,fetchOptions, fetcherFn)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TeamControllerRenameResponsibilityAreaMutationResult = NonNullable<Awaited<ReturnType<typeof teamControllerRenameResponsibilityArea>>>
+    export type TeamControllerRenameResponsibilityAreaMutationBody = CreateVenueResponsibilityAreaDto
+    export type TeamControllerRenameResponsibilityAreaMutationError = unknown
+    export type TeamControllerRenameResponsibilityAreaMutationVariables = {companyId: string;venueId: string;areaId: string;data: CreateVenueResponsibilityAreaDto}
+
+    /**
+ * @summary Переименовать зону ответственности заведения
+ */
+export const useTeamControllerRenameResponsibilityArea = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof teamControllerRenameResponsibilityArea>>, TError,TeamControllerRenameResponsibilityAreaMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+ , queryClient?: QueryClient): UseMutationReturnType<
+        Awaited<ReturnType<typeof teamControllerRenameResponsibilityArea>>,
+        TError,
+        TeamControllerRenameResponsibilityAreaMutationVariables,
+        TContext
+      > => {
+      return useMutation(getTeamControllerRenameResponsibilityAreaMutationOptions(options), queryClient);
+    }
+    export type teamControllerDeleteResponsibilityAreaResponse200 = {
+  data: VenueResponsibilityAreaDeleteResponseDto
+  status: 200
+}
+
+export type teamControllerDeleteResponsibilityAreaResponseSuccess = (teamControllerDeleteResponsibilityAreaResponse200) & {
+  headers: Headers;
+};
+;
+
+export type teamControllerDeleteResponsibilityAreaResponse = (teamControllerDeleteResponsibilityAreaResponseSuccess)
+
+export const getTeamControllerDeleteResponsibilityAreaUrl = (companyId: string,
+    venueId: string,
+    areaId: string,) => {
+
+
+
+
+  return `/api/v1/organizations/companies/${companyId}/venues/${venueId}/team/responsibility-areas/${areaId}`
+}
+
+/**
+ * @summary Удалить пользовательскую зону ответственности заведения
+ */
+export const teamControllerDeleteResponsibilityArea = async (companyId: string,
+    venueId: string,
+    areaId: string, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<teamControllerDeleteResponsibilityAreaResponse> => {
+
+  const res = await (fetchFn ?? fetch)(getTeamControllerDeleteResponsibilityAreaUrl(companyId,venueId,areaId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: teamControllerDeleteResponsibilityAreaResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as teamControllerDeleteResponsibilityAreaResponse
+}
+
+
+
+
+
+export const getTeamControllerDeleteResponsibilityAreaMutationKey = () => ['teamControllerDeleteResponsibilityArea'] as const;
+
+export const getTeamControllerDeleteResponsibilityAreaMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof teamControllerDeleteResponsibilityArea>>, TError,TeamControllerDeleteResponsibilityAreaMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+): UseMutationOptions<Awaited<ReturnType<typeof teamControllerDeleteResponsibilityArea>>, TError,TeamControllerDeleteResponsibilityAreaMutationVariables, TContext> => {
+
+const mutationKey = getTeamControllerDeleteResponsibilityAreaMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof teamControllerDeleteResponsibilityArea>>, TeamControllerDeleteResponsibilityAreaMutationVariables> = (props) => {
+          const {companyId,venueId,areaId} = props ?? {};
+
+          return  teamControllerDeleteResponsibilityArea(companyId,venueId,areaId,fetchOptions, fetcherFn)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TeamControllerDeleteResponsibilityAreaMutationResult = NonNullable<Awaited<ReturnType<typeof teamControllerDeleteResponsibilityArea>>>
+
+    export type TeamControllerDeleteResponsibilityAreaMutationError = unknown
+    export type TeamControllerDeleteResponsibilityAreaMutationVariables = {companyId: string;venueId: string;areaId: string}
+
+    /**
+ * @summary Удалить пользовательскую зону ответственности заведения
+ */
+export const useTeamControllerDeleteResponsibilityArea = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof teamControllerDeleteResponsibilityArea>>, TError,TeamControllerDeleteResponsibilityAreaMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+ , queryClient?: QueryClient): UseMutationReturnType<
+        Awaited<ReturnType<typeof teamControllerDeleteResponsibilityArea>>,
+        TError,
+        TeamControllerDeleteResponsibilityAreaMutationVariables,
+        TContext
+      > => {
+      return useMutation(getTeamControllerDeleteResponsibilityAreaMutationOptions(options), queryClient);
     }
     export type teamControllerEndMembershipResponse200 = {
   data: TeamMemberUpdateResponseDto

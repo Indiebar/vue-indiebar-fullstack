@@ -4,7 +4,13 @@ import {
   invitationsControllerRevoke,
   invitationsControllerTeam,
 } from "@indiebar/api-client/invitations";
-import { teamControllerEndMembership, teamControllerUpdateMember } from "@indiebar/api-client/team";
+import {
+  teamControllerCreateResponsibilityArea,
+  teamControllerDeleteResponsibilityArea,
+  teamControllerEndMembership,
+  teamControllerRenameResponsibilityArea,
+  teamControllerUpdateMember,
+} from "@indiebar/api-client/team";
 import type { TeamControllerUpdateMemberMutationBody } from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
@@ -14,7 +20,8 @@ export type PermissionCode = TeamControllerUpdateMemberMutationBody["permissions
 export type UpdateTeamMemberInput = Pick<
   TeamControllerUpdateMemberMutationBody,
   "role" | "permissions"
-> & { hasFullManagementPackage?: boolean };
+> & { hasFullManagementPackage?: boolean; responsibilityAreaIds?: string[] };
+export type VenueResponsibilityArea = { id: string; name: string; isBuiltIn: boolean };
 export type TeamMember = {
   id: string;
   fullName: string;
@@ -28,6 +35,7 @@ export type TeamMember = {
   hasFullManagementPackage: boolean;
   canManageFullManagementPackage: boolean;
   isCurrentUser: boolean;
+  responsibilityAreaIds: string[];
 };
 export type VenueInvitation = {
   id: string;
@@ -56,6 +64,7 @@ export function useVenueTeam(companyId: string, venueId: string) {
       return requestApi<{
         members: TeamMember[];
         invitations: VenueInvitation[];
+        responsibilityAreas: VenueResponsibilityArea[];
       }>(Promise.resolve(response));
     },
   });
@@ -111,6 +120,55 @@ export function useVenueTeam(companyId: string, venueId: string) {
     await queryClient.invalidateQueries({ queryKey });
   }
 
+  async function createResponsibilityArea(name: string): Promise<void> {
+    await identity.refreshCsrf();
+    const response = await teamControllerCreateResponsibilityArea(
+      companyId,
+      venueId,
+      { name },
+      {
+        credentials: "include",
+        headers: { "x-csrf-token": identity.csrfToken.value },
+      },
+      identity.apiFetch,
+    );
+    await requestApi(Promise.resolve(response));
+    await queryClient.invalidateQueries({ queryKey });
+  }
+
+  async function renameResponsibilityArea(areaId: string, name: string): Promise<void> {
+    await identity.refreshCsrf();
+    const response = await teamControllerRenameResponsibilityArea(
+      companyId,
+      venueId,
+      areaId,
+      { name },
+      {
+        credentials: "include",
+        headers: { "x-csrf-token": identity.csrfToken.value },
+      },
+      identity.apiFetch,
+    );
+    await requestApi(Promise.resolve(response));
+    await queryClient.invalidateQueries({ queryKey });
+  }
+
+  async function deleteResponsibilityArea(areaId: string): Promise<void> {
+    await identity.refreshCsrf();
+    const response = await teamControllerDeleteResponsibilityArea(
+      companyId,
+      venueId,
+      areaId,
+      {
+        credentials: "include",
+        headers: { "x-csrf-token": identity.csrfToken.value },
+      },
+      identity.apiFetch,
+    );
+    await requestApi(Promise.resolve(response));
+    await queryClient.invalidateQueries({ queryKey });
+  }
+
   async function endMembership(
     membershipId: string,
     terminationDate: string,
@@ -139,6 +197,9 @@ export function useVenueTeam(companyId: string, venueId: string) {
     createInvitation,
     revokeInvitation,
     updateMember,
+    createResponsibilityArea,
+    renameResponsibilityArea,
+    deleteResponsibilityArea,
     endMembership,
   };
 }

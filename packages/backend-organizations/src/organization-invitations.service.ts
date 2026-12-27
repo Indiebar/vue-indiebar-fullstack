@@ -9,6 +9,7 @@ import { randomUUID } from "node:crypto";
 import { DATABASE_CLIENT, Prisma, PrismaClient } from "@indiebar/database";
 import { PermissionService, type WorkspaceRole } from "./permissions/permission.service.js";
 import { canOpenAdditionalVenue } from "./venue-opening-authority.js";
+import { seedVenueResponsibilityAreas } from "./team/venue-responsibility-areas.js";
 import {
   createVenueSlug,
   normalizeName,
@@ -377,6 +378,7 @@ export class OrganizationInvitationsService {
         slug: await createVenueSlug(transaction, input.companyId, name, venueId),
       },
     });
+    await seedVenueResponsibilityAreas(transaction, venue.id);
     await transaction.venueMembership.create({
       data: {
         companyId: input.companyId,

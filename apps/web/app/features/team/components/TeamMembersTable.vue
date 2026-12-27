@@ -26,17 +26,42 @@
         <AppTag :value="roleLabel(data.role)" />
       </template>
     </Column>
+    <Column
+      field="responsibilityAreaIds"
+      header="Зоны ответственности"
+      :style="{ width: '1%', whiteSpace: 'nowrap' }"
+      header-class="whitespace-nowrap text-right"
+      body-class="whitespace-nowrap"
+    >
+      <template #body="{ data }">
+        <div class="flex flex-wrap justify-start gap-1">
+          <AppTag
+            v-for="area in responsibilityAreas(data.responsibilityAreaIds)"
+            :key="area.id"
+            :value="area.name"
+          />
+          <AppTag v-if="!data.responsibilityAreaIds.length" value="Не назначено" />
+        </div>
+      </template>
+    </Column>
   </DataTable>
 </template>
 
 <script setup lang="ts">
-import type { TeamMember, VenueRole } from "../composables/useVenueTeam";
+import type { TeamMember, VenueResponsibilityArea, VenueRole } from "../composables/useVenueTeam";
 import { sortByVenueRole } from "../utils/venue-role-order";
 
 type TeamMemberRow = TeamMember;
-const props = defineProps<{ members: TeamMemberRow[] }>();
+const props = defineProps<{
+  members: TeamMemberRow[];
+  areas: VenueResponsibilityArea[];
+}>();
 const emit = defineEmits<{ edit: [member: TeamMemberRow] }>();
 const sortedMembers = computed(() => sortByVenueRole(props.members));
+function responsibilityAreas(ids: string[]) {
+  const areas = new Map(props.areas.map((area) => [area.id, area]));
+  return ids.map((id) => areas.get(id)).filter((area): area is VenueResponsibilityArea => !!area);
+}
 const teamMembersTablePt = {
   root: {
     style: {

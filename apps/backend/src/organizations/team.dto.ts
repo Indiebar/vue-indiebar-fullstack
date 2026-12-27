@@ -8,6 +8,9 @@ import {
   IsDateString,
   IsIn,
   IsOptional,
+  IsString,
+  MaxLength,
+  MinLength,
   IsUUID,
   ValidateNested,
 } from "class-validator";
@@ -31,10 +34,42 @@ export class UpdateTeamMemberDto {
   @IsIn(permissionCodes, { each: true })
   permissions!: PermissionCode[];
 
+  @ApiPropertyOptional({ type: [String], format: "uuid" })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(100)
+  @ArrayUnique()
+  @IsUUID("4", { each: true })
+  responsibilityAreaIds?: string[];
+
   @ApiProperty({ required: false })
   @IsOptional()
   @IsBoolean()
   hasFullManagementPackage?: boolean;
+}
+
+export class CreateVenueResponsibilityAreaDto {
+  @ApiProperty({ maxLength: 80 })
+  @IsString()
+  @MinLength(1)
+  @MaxLength(80)
+  name!: string;
+}
+
+export class VenueResponsibilityAreaUpdateResponseDto {
+  @ApiProperty({ format: "uuid" })
+  id!: string;
+
+  @ApiProperty()
+  name!: string;
+
+  @ApiProperty()
+  isBuiltIn!: boolean;
+}
+
+export class VenueResponsibilityAreaDeleteResponseDto {
+  @ApiProperty({ enum: [true] })
+  accepted!: true;
 }
 
 export class TeamMemberUpdateResponseDto {

@@ -1,4 +1,4 @@
-import { Body, Controller, Param, Patch, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Param, Patch, Post, UseGuards } from "@nestjs/common";
 import {
   ApiConflictResponse,
   ApiForbiddenResponse,
@@ -11,7 +11,14 @@ import {
 import { CurrentUser, SessionGuard, type AuthenticatedUser } from "@indiebar/backend-identity";
 import { TeamService } from "@indiebar/backend-organizations";
 import { RequirePermissions, WorkspacePermissionGuard } from "./workspace-permission.guard.js";
-import { EndTeamMemberDto, TeamMemberUpdateResponseDto, UpdateTeamMemberDto } from "./team.dto.js";
+import {
+  CreateVenueResponsibilityAreaDto,
+  EndTeamMemberDto,
+  TeamMemberUpdateResponseDto,
+  UpdateTeamMemberDto,
+  VenueResponsibilityAreaDeleteResponseDto,
+  VenueResponsibilityAreaUpdateResponseDto,
+} from "./team.dto.js";
 
 @ApiTags("team")
 @Controller()
@@ -21,13 +28,13 @@ export class TeamController {
 
   @Patch("organizations/companies/:companyId/venues/:venueId/team/:membershipId")
   @RequirePermissions("manage_team")
-  @ApiOperation({ summary: "Изменить должность и разрешения сотрудника" })
+  @ApiOperation({ summary: "Изменить сотрудника и его зоны ответственности" })
   @ApiParam({ name: "companyId", format: "uuid" })
   @ApiParam({ name: "venueId", format: "uuid" })
   @ApiParam({ name: "membershipId", format: "uuid" })
   @ApiOkResponse({
     type: TeamMemberUpdateResponseDto,
-    description: "Должность и разрешения сохранены",
+    description: "Должность, разрешения и зоны ответственности сохранены",
   })
   @ApiForbiddenResponse({ description: "Нет полномочий для выбранного изменения" })
   @ApiNotFoundResponse({ description: "Сотрудник или заведение не найдены" })
@@ -43,7 +50,48 @@ export class TeamController {
       role: body.role,
       permissions: body.permissions,
       hasFullManagementPackage: body.hasFullManagementPackage,
+      responsibilityAreaIds: body.responsibilityAreaIds,
     });
+  }
+
+  @Post("organizations/companies/:companyId/venues/:venueId/team/responsibility-areas")
+  @RequirePermissions("manage_team")
+  @ApiOperation({ summary: "Создать зону ответственности заведения" })
+  @ApiOkResponse({ type: VenueResponsibilityAreaUpdateResponseDto })
+  createResponsibilityArea(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param("companyId") companyId: string,
+    @Param("venueId") venueId: string,
+    @Body() body: CreateVenueResponsibilityAreaDto,
+  ): Promise<VenueResponsibilityAreaUpdateResponseDto> {
+    return this.team.createResponsibilityArea(user.id, companyId, venueId, body.name);
+  }
+
+  @Patch("organizations/companies/:companyId/venues/:venueId/team/responsibility-areas/:areaId")
+  @RequirePermissions("manage_team")
+  @ApiOperation({ summary: "Переименовать зону ответственности заведения" })
+  @ApiOkResponse({ type: VenueResponsibilityAreaUpdateResponseDto })
+  renameResponsibilityArea(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param("companyId") companyId: string,
+    @Param("venueId") venueId: string,
+    @Param("areaId") areaId: string,
+    @Body() body: CreateVenueResponsibilityAreaDto,
+  ): Promise<VenueResponsibilityAreaUpdateResponseDto> {
+    return this.team.renameResponsibilityArea(user.id, companyId, venueId, areaId, body.name);
+  }
+
+  @Delete("organizations/companies/:companyId/venues/:venueId/team/responsibility-areas/:areaId")
+  @RequirePermissions("manage_team")
+  @ApiOperation({ summary: "Удалить пользовательскую зону ответственности заведения" })
+  @ApiOkResponse({ type: VenueResponsibilityAreaDeleteResponseDto })
+  deleteResponsibilityArea(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param("companyId") companyId: string,
+    @Param("venueId") venueId: string,
+    @Param("areaId") areaId: string,
+  ): Promise<VenueResponsibilityAreaDeleteResponseDto> {
+    return this.team.deleteResponsibilityArea(user.id, companyId, venueId, areaId);
   }
 
   @Post("organizations/companies/:companyId/venues/:venueId/team/:membershipId/end")

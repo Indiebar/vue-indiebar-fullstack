@@ -16,6 +16,7 @@ import {
   type WorkspaceRole,
 } from "./permissions/permission.service.js";
 import { canOpenAdditionalVenue } from "./venue-opening-authority.js";
+import { seedVenueResponsibilityAreas } from "./team/venue-responsibility-areas.js";
 
 export type WorkspaceInput = {
   companyName: string;
@@ -338,6 +339,7 @@ export class OrganizationsService {
             slug: await createVenueSlug(transaction, companyId, venueName, venueId),
           },
         });
+        await seedVenueResponsibilityAreas(transaction, venue.id);
 
         if (initialRole) {
           const role = initialRole;
@@ -423,6 +425,7 @@ export class OrganizationsService {
         slug: venueSlug,
       },
     });
+    await seedVenueResponsibilityAreas(transaction, venue.id);
 
     const initialRole = input.initialRole ?? "BAR_MANAGER";
     if (initialRole === "CHEF_BARTENDER") {
@@ -468,7 +471,9 @@ export class OrganizationsService {
       canManagePermissionOverrides: boolean;
       hasFullManagementPackage: boolean;
       canManageFullManagementPackage: boolean;
+      responsibilityAreaIds: string[];
     }>;
+    responsibilityAreas: Array<{ id: string; name: string; isBuiltIn: boolean }>;
     invitations: Array<{
       id: string;
       email: string;
@@ -482,13 +487,25 @@ export class OrganizationsService {
     const workspace = await this.findWorkspaceForUser(userId, companyId, venueId);
     if (!workspace) throw new NotFoundException("Команда не найдена");
 
+    const today = currentDate();
+    await this.database.venueResponsibilityAssignment.deleteMany({
+      where: {
+        venueId,
+        OR: [
+          { membership: { is: { endedOn: { lte: today } } } },
+          { membership: { is: { role: "BAR_MANAGER" } } },
+        ],
+      },
+    });
+
     const now = new Date();
-    const [members, invitations, hasChefBartender] = await Promise.all([
+    const [members, invitations, hasChefBartender, responsibilityAreas] = await Promise.all([
       this.database.venueMembership.findMany({
-        where: { companyId, venueId, OR: [{ endedOn: null }, { endedOn: { gt: currentDate() } }] },
+        where: { companyId, venueId, OR: [{ endedOn: null }, { endedOn: { gt: today } }] },
         include: {
           user: { include: { profile: true } },
           permissionOverrides: true,
+          responsibilityAssignments: { select: { responsibilityAreaId: true } },
         },
         orderBy: [{ role: "asc" }, { createdAt: "asc" }],
       }),
@@ -513,11 +530,16 @@ export class OrganizationsService {
         .count({
           where: {
             companyId,
-            OR: [{ endedOn: null }, { endedOn: { gt: currentDate() } }],
+            OR: [{ endedOn: null }, { endedOn: { gt: today } }],
             companyRole: "CHEF_BARTENDER",
           },
         })
         .then((count) => count > 0),
+      this.database.venueResponsibilityArea.findMany({
+        where: { venueId },
+        select: { id: true, name: true, isBuiltIn: true },
+        orderBy: [{ isBuiltIn: "desc" }, { name: "asc" }],
+      }),
     ]);
 
     return {
@@ -588,6 +610,12 @@ export class OrganizationsService {
           hasFullManagementPackage,
           canManageFullManagementPackage,
           isCurrentUser: member.userId === userId,
+          responsibilityAreaIds:
+            member.role === "BAR_MANAGER"
+              ? []
+              : member.responsibilityAssignments.map(
+                  ({ responsibilityAreaId }) => responsibilityAreaId,
+                ),
         };
       }),
       invitations: invitations.map((invitation) => ({
@@ -603,6 +631,7 @@ export class OrganizationsService {
         canRevoke:
           invitation.createdByUserId === userId || workspace.permissions.includes("manage_team"),
       })),
+      responsibilityAreas,
     };
   }
 }

@@ -124,6 +124,7 @@ model Venue {
   updatedAt               DateTime                        @updatedAt @db.Timestamptz(6)
   company                 Company                         @relation(fields: [companyId], references: [id], onDelete: Cascade)
   memberships             VenueMembership[]
+  responsibilityAreas     VenueResponsibilityArea[]
   temporaryResponsibility TemporaryResponsibility?
   invitations             Invitation[]
   auditEvents             AuditEvent[]
@@ -223,6 +224,7 @@ model VenueMembership {
   venue                         Venue                     @relation(fields: [venueId, companyId], references: [id, companyId], onDelete: Cascade)
   companyMembership             CompanyMembership         @relation(fields: [userId, companyId], references: [userId, companyId], onDelete: Cascade)
   permissionOverrides           VenuePermissionOverride[]
+  responsibilityAssignments     VenueResponsibilityAssignment[]
   temporaryResponsibility       TemporaryResponsibility?
   rolePeriods                   VenueRolePeriod[]
   scheduleDays                  ScheduleDay[]
@@ -269,6 +271,35 @@ model VenuePermissionOverride {
   @@unique([venueMembershipId, code], map: "venue_permission_overrides_membership_code_key")
   @@index([changedByUserId], map: "venue_permission_overrides_changed_by_idx")
   @@map("venue_permission_overrides")
+}
+
+model VenueResponsibilityArea {
+  id             String                          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  venueId        String                          @db.Uuid
+  name           String
+  nameNormalized String
+  isBuiltIn      Boolean                         @default(false)
+  createdAt      DateTime                        @default(now()) @db.Timestamptz(6)
+  venue          Venue                           @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  assignments    VenueResponsibilityAssignment[]
+
+  @@unique([id, venueId], map: "venue_responsibility_areas_id_venue_key")
+  @@unique([venueId, nameNormalized], map: "venue_responsibility_areas_venue_name_key")
+  @@index([venueId, isBuiltIn, name], map: "venue_responsibility_areas_venue_builtin_name_idx")
+  @@map("venue_responsibility_areas")
+}
+
+model VenueResponsibilityAssignment {
+  venueId              String                  @db.Uuid
+  venueMembershipId    String                  @db.Uuid
+  responsibilityAreaId String                  @db.Uuid
+  createdAt            DateTime                @default(now()) @db.Timestamptz(6)
+  membership           VenueMembership         @relation(fields: [venueMembershipId, venueId], references: [id, venueId], onDelete: Cascade, map: "venue_responsibility_assignments_membership_venue_fkey")
+  area                 VenueResponsibilityArea @relation(fields: [responsibilityAreaId, venueId], references: [id, venueId], onDelete: Cascade, map: "venue_responsibility_assignments_area_venue_fkey")
+
+  @@id([venueMembershipId, responsibilityAreaId], map: "venue_responsibility_assignments_pkey")
+  @@index([venueId, responsibilityAreaId], map: "venue_responsibility_assignments_venue_area_idx")
+  @@map("venue_responsibility_assignments")
 }
 
 model TemporaryResponsibility {

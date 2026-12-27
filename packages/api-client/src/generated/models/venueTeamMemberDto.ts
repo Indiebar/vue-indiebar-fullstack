@@ -26,4 +26,5 @@ export interface VenueTeamMemberDto {
   hasFullManagementPackage: boolean;
   canManageFullManagementPackage: boolean;
   isCurrentUser: boolean;
+  responsibilityAreaIds: string[];
 }

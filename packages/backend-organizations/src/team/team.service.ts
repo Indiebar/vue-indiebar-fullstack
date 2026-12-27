@@ -20,6 +20,7 @@ import {
   permissionCatalog,
   type PermissionCode,
 } from "../permissions/permission.service.js";
+import { normalizeResponsibilityAreaName } from "./venue-responsibility-areas.js";
 
 export const venueRoles = [
   "BARTENDER",
@@ -37,6 +38,7 @@ export type UpdateTeamMemberInput = {
   role: ManagedVenueRole;
   permissions: PermissionCode[];
   hasFullManagementPackage?: boolean;
+  responsibilityAreaIds?: string[];
 };
 @Injectable()
 export class TeamService {
@@ -44,6 +46,137 @@ export class TeamService {
     @Inject(DATABASE_CLIENT) private readonly database: PrismaClient,
     private readonly permissions: PermissionService,
   ) {}
+
+  async createResponsibilityArea(
+    actorId: string,
+    companyId: string,
+    venueId: string,
+    nameInput: string,
+  ): Promise<{ id: string; name: string; isBuiltIn: boolean }> {
+    const name = nameInput.trim().replace(/\s+/gu, " ");
+    const nameNormalized = normalizeResponsibilityAreaName(name);
+    if (!nameNormalized || name.length > 80) {
+      throw new ConflictException("Название зоны должно содержать от 1 до 80 символов");
+    }
+    return this.database.$transaction(async (transaction) => {
+      const venues = await transaction.$queryRaw<Array<{ id: string }>>`
+        SELECT "id" FROM "venues"
+        WHERE "id" = ${venueId}::uuid AND "companyId" = ${companyId}::uuid AND "status" = 'ACTIVE'
+        FOR UPDATE
+      `;
+      if (!venues.length) throw new NotFoundException("Заведение не найдено");
+      const existing = await transaction.venueResponsibilityArea.findFirst({
+        where: { venueId, nameNormalized },
+        select: { id: true },
+      });
+      if (existing) throw new ConflictException("Зона с таким названием уже существует");
+      const area = await transaction.venueResponsibilityArea.create({
+        data: { venueId, name, nameNormalized },
+        select: { id: true, name: true, isBuiltIn: true },
+      });
+      await transaction.auditEvent.create({
+        data: {
+          eventType: "venue.responsibility_area_created",
+          actorType: "USER",
+          actorId,
+          companyId,
+          venueId,
+          entityType: "venue_responsibility_area",
+          entityId: area.id,
+          metadata: { name: area.name },
+        },
+      });
+      return area;
+    });
+  }
+
+  async renameResponsibilityArea(
+    actorId: string,
+    companyId: string,
+    venueId: string,
+    areaId: string,
+    nameInput: string,
+  ): Promise<{ id: string; name: string; isBuiltIn: boolean }> {
+    const name = nameInput.trim().replace(/\s+/gu, " ");
+    const nameNormalized = normalizeResponsibilityAreaName(name);
+    if (!nameNormalized || name.length > 80) {
+      throw new ConflictException("Название зоны должно содержать от 1 до 80 символов");
+    }
+    return this.database.$transaction(async (transaction) => {
+      const venues = await transaction.$queryRaw<Array<{ id: string }>>`
+        SELECT "id" FROM "venues"
+        WHERE "id" = ${venueId}::uuid AND "companyId" = ${companyId}::uuid AND "status" = 'ACTIVE'
+        FOR UPDATE
+      `;
+      if (!venues.length) throw new NotFoundException("Заведение не найдено");
+      const current = await transaction.venueResponsibilityArea.findFirst({
+        where: { id: areaId, venueId },
+      });
+      if (!current) throw new NotFoundException("Зона ответственности не найдена");
+      if (current.isBuiltIn) throw new ConflictException("Стандартную зону нельзя переименовать");
+      const existing = await transaction.venueResponsibilityArea.findFirst({
+        where: { venueId, nameNormalized, id: { not: areaId } },
+        select: { id: true },
+      });
+      if (existing) throw new ConflictException("Зона с таким названием уже существует");
+      const area = await transaction.venueResponsibilityArea.update({
+        where: { id: areaId },
+        data: { name, nameNormalized },
+        select: { id: true, name: true, isBuiltIn: true },
+      });
+      await transaction.auditEvent.create({
+        data: {
+          eventType: "venue.responsibility_area_renamed",
+          actorType: "USER",
+          actorId,
+          companyId,
+          venueId,
+          entityType: "venue_responsibility_area",
+          entityId: area.id,
+          metadata: { previousName: current.name, name: area.name },
+        },
+      });
+      return area;
+    });
+  }
+
+  async deleteResponsibilityArea(
+    actorId: string,
+    companyId: string,
+    venueId: string,
+    areaId: string,
+  ): Promise<{ accepted: true }> {
+    await this.database.$transaction(async (transaction) => {
+      const venues = await transaction.$queryRaw<Array<{ id: string }>>`
+        SELECT "id" FROM "venues"
+        WHERE "id" = ${venueId}::uuid AND "companyId" = ${companyId}::uuid AND "status" = 'ACTIVE'
+        FOR UPDATE
+      `;
+      if (!venues.length) throw new NotFoundException("Заведение не найдено");
+      const area = await transaction.venueResponsibilityArea.findFirst({
+        where: { id: areaId, venueId },
+      });
+      if (!area) throw new NotFoundException("Зона ответственности не найдена");
+      if (area.isBuiltIn) throw new ConflictException("Стандартную зону нельзя удалить");
+      const assignments = await transaction.venueResponsibilityAssignment.count({
+        where: { venueId, responsibilityAreaId: areaId },
+      });
+      await transaction.venueResponsibilityArea.delete({ where: { id: areaId } });
+      await transaction.auditEvent.create({
+        data: {
+          eventType: "venue.responsibility_area_deleted",
+          actorType: "USER",
+          actorId,
+          companyId,
+          venueId,
+          entityType: "venue_responsibility_area",
+          entityId: area.id,
+          metadata: { name: area.name, removedAssignments: assignments },
+        },
+      });
+    });
+    return { accepted: true };
+  }
 
   async recoverVenueManagement(
     transaction: Prisma.TransactionClient,
@@ -81,6 +214,33 @@ export class TeamService {
     });
     if (!companyMembership || !membership)
       throw new NotFoundException("Действующий сотрудник не найден");
+    const responsibilityAssignments = await transaction.venueResponsibilityAssignment.findMany({
+      where: { venueId: input.venueId, venueMembershipId: membership.id },
+      select: { responsibilityAreaId: true },
+    });
+    if (responsibilityAssignments.length) {
+      await transaction.venueResponsibilityAssignment.deleteMany({
+        where: { venueId: input.venueId, venueMembershipId: membership.id },
+      });
+      await transaction.auditEvent.create({
+        data: {
+          eventType: "membership.responsibility_areas_changed",
+          actorType: "INTERNAL_USER",
+          internalUserId: input.internalUserId,
+          companyId: input.companyId,
+          venueId: input.venueId,
+          entityType: "venue_membership",
+          entityId: membership.id,
+          metadata: {
+            subjectUserId: membership.userId,
+            previousAreaIds: responsibilityAssignments.map(
+              ({ responsibilityAreaId }) => responsibilityAreaId,
+            ),
+            areaIds: [],
+          },
+        },
+      });
+    }
     if (membership.role === "BAR_MANAGER" && membership.hasFullManagementPackage) {
       return { membershipId: membership.id, alreadyAssigned: true };
     }
@@ -174,12 +334,6 @@ export class TeamService {
         }),
       ]);
       if (!venue || !target) throw new NotFoundException("Сотрудник не найден в этом заведении");
-      if (target.userId === actorId) {
-        throw new ForbiddenException(
-          "Свою должность и права нельзя изменить через карточку сотрудника",
-        );
-      }
-
       const actorMembership = venue.memberships.find(({ userId }) => userId === actorId);
       const actorIsChef = venue.company.memberships.some(({ userId }) => userId === actorId);
       const hasBarManager = venue.memberships.some(({ role }) => role === "BAR_MANAGER");
@@ -212,6 +366,12 @@ export class TeamService {
       const targetIsBarManager = target.role === "BAR_MANAGER";
       const hadPermissionOverrides = target.permissionOverrides.length > 0;
       const roleChanged = target.role !== input.role;
+      if (input.role === "BAR_MANAGER" && input.responsibilityAreaIds?.length) {
+        throw new ConflictException("Бар-менеджеру нельзя назначать зоны ответственности");
+      }
+      const clearResponsibilityAreas =
+        input.role === "BAR_MANAGER" ||
+        (targetIsBarManager && input.responsibilityAreaIds === undefined);
       if (new Set(input.permissions).size !== input.permissions.length) {
         throw new ConflictException("Разрешения не должны повторяться");
       }
@@ -246,6 +406,11 @@ export class TeamService {
       const packageChanged =
         input.hasFullManagementPackage !== undefined &&
         input.hasFullManagementPackage !== target.hasFullManagementPackage;
+      if (target.userId === actorId && (roleChanged || permissionsChanged || packageChanged)) {
+        throw new ForbiddenException(
+          "Свою должность и права нельзя изменить через карточку сотрудника",
+        );
+      }
       if (packageChanged && !actorPermissions.includes("manage_delegated_permissions")) {
         throw new ForbiddenException("У вас нет доступа к передаче полного набора прав");
       }
@@ -433,6 +598,61 @@ export class TeamService {
               enabled,
               changedByUserId: actorId,
             })),
+          });
+        }
+      }
+
+      if (input.responsibilityAreaIds !== undefined || clearResponsibilityAreas) {
+        const areaIds = clearResponsibilityAreas ? [] : [...(input.responsibilityAreaIds ?? [])];
+        if (
+          input.responsibilityAreaIds !== undefined &&
+          areaIds.length !== input.responsibilityAreaIds.length
+        ) {
+          throw new ConflictException("Зоны ответственности не должны повторяться");
+        }
+        const areas = await transaction.venueResponsibilityArea.findMany({
+          where: { id: { in: areaIds }, venueId },
+          select: { id: true },
+        });
+        if (areas.length !== areaIds.length) {
+          throw new NotFoundException("Зона ответственности не найдена в этом заведении");
+        }
+        const currentAssignments = await transaction.venueResponsibilityAssignment.findMany({
+          where: { venueMembershipId: target.id, venueId },
+          select: { responsibilityAreaId: true },
+        });
+        const currentAreaIds = currentAssignments.map(
+          ({ responsibilityAreaId }) => responsibilityAreaId,
+        );
+        if (!sameStringSet(currentAreaIds, areaIds)) {
+          await transaction.venueResponsibilityAssignment.deleteMany({
+            where: { venueMembershipId: target.id, venueId },
+          });
+          if (areaIds.length) {
+            await transaction.venueResponsibilityAssignment.createMany({
+              data: areaIds.map((responsibilityAreaId) => ({
+                venueId,
+                venueMembershipId: target.id,
+                responsibilityAreaId,
+              })),
+            });
+          }
+          await transaction.auditEvent.create({
+            data: {
+              eventType: "membership.responsibility_areas_changed",
+              actorType: "USER",
+              actorId,
+              companyId,
+              venueId,
+              entityType: "venue_membership",
+              entityId: target.id,
+              metadata: {
+                subjectUserId: target.userId,
+                subjectName: target.user.profile?.fullName,
+                previousAreaIds: currentAreaIds,
+                areaIds,
+              },
+            },
           });
         }
       }
@@ -656,6 +876,11 @@ export class TeamService {
         where: { id: target.id },
         data: { endedOn: terminationDate },
       });
+      if (terminationDate <= currentDate()) {
+        await transaction.venueResponsibilityAssignment.deleteMany({
+          where: { venueMembershipId: target.id, venueId },
+        });
+      }
       await transaction.venueRolePeriod.updateMany({
         where: {
           venueMembershipId: target.id,
@@ -793,6 +1018,9 @@ export class TeamService {
       await transaction.venueMembership.update({
         where: { id: membership.id },
         data: { endedOn: leaveDate },
+      });
+      await transaction.venueResponsibilityAssignment.deleteMany({
+        where: { venueMembershipId: membership.id, venueId },
       });
       await transaction.venueRolePeriod.updateMany({
         where: {
@@ -953,6 +1181,9 @@ export class TeamService {
         await transaction.venueMembership.update({
           where: { id: membership.id },
           data: { endedOn: leaveDate },
+        });
+        await transaction.venueResponsibilityAssignment.deleteMany({
+          where: { venueMembershipId: membership.id, venueId: venue.id },
         });
         await transaction.venueRolePeriod.updateMany({
           where: {
@@ -1255,6 +1486,10 @@ function toWorkspaceRole(role: ManagedVenueRole): "bartender" | "senior_bartende
 function currentDate(): Date {
   const now = new Date();
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+}
+
+function sameStringSet(first: readonly string[], second: readonly string[]): boolean {
+  return first.length === second.length && first.every((value) => second.includes(value));
 }
 
 function parseDate(value: string): Date {

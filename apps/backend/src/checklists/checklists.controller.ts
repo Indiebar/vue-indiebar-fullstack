@@ -9,6 +9,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
   UseGuards,
 } from "@nestjs/common";
 import {
@@ -23,6 +24,7 @@ import { OrganizationsService, type WorkspaceSummary } from "@indiebar/backend-o
 import { ChecklistsService } from "@indiebar/backend-checklists";
 import {
   SaveVenueChecklistDto,
+  ReorderVenueChecklistsDto,
   UpdateVenueChecklistProgressDto,
   VenueChecklistDto,
   VenueChecklistProgressDto,
@@ -123,6 +125,20 @@ export class ChecklistsController {
   ) {
     await this.requireWorkspace(user.id, companyId, venueId, true);
     return this.checklists.update(checklistId, user.id, companyId, venueId, body);
+  }
+
+  @Put("order")
+  @ApiOperation({ summary: "Изменить порядок чек-листов заведения" })
+  @ApiOkResponse({ description: "Порядок чек-листов сохранён" })
+  async reorder(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param("companyId", new ParseUUIDPipe()) companyId: string,
+    @Param("venueId", new ParseUUIDPipe()) venueId: string,
+    @Body() body: ReorderVenueChecklistsDto,
+  ) {
+    await this.requireWorkspace(user.id, companyId, venueId, true);
+    await this.checklists.reorder(user.id, companyId, venueId, body.checklistIds);
+    return { success: true };
   }
 
   @Delete(":checklistId")

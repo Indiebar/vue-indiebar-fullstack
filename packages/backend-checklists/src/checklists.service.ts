@@ -53,6 +53,19 @@ export class ChecklistsService {
     return { ...checklist, steps: checklist.steps as unknown as VenueChecklistStep[] };
   }
 
+  async reorder(
+    userId: string,
+    companyId: string,
+    venueId: string,
+    checklistIds: string[],
+  ): Promise<void> {
+    if (new Set(checklistIds).size !== checklistIds.length) {
+      throw new BadRequestException("Чек-листы должны иметь разные идентификаторы");
+    }
+    const updated = await this.checklists.reorder(userId, companyId, venueId, checklistIds);
+    if (!updated) throw new BadRequestException("Список чек-листов изменился. Обновите страницу.");
+  }
+
   async delete(id: string, userId: string, companyId: string, venueId: string): Promise<void> {
     const deleted = await this.checklists.delete(id, userId, companyId, venueId);
     if (!deleted) throw new NotFoundException("Чек-лист не найден");

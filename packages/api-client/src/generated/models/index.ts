@@ -329,6 +329,7 @@ export * from './referenceValueResponseDtoType';
 export * from './registrationCompleteResponseDto';
 export * from './registrationStartDto';
 export * from './registrationStartDtoInitialRole';
+export * from './reorderVenueChecklistsDto';
 export * from './revokeInvitationDto';
 export * from './saleConditionsDto';
 export * from './saleConditionsDtoType';

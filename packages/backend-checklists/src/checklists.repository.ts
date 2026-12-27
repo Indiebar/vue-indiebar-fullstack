@@ -12,16 +12,22 @@ export class ChecklistsRepository {
   findForVenue(companyId: string, venueId: string): Promise<ChecklistRecord[]> {
     return this.database.venueChecklist.findMany({
       where: { companyId, venueId },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      orderBy: [{ position: "asc" }, { id: "asc" }],
     });
   }
 
   create(userId: string, companyId: string, venueId: string, content: ChecklistContent) {
     return this.database.$transaction(async (transaction) => {
+      await this.lockVenue(transaction, companyId, venueId);
+      const { _min } = await transaction.venueChecklist.aggregate({
+        where: { companyId, venueId },
+        _min: { position: true },
+      });
       const checklist = await transaction.venueChecklist.create({
         data: {
           ...content,
           steps: content.steps as Prisma.InputJsonValue,
+          position: (_min.position ?? 0) - 1,
           authorUserId: userId,
           companyId,
           venueId,
@@ -47,6 +53,7 @@ export class ChecklistsRepository {
     content: ChecklistContent,
   ) {
     return this.database.$transaction(async (transaction) => {
+      await this.lockVenue(transaction, companyId, venueId);
       const current = await transaction.venueChecklist.findFirst({
         where: { id, companyId, venueId },
       });
@@ -105,6 +112,44 @@ export class ChecklistsRepository {
     venueId: string,
   ): Promise<ChecklistRecord | null> {
     return this.database.venueChecklist.findFirst({ where: { id, companyId, venueId } });
+  }
+
+  reorder(
+    userId: string,
+    companyId: string,
+    venueId: string,
+    checklistIds: string[],
+  ): Promise<boolean> {
+    return this.database.$transaction(async (transaction) => {
+      await this.lockVenue(transaction, companyId, venueId);
+      const current = await transaction.venueChecklist.findMany({
+        where: { companyId, venueId },
+        select: { id: true, title: true, position: true },
+      });
+      if (
+        current.length !== checklistIds.length ||
+        new Set(checklistIds).size !== checklistIds.length ||
+        checklistIds.some((id) => !current.some((checklist) => checklist.id === id))
+      ) {
+        return false;
+      }
+
+      const currentById = new Map(current.map((checklist) => [checklist.id, checklist]));
+      for (const [position, id] of checklistIds.entries()) {
+        const checklist = currentById.get(id);
+        if (!checklist || checklist.position === position) continue;
+        await transaction.venueChecklist.update({ where: { id }, data: { position } });
+        await this.writeAuditEvent(
+          transaction,
+          "venue_checklist.updated",
+          userId,
+          companyId,
+          venueId,
+          checklist,
+        );
+      }
+      return true;
+    });
   }
 
   async updateProgress(
@@ -173,6 +218,7 @@ export class ChecklistsRepository {
 
   delete(id: string, userId: string, companyId: string, venueId: string): Promise<boolean> {
     return this.database.$transaction(async (transaction) => {
+      await this.lockVenue(transaction, companyId, venueId);
       const checklist = await transaction.venueChecklist.findFirst({
         where: { id, companyId, venueId },
       });
@@ -199,7 +245,7 @@ export class ChecklistsRepository {
     userId: string,
     companyId: string,
     venueId: string,
-    checklist: ChecklistRecord,
+    checklist: { id: string; title: string },
   ): Promise<unknown> {
     return transaction.auditEvent.create({
       data: {
@@ -213,5 +259,18 @@ export class ChecklistsRepository {
         metadata: { name: checklist.title },
       },
     });
+  }
+
+  private async lockVenue(
+    transaction: Prisma.TransactionClient,
+    companyId: string,
+    venueId: string,
+  ): Promise<void> {
+    await transaction.$queryRaw<Array<{ id: string }>>`
+      SELECT "id"
+      FROM "venues"
+      WHERE "id" = ${venueId}::uuid AND "companyId" = ${companyId}::uuid
+      FOR UPDATE
+    `;
   }
 }

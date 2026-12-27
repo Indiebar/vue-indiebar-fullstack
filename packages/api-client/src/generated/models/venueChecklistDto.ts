@@ -11,6 +11,7 @@ export interface VenueChecklistDto {
   id: string;
   /** @maxLength 100 */
   title: string;
+  position: number;
   /** @maxItems 50 */
   steps: VenueChecklistStepDto[];
   createdAt: string;

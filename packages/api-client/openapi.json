@@ -10252,6 +10252,50 @@
           "checklists"
         ]
       }
+    },
+    "/api/v1/organizations/companies/{companyId}/venues/{venueId}/checklists/order": {
+      "put": {
+        "operationId": "ChecklistsController_reorder",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderVenueChecklistsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Порядок чек-листов сохранён"
+          }
+        },
+        "summary": "Изменить порядок чек-листов заведения",
+        "tags": [
+          "checklists"
+        ]
+      }
     }
   },
   "info": {
@@ -17386,6 +17430,9 @@
             "type": "string",
             "maxLength": 100
           },
+          "position": {
+            "type": "number"
+          },
           "steps": {
             "maxItems": 50,
             "type": "array",
@@ -17405,6 +17452,7 @@
         "required": [
           "id",
           "title",
+          "position",
           "steps",
           "createdAt",
           "updatedAt"
@@ -17477,6 +17525,22 @@
         "required": [
           "title",
           "steps"
+        ]
+      },
+      "ReorderVenueChecklistsDto": {
+        "type": "object",
+        "properties": {
+          "checklistIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "checklistIds"
         ]
       }
     }

@@ -31,6 +31,7 @@ import type {
 } from 'vue';
 
 import type {
+  ReorderVenueChecklistsDto,
   SaveVenueChecklistDto,
   UpdateVenueChecklistProgressDto,
   VenueChecklistDto,
@@ -772,4 +773,113 @@ export const useChecklistsControllerDelete = <TError = unknown,
         TContext
       > => {
       return useMutation(getChecklistsControllerDeleteMutationOptions(options), queryClient);
+    }
+    export type checklistsControllerReorderResponse200 = {
+  data: void
+  status: 200
+}
+
+export type checklistsControllerReorderResponseSuccess = (checklistsControllerReorderResponse200) & {
+  headers: Headers;
+};
+;
+
+export type checklistsControllerReorderResponse = (checklistsControllerReorderResponseSuccess)
+
+export const getChecklistsControllerReorderUrl = (companyId: string,
+    venueId: string,) => {
+
+
+
+
+  return `/api/v1/organizations/companies/${companyId}/venues/${venueId}/checklists/order`
+}
+
+/**
+ * @summary Изменить порядок чек-листов заведения
+ */
+export const checklistsControllerReorder = async (companyId: string,
+    venueId: string,
+    reorderVenueChecklistsDto: ReorderVenueChecklistsDto, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<checklistsControllerReorderResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+const res = await (fetchFn ?? fetch)(getChecklistsControllerReorderUrl(companyId,venueId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(reorderVenueChecklistsDto)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: checklistsControllerReorderResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as checklistsControllerReorderResponse
+}
+
+
+
+
+
+export const getChecklistsControllerReorderMutationKey = () => ['checklistsControllerReorder'] as const;
+
+export const getChecklistsControllerReorderMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checklistsControllerReorder>>, TError,ChecklistsControllerReorderMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+): UseMutationOptions<Awaited<ReturnType<typeof checklistsControllerReorder>>, TError,ChecklistsControllerReorderMutationVariables, TContext> => {
+
+const mutationKey = getChecklistsControllerReorderMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof checklistsControllerReorder>>, ChecklistsControllerReorderMutationVariables> = (props) => {
+          const {companyId,venueId,data} = props ?? {};
+
+          return  checklistsControllerReorder(companyId,venueId,data,fetchOptions, fetcherFn)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ChecklistsControllerReorderMutationResult = NonNullable<Awaited<ReturnType<typeof checklistsControllerReorder>>>
+    export type ChecklistsControllerReorderMutationBody = ReorderVenueChecklistsDto
+    export type ChecklistsControllerReorderMutationError = unknown
+    export type ChecklistsControllerReorderMutationVariables = {companyId: string;venueId: string;data: ReorderVenueChecklistsDto}
+
+    /**
+ * @summary Изменить порядок чек-листов заведения
+ */
+export const useChecklistsControllerReorder = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checklistsControllerReorder>>, TError,ChecklistsControllerReorderMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+ , queryClient?: QueryClient): UseMutationReturnType<
+        Awaited<ReturnType<typeof checklistsControllerReorder>>,
+        TError,
+        ChecklistsControllerReorderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getChecklistsControllerReorderMutationOptions(options), queryClient);
     }

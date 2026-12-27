@@ -43,13 +43,20 @@
           <p v-else-if="!checklists.length" class="text-xs text-color-secondary" aria-live="polite">
             Пока чек-листов нет.
           </p>
-          <ul
+          <VueDraggable
             v-else
+            v-model="sortableChecklists"
+            tag="ul"
             :class="['space-y-2', checklists.length > 10 && 'dashboard-list-scroll--checklists']"
             aria-label="Чек-листы заведения"
+            handle=".checklist-order-drag-handle"
+            ghost-class="checklist-order-ghost"
+            :animation="150"
+            :force-fallback="true"
+            :disabled="!canManage || isMutating || checklists.length < 2"
           >
             <li
-              v-for="checklist in checklists"
+              v-for="checklist in sortableChecklists"
               :key="checklist.id"
               class="checklist-item flex min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-[var(--p-content-border-color)] px-2 py-0 transition-colors"
             >
@@ -79,9 +86,20 @@
                   :disabled="isMutating"
                   @click="openDeleteDialog(checklist)"
                 />
+                <button
+                  type="button"
+                  class="checklist-order-drag-handle flex h-8 w-8 shrink-0 touch-none cursor-grab items-center justify-center rounded-md text-color-secondary active:cursor-grabbing"
+                  :aria-label="`Переместить чек-лист «${checklist.title}»`"
+                  :disabled="isMutating || checklists.length < 2"
+                  @click.stop
+                  @keydown.up.prevent="moveChecklist(checklist.id, -1)"
+                  @keydown.down.prevent="moveChecklist(checklist.id, 1)"
+                >
+                  <i class="pi pi-bars" aria-hidden="true" />
+                </button>
               </div>
             </li>
-          </ul>
+          </VueDraggable>
         </div>
       </div>
     </Transition>
@@ -148,6 +166,7 @@
 
 <script setup lang="ts">
 import { defineAsyncComponent, computed, ref, watch } from "vue";
+import { VueDraggable } from "vue-draggable-plus";
 import type { SaveVenueChecklistDto, VenueChecklistDto } from "@indiebar/api-client";
 import { useVenueChecklists } from "~/features/workspace/composables/useVenueChecklists";
 
@@ -157,11 +176,25 @@ const props = defineProps<{
   canManage: boolean;
   canMark: boolean;
 }>();
-const { checklistsQuery, createMutation, updateMutation, deleteMutation } = useVenueChecklists(
+const {
+  checklistsQuery,
+  createMutation,
+  updateMutation,
+  deleteMutation,
+  reorderChecklists,
+  reorderMutation,
+} = useVenueChecklists(
   () => props.companyId,
   () => props.venueId,
 );
 const checklists = computed(() => checklistsQuery.data.value ?? []);
+const sortableChecklists = computed({
+  get: () => checklists.value,
+  set: (next: VenueChecklistDto[]) => {
+    if (!props.canManage) return;
+    saveChecklistOrder(next.map((checklist) => checklist.id));
+  },
+});
 const collapsed = ref(false);
 const viewDialogVisible = ref(false);
 const viewDialogMounted = ref(false);
@@ -179,7 +212,30 @@ const selectedChecklist = ref<VenueChecklistDto | null>(null);
 const selectedForDeletion = ref<VenueChecklistDto | null>(null);
 const mutationError = ref("");
 const isSaving = computed(() => createMutation.isPending.value || updateMutation.isPending.value);
-const isMutating = computed(() => isSaving.value || deleteMutation.isPending.value);
+const isMutating = computed(
+  () => isSaving.value || deleteMutation.isPending.value || reorderMutation.isPending.value,
+);
+
+function saveChecklistOrder(checklistIds: string[]): void {
+  mutationError.value = "";
+  void reorderChecklists(checklistIds).catch((error: unknown) => {
+    mutationError.value =
+      error instanceof Error ? error.message : "Не удалось изменить порядок чек-листов.";
+  });
+}
+
+function moveChecklist(checklistId: string, offset: -1 | 1): void {
+  if (!props.canManage || isMutating.value) return;
+  const current = sortableChecklists.value;
+  const from = current.findIndex((checklist) => checklist.id === checklistId);
+  const to = from + offset;
+  if (from < 0 || to < 0 || to >= current.length) return;
+  const next = [...current];
+  const [checklist] = next.splice(from, 1);
+  if (!checklist) return;
+  next.splice(to, 0, checklist);
+  saveChecklistOrder(next.map((item) => item.id));
+}
 
 function openViewDialog(checklist: VenueChecklistDto): void {
   selectedChecklist.value = checklist;
@@ -243,5 +299,9 @@ const VenueChecklistViewDialog = defineAsyncComponent(
 <style scoped>
 .checklist-item:hover {
   background-color: color-mix(in srgb, var(--p-primary-100) 70%, var(--p-content-background));
+}
+
+.checklist-order-ghost {
+  opacity: 0.4;
 }
 </style>

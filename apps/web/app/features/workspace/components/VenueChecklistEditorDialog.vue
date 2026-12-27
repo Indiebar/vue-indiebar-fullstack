@@ -71,7 +71,7 @@
             class="checklist-step-row grid grid-cols-[1rem_1.25rem_minmax(0,1fr)_2rem] items-center gap-1 py-1"
           >
             <i
-              class="pi pi-bars checklist-step-drag-handle cursor-grab text-color-secondary"
+              class="pi pi-bars checklist-step-drag-handle cursor-grab text-color-secondary active:cursor-grabbing"
               aria-hidden="true"
             />
             <span class="text-right text-sm text-color-secondary" aria-hidden="true">

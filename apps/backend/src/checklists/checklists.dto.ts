@@ -57,6 +57,18 @@ export class UpdateVenueChecklistProgressDto {
   changes!: VenueChecklistStepChangeDto[];
 }
 
+export class ReorderVenueChecklistsDto {
+  @ApiProperty({
+    type: "array",
+    items: { type: "string", format: "uuid" },
+    minItems: 1,
+  })
+  @IsArray()
+  @ArrayMinSize(1)
+  @IsUUID("all", { each: true })
+  checklistIds!: string[];
+}
+
 export class VenueChecklistProgressDto {
   @ApiProperty({ type: [String], format: "uuid" })
   completedStepIds!: string[];
@@ -68,6 +80,9 @@ export class VenueChecklistDto {
 
   @ApiProperty({ maxLength: 100 })
   title!: string;
+
+  @ApiProperty()
+  position!: number;
 
   @ApiProperty({ type: [VenueChecklistStepDto], maxItems: 50 })
   steps!: VenueChecklistStepDto[];

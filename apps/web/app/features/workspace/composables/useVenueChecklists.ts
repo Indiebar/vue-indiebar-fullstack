@@ -1,14 +1,23 @@
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
+import { useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/vue-query";
 import {
   checklistsControllerCreate,
   checklistsControllerDelete,
   checklistsControllerList,
+  checklistsControllerReorder,
   checklistsControllerUpdate,
 } from "@indiebar/api-client/checklists";
 import type { SaveVenueChecklistDto, VenueChecklistDto } from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
+
+type ReorderVariables = {
+  companyId: string;
+  venueId: string;
+  checklistIds: string[];
+  queryKey: QueryKey;
+  previous: VenueChecklistDto[];
+};
 
 export function useVenueChecklists(
   companyId: MaybeRefOrGetter<string>,
@@ -100,5 +109,60 @@ export function useVenueChecklists(
     onSuccess: invalidate,
   });
 
-  return { checklistsQuery, createMutation, updateMutation, deleteMutation };
+  const reorderMutation = useMutation({
+    mutationFn: async ({
+      companyId: targetCompanyId,
+      venueId: targetVenueId,
+      checklistIds,
+    }: ReorderVariables) => {
+      await identity.refreshCsrf();
+      return requestApi(
+        Promise.resolve(
+          await checklistsControllerReorder(
+            targetCompanyId,
+            targetVenueId,
+            { checklistIds },
+            { credentials: "include", headers: { "x-csrf-token": identity.csrfToken.value } },
+            identity.apiFetch,
+          ),
+        ),
+      );
+    },
+    onError: (_error, variables) =>
+      queryClient.setQueryData(variables.queryKey, variables.previous),
+    onSettled: (_data, _error, variables) =>
+      queryClient.invalidateQueries({ queryKey: variables.queryKey, exact: true }),
+  });
+
+  async function reorderChecklists(checklistIds: string[]): Promise<void> {
+    const targetCompanyId = toValue(companyId);
+    const targetVenueId = toValue(venueId);
+    const targetQueryKey = [...queryKey.value];
+    await queryClient.cancelQueries({ queryKey: targetQueryKey, exact: true });
+    const previous = queryClient.getQueryData<VenueChecklistDto[]>(targetQueryKey);
+    if (!previous || previous.length !== checklistIds.length) return;
+    const checklistById = new Map(previous.map((checklist) => [checklist.id, checklist]));
+    const reordered = checklistIds.map((id) => checklistById.get(id));
+    if (reordered.some((checklist) => !checklist)) return;
+    const next = reordered as VenueChecklistDto[];
+    if (next.every((checklist, index) => checklist.id === previous[index]?.id)) return;
+
+    queryClient.setQueryData(targetQueryKey, next);
+    await reorderMutation.mutateAsync({
+      companyId: targetCompanyId,
+      venueId: targetVenueId,
+      checklistIds,
+      queryKey: targetQueryKey,
+      previous,
+    } satisfies ReorderVariables);
+  }
+
+  return {
+    checklistsQuery,
+    createMutation,
+    updateMutation,
+    deleteMutation,
+    reorderChecklists,
+    reorderMutation,
+  };
 }

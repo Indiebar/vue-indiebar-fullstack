@@ -31,6 +31,11 @@ import type {
 } from 'vue';
 
 import type {
+  AttendanceCorrectionDto,
+  AttendanceIntervalDto,
+  AttendanceStartDto,
+  AttendanceStartResponseDto,
+  AttendanceStateDto,
   ScheduleCellDto,
   ScheduleCellsDto,
   ScheduleCommentDto,
@@ -50,7 +55,423 @@ import type {
 
 
 
-export type schedulesControllerGetMonthResponse200 = {
+export type schedulesControllerGetMyAttendanceResponse200 = {
+  data: AttendanceStateDto
+  status: 200
+}
+
+export type schedulesControllerGetMyAttendanceResponseSuccess = (schedulesControllerGetMyAttendanceResponse200) & {
+  headers: Headers;
+};
+;
+
+export type schedulesControllerGetMyAttendanceResponse = (schedulesControllerGetMyAttendanceResponseSuccess)
+
+export const getSchedulesControllerGetMyAttendanceUrl = (companyId: unknown,
+    venueId: unknown,) => {
+
+
+
+
+  return `/api/v1/organizations/companies/${companyId}/venues/${venueId}/schedule/attendance/me`
+}
+
+/**
+ * @summary Получить своё состояние фактической смены
+ */
+export const schedulesControllerGetMyAttendance = async (companyId: unknown,
+    venueId: unknown, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<schedulesControllerGetMyAttendanceResponse> => {
+
+  const res = await (fetchFn ?? fetch)(getSchedulesControllerGetMyAttendanceUrl(companyId,venueId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: schedulesControllerGetMyAttendanceResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as schedulesControllerGetMyAttendanceResponse
+}
+
+
+
+
+
+export const getSchedulesControllerGetMyAttendanceQueryKey = (companyId: MaybeRefOrGetter<unknown>,
+    venueId: MaybeRefOrGetter<unknown>,) => {
+    return [
+    'api','v1','organizations','companies',companyId,'venues',venueId,'schedule','attendance','me'
+    ] as const;
+    }
+
+
+export const getSchedulesControllerGetMyAttendanceQueryOptions = <TData = Awaited<ReturnType<typeof schedulesControllerGetMyAttendance>>, TError = unknown>(companyId: MaybeRefOrGetter<unknown>,
+    venueId: MaybeRefOrGetter<unknown>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof schedulesControllerGetMyAttendance>>, TError, TData>>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?? {};
+
+  const queryKey =  getSchedulesControllerGetMyAttendanceQueryKey(companyId,venueId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof schedulesControllerGetMyAttendance>>> = ({ signal }) => schedulesControllerGetMyAttendance(toValue(companyId),toValue(venueId), { signal, ...fetchOptions }, fetcherFn);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: computed(() => toValue(companyId) !== null && toValue(companyId) !== undefined && toValue(venueId) !== null && toValue(venueId) !== undefined), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof schedulesControllerGetMyAttendance>>, TError, TData>
+}
+
+export type SchedulesControllerGetMyAttendanceQueryResult = NonNullable<Awaited<ReturnType<typeof schedulesControllerGetMyAttendance>>>
+export type SchedulesControllerGetMyAttendanceQueryError = unknown
+
+
+/**
+ * @summary Получить своё состояние фактической смены
+ */
+
+export function useSchedulesControllerGetMyAttendance<TData = Awaited<ReturnType<typeof schedulesControllerGetMyAttendance>>, TError = unknown>(
+ companyId: MaybeRefOrGetter<unknown>,
+    venueId: MaybeRefOrGetter<unknown>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof schedulesControllerGetMyAttendance>>, TError, TData>>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+ , queryClient?: QueryClient
+ ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSchedulesControllerGetMyAttendanceQueryOptions(companyId,venueId,options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>;
+
+  return query;
+}
+
+
+
+
+
+
+export type schedulesControllerStartAttendanceResponse200 = {
+  data: AttendanceStartResponseDto
+  status: 200
+}
+
+export type schedulesControllerStartAttendanceResponseSuccess = (schedulesControllerStartAttendanceResponse200) & {
+  headers: Headers;
+};
+;
+
+export type schedulesControllerStartAttendanceResponse = (schedulesControllerStartAttendanceResponseSuccess)
+
+export const getSchedulesControllerStartAttendanceUrl = (companyId: unknown,
+    venueId: unknown,) => {
+
+
+
+
+  return `/api/v1/organizations/companies/${companyId}/venues/${venueId}/schedule/attendance/start`
+}
+
+/**
+ * @summary Зафиксировать начало фактической смены
+ */
+export const schedulesControllerStartAttendance = async (companyId: unknown,
+    venueId: unknown,
+    attendanceStartDto: AttendanceStartDto, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<schedulesControllerStartAttendanceResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+const res = await (fetchFn ?? fetch)(getSchedulesControllerStartAttendanceUrl(companyId,venueId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(attendanceStartDto)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: schedulesControllerStartAttendanceResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as schedulesControllerStartAttendanceResponse
+}
+
+
+
+
+
+export const getSchedulesControllerStartAttendanceMutationKey = () => ['schedulesControllerStartAttendance'] as const;
+
+export const getSchedulesControllerStartAttendanceMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof schedulesControllerStartAttendance>>, TError,SchedulesControllerStartAttendanceMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+): UseMutationOptions<Awaited<ReturnType<typeof schedulesControllerStartAttendance>>, TError,SchedulesControllerStartAttendanceMutationVariables, TContext> => {
+
+const mutationKey = getSchedulesControllerStartAttendanceMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof schedulesControllerStartAttendance>>, SchedulesControllerStartAttendanceMutationVariables> = (props) => {
+          const {companyId,venueId,data} = props ?? {};
+
+          return  schedulesControllerStartAttendance(companyId,venueId,data,fetchOptions, fetcherFn)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SchedulesControllerStartAttendanceMutationResult = NonNullable<Awaited<ReturnType<typeof schedulesControllerStartAttendance>>>
+    export type SchedulesControllerStartAttendanceMutationBody = AttendanceStartDto
+    export type SchedulesControllerStartAttendanceMutationError = unknown
+    export type SchedulesControllerStartAttendanceMutationVariables = {companyId: unknown;venueId: unknown;data: AttendanceStartDto}
+
+    /**
+ * @summary Зафиксировать начало фактической смены
+ */
+export const useSchedulesControllerStartAttendance = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof schedulesControllerStartAttendance>>, TError,SchedulesControllerStartAttendanceMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+ , queryClient?: QueryClient): UseMutationReturnType<
+        Awaited<ReturnType<typeof schedulesControllerStartAttendance>>,
+        TError,
+        SchedulesControllerStartAttendanceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSchedulesControllerStartAttendanceMutationOptions(options), queryClient);
+    }
+    export type schedulesControllerFinishAttendanceResponse200 = {
+  data: AttendanceIntervalDto
+  status: 200
+}
+
+export type schedulesControllerFinishAttendanceResponseSuccess = (schedulesControllerFinishAttendanceResponse200) & {
+  headers: Headers;
+};
+;
+
+export type schedulesControllerFinishAttendanceResponse = (schedulesControllerFinishAttendanceResponseSuccess)
+
+export const getSchedulesControllerFinishAttendanceUrl = (companyId: unknown,
+    venueId: unknown,) => {
+
+
+
+
+  return `/api/v1/organizations/companies/${companyId}/venues/${venueId}/schedule/attendance/finish`
+}
+
+/**
+ * @summary Зафиксировать окончание фактической смены
+ */
+export const schedulesControllerFinishAttendance = async (companyId: unknown,
+    venueId: unknown, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<schedulesControllerFinishAttendanceResponse> => {
+
+  const res = await (fetchFn ?? fetch)(getSchedulesControllerFinishAttendanceUrl(companyId,venueId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: schedulesControllerFinishAttendanceResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as schedulesControllerFinishAttendanceResponse
+}
+
+
+
+
+
+export const getSchedulesControllerFinishAttendanceMutationKey = () => ['schedulesControllerFinishAttendance'] as const;
+
+export const getSchedulesControllerFinishAttendanceMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof schedulesControllerFinishAttendance>>, TError,SchedulesControllerFinishAttendanceMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+): UseMutationOptions<Awaited<ReturnType<typeof schedulesControllerFinishAttendance>>, TError,SchedulesControllerFinishAttendanceMutationVariables, TContext> => {
+
+const mutationKey = getSchedulesControllerFinishAttendanceMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof schedulesControllerFinishAttendance>>, SchedulesControllerFinishAttendanceMutationVariables> = (props) => {
+          const {companyId,venueId} = props ?? {};
+
+          return  schedulesControllerFinishAttendance(companyId,venueId,fetchOptions, fetcherFn)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SchedulesControllerFinishAttendanceMutationResult = NonNullable<Awaited<ReturnType<typeof schedulesControllerFinishAttendance>>>
+
+    export type SchedulesControllerFinishAttendanceMutationError = unknown
+    export type SchedulesControllerFinishAttendanceMutationVariables = {companyId: unknown;venueId: unknown}
+
+    /**
+ * @summary Зафиксировать окончание фактической смены
+ */
+export const useSchedulesControllerFinishAttendance = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof schedulesControllerFinishAttendance>>, TError,SchedulesControllerFinishAttendanceMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+ , queryClient?: QueryClient): UseMutationReturnType<
+        Awaited<ReturnType<typeof schedulesControllerFinishAttendance>>,
+        TError,
+        SchedulesControllerFinishAttendanceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSchedulesControllerFinishAttendanceMutationOptions(options), queryClient);
+    }
+    export type schedulesControllerCorrectAttendanceResponse200 = {
+  data: AttendanceIntervalDto
+  status: 200
+}
+
+export type schedulesControllerCorrectAttendanceResponseSuccess = (schedulesControllerCorrectAttendanceResponse200) & {
+  headers: Headers;
+};
+;
+
+export type schedulesControllerCorrectAttendanceResponse = (schedulesControllerCorrectAttendanceResponseSuccess)
+
+export const getSchedulesControllerCorrectAttendanceUrl = (companyId: unknown,
+    venueId: unknown,
+    intervalId: string,) => {
+
+
+
+
+  return `/api/v1/organizations/companies/${companyId}/venues/${venueId}/schedule/attendance/${intervalId}`
+}
+
+/**
+ * @summary Исправить фактическое время смены
+ */
+export const schedulesControllerCorrectAttendance = async (companyId: unknown,
+    venueId: unknown,
+    intervalId: string,
+    attendanceCorrectionDto: AttendanceCorrectionDto, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<schedulesControllerCorrectAttendanceResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+const res = await (fetchFn ?? fetch)(getSchedulesControllerCorrectAttendanceUrl(companyId,venueId,intervalId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(attendanceCorrectionDto)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: schedulesControllerCorrectAttendanceResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as schedulesControllerCorrectAttendanceResponse
+}
+
+
+
+
+
+export const getSchedulesControllerCorrectAttendanceMutationKey = () => ['schedulesControllerCorrectAttendance'] as const;
+
+export const getSchedulesControllerCorrectAttendanceMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof schedulesControllerCorrectAttendance>>, TError,SchedulesControllerCorrectAttendanceMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+): UseMutationOptions<Awaited<ReturnType<typeof schedulesControllerCorrectAttendance>>, TError,SchedulesControllerCorrectAttendanceMutationVariables, TContext> => {
+
+const mutationKey = getSchedulesControllerCorrectAttendanceMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof schedulesControllerCorrectAttendance>>, SchedulesControllerCorrectAttendanceMutationVariables> = (props) => {
+          const {companyId,venueId,intervalId,data} = props ?? {};
+
+          return  schedulesControllerCorrectAttendance(companyId,venueId,intervalId,data,fetchOptions, fetcherFn)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SchedulesControllerCorrectAttendanceMutationResult = NonNullable<Awaited<ReturnType<typeof schedulesControllerCorrectAttendance>>>
+    export type SchedulesControllerCorrectAttendanceMutationBody = AttendanceCorrectionDto
+    export type SchedulesControllerCorrectAttendanceMutationError = unknown
+    export type SchedulesControllerCorrectAttendanceMutationVariables = {companyId: unknown;venueId: unknown;intervalId: string;data: AttendanceCorrectionDto}
+
+    /**
+ * @summary Исправить фактическое время смены
+ */
+export const useSchedulesControllerCorrectAttendance = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof schedulesControllerCorrectAttendance>>, TError,SchedulesControllerCorrectAttendanceMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+ , queryClient?: QueryClient): UseMutationReturnType<
+        Awaited<ReturnType<typeof schedulesControllerCorrectAttendance>>,
+        TError,
+        SchedulesControllerCorrectAttendanceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSchedulesControllerCorrectAttendanceMutationOptions(options), queryClient);
+    }
+    export type schedulesControllerGetMonthResponse200 = {
   data: void
   status: 200
 }

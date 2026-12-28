@@ -6,9 +6,11 @@ import {
   IsArray,
   ArrayUnique,
   IsDateString,
+  IsDefined,
   IsIn,
   IsInt,
   IsOptional,
+  IsBoolean,
   Matches,
   IsString,
   IsUUID,
@@ -17,6 +19,7 @@ import {
   MaxLength,
   Min,
   ValidateNested,
+  ValidateIf,
   Validate,
   ValidatorConstraint,
   type ValidatorConstraintInterface,
@@ -66,14 +69,81 @@ export class ScheduleRosterShiftDto {
   @ApiProperty()
   roleLabel!: string;
 
-  @ApiProperty({ enum: shiftTypes })
-  shiftCode!: (typeof shiftTypes)[number];
+  @ApiProperty({ enum: [...shiftTypes, "UNSCHEDULED"] })
+  shiftCode!: (typeof shiftTypes)[number] | "UNSCHEDULED";
 
   @ApiProperty()
   startMinute!: number;
 
   @ApiProperty()
   durationHours!: number;
+
+  @ApiProperty({ enum: ["UPCOMING", "MISSED", "ARRIVED", "LEFT"] })
+  attendanceState!: "UPCOMING" | "MISSED" | "ARRIVED" | "LEFT";
+
+  @ApiPropertyOptional({ default: false })
+  unscheduled?: boolean;
+}
+
+export class AttendanceIntervalDto {
+  @ApiProperty({ format: "uuid" })
+  id!: string;
+
+  @ApiProperty({ format: "date" })
+  workDate!: string;
+
+  @ApiProperty({ example: "08:00" })
+  arrivalTime!: string;
+
+  @ApiPropertyOptional({ example: "20:00", nullable: true })
+  departureTime!: string | null;
+
+  @ApiProperty({ format: "date-time" })
+  startedAt!: string;
+
+  @ApiPropertyOptional({ format: "date-time", nullable: true })
+  endedAt!: string | null;
+}
+
+export class AttendanceStateDto {
+  @ApiProperty({ example: "Europe/Moscow" })
+  timeZone!: string;
+
+  @ApiPropertyOptional({ type: AttendanceIntervalDto, nullable: true })
+  openInterval!: AttendanceIntervalDto | null;
+}
+
+export class AttendanceStartResponseDto {
+  @ApiProperty()
+  requiresConfirmation!: boolean;
+
+  @ApiPropertyOptional()
+  minutesSincePreviousEnd?: number;
+
+  @ApiPropertyOptional({ format: "date-time" })
+  previousEndedAt?: string;
+
+  @ApiPropertyOptional({ type: AttendanceIntervalDto })
+  interval?: AttendanceIntervalDto;
+}
+
+export class AttendanceStartDto {
+  @ApiPropertyOptional({ default: false })
+  @IsOptional()
+  @IsBoolean()
+  confirmSameDayRestart?: boolean;
+}
+
+export class AttendanceCorrectionDto {
+  @ApiProperty({ example: "08:00" })
+  @Matches(/^(?:[01]\d|2[0-3]):[0-5]\d$/u)
+  arrivalTime!: string;
+
+  @ApiProperty({ example: "20:00", nullable: true })
+  @IsDefined()
+  @ValidateIf((_object, value) => value !== null)
+  @Matches(/^(?:[01]\d|2[0-3]):[0-5]\d$/u)
+  departureTime!: string | null;
 }
 
 export class ScheduleRosterDayDto {
@@ -85,6 +155,9 @@ export class ScheduleRosterDayDto {
 }
 
 export class ScheduleRosterDto {
+  @ApiProperty({ example: "Europe/Moscow" })
+  timeZone!: string;
+
   @ApiProperty({ type: [ScheduleRosterDayDto] })
   days!: ScheduleRosterDayDto[];
 }

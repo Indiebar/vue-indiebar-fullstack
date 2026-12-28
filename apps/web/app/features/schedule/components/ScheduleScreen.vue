@@ -311,6 +311,20 @@
             </div>
           </template>
         </Column>
+        <Column
+          field="actualHours"
+          body-style="padding: 0"
+          style="min-width: 4.5rem; width: 4.5rem"
+        >
+          <template #header>
+            <span class="w-full text-center font-semibold">Часы факт</span>
+          </template>
+          <template #body="{ data }">
+            <div class="flex items-center justify-center py-2.5 text-center text-xs tabular-nums">
+              {{ formatActualHours(data.actualHours) }}
+            </div>
+          </template>
+        </Column>
         <template #empty>
           <span
             v-if="previewMode || schedule.monthQuery.isSuccess.value"
@@ -575,6 +589,36 @@
                 <label for="schedule-cell-end" class="text-xs">Конец смены</label>
               </FloatLabel>
             </div>
+          </div>
+        </section>
+        <section
+          v-if="attendanceDrafts.length && activeCell && !bulkEditMode"
+          class="space-y-3 pt-2"
+        >
+          <Divider class="!my-0" />
+          <div
+            v-for="(draft, index) in attendanceDrafts"
+            :key="draft.id"
+            class="grid grid-cols-2 gap-3"
+          >
+            <TimePicker
+              v-model="draft.arrival"
+              :input-id="`attendance-arrival-${draft.id}`"
+              label="Время прихода"
+              :disabled="!canEdit || busy"
+              :invalid="isLateAttendanceDraft(index)"
+              :clearable="false"
+              :minute-step="1"
+            />
+            <TimePicker
+              v-model="draft.departure"
+              :input-id="`attendance-departure-${draft.id}`"
+              label="Время ухода"
+              :disabled="!canEdit || busy"
+              :invalid="isEarlyAttendanceDraft(index)"
+              :clearable="false"
+              :minute-step="1"
+            />
           </div>
         </section>
         <section v-if="activeCell && !bulkEditMode" class="space-y-2 pt-2">
@@ -1308,6 +1352,7 @@ import {
   type ScheduleTemplate,
   type ScheduleValue,
   type ScheduleShiftSetting,
+  type AttendanceInterval,
 } from "../composables/useSchedule";
 
 const props = withDefaults(defineProps<{ workspace: Workspace; previewMode?: boolean }>(), {
@@ -1378,6 +1423,8 @@ const templateDeleteVisible = ref(false);
 const templateDeleteTarget = ref<(ScheduleTemplate & { assignmentCount: number }) | null>(null);
 const activeRow = ref<ScheduleRow | null>(null);
 const activeCellIndex = ref(-1);
+type AttendanceDraft = { id: string; arrival: Date | null; departure: Date | null };
+const attendanceDrafts = ref<AttendanceDraft[]>([]);
 const bulkEditMode = ref(false);
 const bulkEditTargets = ref<string[]>([]);
 type CellEditorChoice = ShiftCode | "VACATION" | "SICK_LEAVE" | "NO_SHOW" | "EMPTY";
@@ -1746,7 +1793,19 @@ const canSaveScheduleValue = computed(
     !!editChoice.value &&
     (!isEditingShift.value || (editHours.value !== null && !!editStartTime.value)),
 );
-const canSaveCellChanges = computed(() => hasUnsavedScheduleValue.value || hasCommentDraft.value);
+const hasUnsavedAttendanceChanges = computed(() =>
+  attendanceDrafts.value.some((draft, index) => {
+    const saved = activeCell.value?.actualIntervals[index];
+    return (
+      saved &&
+      (timeValue(draft.arrival) !== saved.arrivalTime ||
+        timeValue(draft.departure) !== saved.departureTime)
+    );
+  }),
+);
+const canSaveCellChanges = computed(
+  () => hasUnsavedScheduleValue.value || hasCommentDraft.value || hasUnsavedAttendanceChanges.value,
+);
 const cellValueOptions = computed<CellValueOption[]>(() => [
   ...shiftSettings.value.map((setting) => ({
     label: `${shiftLabel(setting.shiftCode)} · ${formatShiftTime(setting.startTime, setting.defaultDurationHours)} · ${setting.defaultDurationHours} ч`,
@@ -1931,7 +1990,7 @@ function createPreviewMonth(selectedYear: number, selectedMonth: number): Schedu
                       startMinute: { MORNING: 540, DAY: 720, EVENING: 1020, NIGHT: 1320 }[code],
                     }
             : null;
-        return { date, applicable: true, value, comment: null, history: [] };
+        return { date, applicable: true, value, actualIntervals: [], comment: null, history: [] };
       });
       return {
         membershipId: `demo-membership-${index + 1}`,
@@ -1945,6 +2004,7 @@ function createPreviewMonth(selectedYear: number, selectedMonth: number): Schedu
           0,
         ),
         totalShifts: cells.filter((cell) => cell.value?.kind === "SHIFT").length,
+        actualHours: 0,
       };
     }),
   };
@@ -2317,6 +2377,90 @@ function formatTimeOfDay(minutes: number): string {
   const time = minuteToTime(minutes);
   return `${String(time.getHours()).padStart(2, "0")}:${String(time.getMinutes()).padStart(2, "0")}`;
 }
+function timeValue(value: Date | null): string | null {
+  return value ? formatTimeOfDay(timeToMinute(value)) : null;
+}
+function timeDate(value: string | null): Date | null {
+  if (!value) return null;
+  const [hours = "0", minutes = "0"] = value.split(":");
+  return minuteToTime(Number(hours) * 60 + Number(minutes));
+}
+function initializeAttendanceDrafts(intervals: AttendanceInterval[]): void {
+  attendanceDrafts.value = intervals.map((interval) => ({
+    id: interval.id,
+    arrival: timeDate(interval.arrivalTime),
+    departure: timeDate(interval.departureTime),
+  }));
+}
+function isLateAttendanceDraft(index: number): boolean {
+  const value = activeCell.value?.value;
+  const arrival = attendanceDrafts.value[index]?.arrival;
+  const interval = activeCell.value?.actualIntervals[index];
+  if (interval && timeValue(arrival ?? null) === interval.arrivalTime && value?.kind === "SHIFT")
+    return interval.lateArrival;
+  return (
+    value?.kind === "SHIFT" &&
+    !!arrival &&
+    !!interval &&
+    minutesFromCellDate(interval.arrivalDate, activeCell.value!.date, timeToMinute(arrival)) >
+      value.startMinute
+  );
+}
+function isEarlyAttendanceDraft(index: number): boolean {
+  const value = activeCell.value?.value;
+  const draft = attendanceDrafts.value[index];
+  if (!draft?.departure) return true;
+  const interval = activeCell.value?.actualIntervals[index];
+  if (
+    interval &&
+    timeValue(draft.departure) === interval.departureTime &&
+    timeValue(draft.arrival) === interval.arrivalTime &&
+    value?.kind === "SHIFT"
+  )
+    return interval.earlyDeparture;
+  if (!draft.arrival || !interval) return false;
+  const departureMinute = timeToMinute(draft.departure);
+  const arrivalMinute = timeToMinute(draft.arrival);
+  const departureDate =
+    interval.departureDate ??
+    (departureMinute <= arrivalMinute
+      ? nextCalendarDate(interval.arrivalDate)
+      : interval.arrivalDate);
+  const departureOffset = minutesFromCellDate(
+    departureDate,
+    activeCell.value!.date,
+    departureMinute,
+  );
+  const arrivalOffset = minutesFromCellDate(
+    interval.arrivalDate,
+    activeCell.value!.date,
+    arrivalMinute,
+  );
+  return (
+    departureOffset < arrivalOffset ||
+    (value?.kind === "SHIFT" && departureOffset < value.startMinute + value.durationHours * 60)
+  );
+}
+function minutesFromCellDate(date: string, cellDate: string, minute: number): number {
+  const dateParts = date.split("-").map(Number);
+  const cellDateParts = cellDate.split("-").map(Number);
+  const dateValue = Date.UTC(dateParts[0] ?? 0, (dateParts[1] ?? 1) - 1, dateParts[2] ?? 1);
+  const cellDateValue = Date.UTC(
+    cellDateParts[0] ?? 0,
+    (cellDateParts[1] ?? 1) - 1,
+    cellDateParts[2] ?? 1,
+  );
+  return ((dateValue - cellDateValue) / 86_400_000) * 1440 + minute;
+}
+function nextCalendarDate(date: string): string {
+  const dateParts = date.split("-").map(Number);
+  return new Date(Date.UTC(dateParts[0] ?? 0, (dateParts[1] ?? 1) - 1, (dateParts[2] ?? 1) + 1))
+    .toISOString()
+    .slice(0, 10);
+}
+function formatActualHours(value: number): string {
+  return value.toLocaleString("ru-RU", { maximumFractionDigits: 2 });
+}
 function formatShiftTime(startTime: Date, durationHours: number): string {
   const start = timeToMinute(startTime);
   const end = (start + durationHours * 60) % (24 * 60);
@@ -2427,6 +2571,7 @@ function openCell(row: ScheduleRow, index: number): void {
   activeCellIndex.value = index;
   const value = row.cells[index]?.value;
   initializeCellEditor(value ?? null);
+  initializeAttendanceDrafts(row.cells[index]?.actualIntervals ?? []);
   savedValueSignature.value = value ? editValueSignature.value : null;
   commentText.value = "";
   error.value = "";
@@ -2452,6 +2597,7 @@ function openBulkEditor(): void {
   bulkEditTargets.value = targets;
   activeRow.value = null;
   activeCellIndex.value = -1;
+  attendanceDrafts.value = [];
   savedValueSignature.value = null;
   commentText.value = "";
   const values = bulkEditCells.value.map(({ cell }) => cell.value);
@@ -2581,13 +2727,15 @@ function saveCellChanges(): void {
   if (!activeRow.value || !activeCell.value) return;
   const shouldSaveValue = hasUnsavedScheduleValue.value;
   const shouldSaveComment = hasCommentDraft.value;
-  if (!shouldSaveValue && !shouldSaveComment) return;
+  const shouldSaveAttendance = hasUnsavedAttendanceChanges.value;
+  if (!shouldSaveValue && !shouldSaveComment && !shouldSaveAttendance) return;
   const choice = editChoice.value;
   const text = commentText.value.trim();
   const isShift = !!choice && allShiftTypes.some((shift) => shift.value === choice);
   void run(async () => {
     let valueSaveError: string | null = null;
     let commentSaveError: string | null = null;
+    let attendanceSaveError: string | null = null;
     if (shouldSaveValue && choice) {
       const status =
         choice === "VACATION" || choice === "SICK_LEAVE" || choice === "NO_SHOW" ? choice : null;
@@ -2610,6 +2758,30 @@ function saveCellChanges(): void {
       } catch (cause) {
         valueSaveError =
           cause instanceof Error ? cause.message : "не удалось сохранить значение дня";
+      }
+    }
+
+    if (shouldSaveAttendance) {
+      try {
+        if (!previewMode.value) {
+          for (const draft of attendanceDrafts.value) {
+            const interval = activeCell.value!.actualIntervals.find((item) => item.id === draft.id);
+            if (!interval || !draft.arrival) continue;
+            if (
+              timeValue(draft.arrival) === interval.arrivalTime &&
+              timeValue(draft.departure) === interval.departureTime
+            )
+              continue;
+            await schedule.correctAttendance(
+              draft.id,
+              timeValue(draft.arrival)!,
+              timeValue(draft.departure),
+            );
+          }
+        }
+      } catch (cause) {
+        attendanceSaveError =
+          cause instanceof Error ? cause.message : "не удалось исправить фактическое время";
       }
     }
 
@@ -2641,16 +2813,20 @@ function saveCellChanges(): void {
       }
     }
 
-    if (valueSaveError || commentSaveError) {
+    if (valueSaveError || commentSaveError || attendanceSaveError) {
       const savedItems: string[] = [];
       const failedItems: string[] = [];
       if (shouldSaveValue && !valueSaveError) {
         savedItems.push(isShift ? "Смена сохранена" : "Значение дня сохранено");
       }
       if (shouldSaveComment && !commentSaveError) savedItems.push("Комментарий сохранён");
+      if (shouldSaveAttendance && !attendanceSaveError)
+        savedItems.push("Фактическое время сохранено");
       if (valueSaveError) failedItems.push(`Не удалось сохранить значение дня: ${valueSaveError}`);
       if (commentSaveError)
         failedItems.push(`Не удалось сохранить комментарий: ${commentSaveError}`);
+      if (attendanceSaveError)
+        failedItems.push(`Не удалось исправить фактическое время: ${attendanceSaveError}`);
       error.value = [...savedItems, ...failedItems, "Повторите сохранение."].join(". ");
       return;
     }
@@ -3067,6 +3243,7 @@ async function download(): Promise<void> {
           ...Array.from({ length: selectedMonth.daysInMonth }, (_, index) => String(index + 1)),
           "Часы",
           "Смены",
+          "Часы факт",
         ];
         const lines = [
           header,
@@ -3076,6 +3253,7 @@ async function download(): Promise<void> {
             ...row.cells.map((cell) => cellLabel(cell.value)),
             String(row.totalHours),
             String(row.totalShifts),
+            String(row.actualHours),
           ]),
         ];
         const csv =

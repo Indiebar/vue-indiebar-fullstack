@@ -5,6 +5,7 @@
  * Служебный контракт API IndieBar
  * OpenAPI spec version: 1.0.0
  */
+import type { ScheduleRosterShiftDtoAttendanceState } from './scheduleRosterShiftDtoAttendanceState';
 import type { ScheduleRosterShiftDtoShiftCode } from './scheduleRosterShiftDtoShiftCode';
 
 export interface ScheduleRosterShiftDto {
@@ -14,4 +15,6 @@ export interface ScheduleRosterShiftDto {
   shiftCode: ScheduleRosterShiftDtoShiftCode;
   startMinute: number;
   durationHours: number;
+  attendanceState: ScheduleRosterShiftDtoAttendanceState;
+  unscheduled?: boolean;
 }

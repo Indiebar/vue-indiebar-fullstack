@@ -8450,6 +8450,190 @@
         ]
       }
     },
+    "/api/v1/organizations/companies/{companyId}/venues/{venueId}/schedule/attendance/me": {
+      "get": {
+        "operationId": "SchedulesController_getMyAttendance",
+        "parameters": [
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceStateDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Получить своё состояние фактической смены",
+        "tags": [
+          "schedules"
+        ]
+      }
+    },
+    "/api/v1/organizations/companies/{companyId}/venues/{venueId}/schedule/attendance/start": {
+      "post": {
+        "operationId": "SchedulesController_startAttendance",
+        "parameters": [
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttendanceStartDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceStartResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Зафиксировать начало фактической смены",
+        "tags": [
+          "schedules"
+        ]
+      }
+    },
+    "/api/v1/organizations/companies/{companyId}/venues/{venueId}/schedule/attendance/finish": {
+      "post": {
+        "operationId": "SchedulesController_finishAttendance",
+        "parameters": [
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceIntervalDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Зафиксировать окончание фактической смены",
+        "tags": [
+          "schedules"
+        ]
+      }
+    },
+    "/api/v1/organizations/companies/{companyId}/venues/{venueId}/schedule/attendance/{intervalId}": {
+      "put": {
+        "operationId": "SchedulesController_correctAttendance",
+        "parameters": [
+          {
+            "name": "intervalId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttendanceCorrectionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceIntervalDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Исправить фактическое время смены",
+        "tags": [
+          "schedules"
+        ]
+      }
+    },
     "/api/v1/organizations/companies/{companyId}/venues/{venueId}/schedule": {
       "get": {
         "operationId": "SchedulesController_getMonth",
@@ -16798,6 +16982,112 @@
           "deviceType"
         ]
       },
+      "AttendanceIntervalDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "arrivalTime": {
+            "type": "string",
+            "example": "08:00"
+          },
+          "departureTime": {
+            "type": "object",
+            "example": "20:00",
+            "nullable": true
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": "object",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "workDate",
+          "arrivalTime",
+          "startedAt"
+        ]
+      },
+      "AttendanceStateDto": {
+        "type": "object",
+        "properties": {
+          "timeZone": {
+            "type": "string",
+            "example": "Europe/Moscow"
+          },
+          "openInterval": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AttendanceIntervalDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "timeZone"
+        ]
+      },
+      "AttendanceStartDto": {
+        "type": "object",
+        "properties": {
+          "confirmSameDayRestart": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "AttendanceStartResponseDto": {
+        "type": "object",
+        "properties": {
+          "requiresConfirmation": {
+            "type": "boolean"
+          },
+          "minutesSincePreviousEnd": {
+            "type": "number"
+          },
+          "previousEndedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "interval": {
+            "$ref": "#/components/schemas/AttendanceIntervalDto"
+          }
+        },
+        "required": [
+          "requiresConfirmation"
+        ]
+      },
+      "AttendanceCorrectionDto": {
+        "type": "object",
+        "properties": {
+          "arrivalTime": {
+            "type": "string",
+            "example": "08:00"
+          },
+          "departureTime": {
+            "type": "object",
+            "example": "20:00",
+            "nullable": true
+          }
+        },
+        "required": [
+          "arrivalTime",
+          "departureTime"
+        ]
+      },
       "ScheduleRosterShiftDto": {
         "type": "object",
         "properties": {
@@ -16817,7 +17107,8 @@
               "MORNING",
               "DAY",
               "EVENING",
-              "NIGHT"
+              "NIGHT",
+              "UNSCHEDULED"
             ]
           },
           "startMinute": {
@@ -16825,6 +17116,19 @@
           },
           "durationHours": {
             "type": "number"
+          },
+          "attendanceState": {
+            "type": "string",
+            "enum": [
+              "UPCOMING",
+              "MISSED",
+              "ARRIVED",
+              "LEFT"
+            ]
+          },
+          "unscheduled": {
+            "type": "boolean",
+            "default": false
           }
         },
         "required": [
@@ -16833,7 +17137,8 @@
           "roleLabel",
           "shiftCode",
           "startMinute",
-          "durationHours"
+          "durationHours",
+          "attendanceState"
         ]
       },
       "ScheduleRosterDayDto": {
@@ -16858,6 +17163,10 @@
       "ScheduleRosterDto": {
         "type": "object",
         "properties": {
+          "timeZone": {
+            "type": "string",
+            "example": "Europe/Moscow"
+          },
           "days": {
             "type": "array",
             "items": {
@@ -16866,6 +17175,7 @@
           }
         },
         "required": [
+          "timeZone",
           "days"
         ]
       },

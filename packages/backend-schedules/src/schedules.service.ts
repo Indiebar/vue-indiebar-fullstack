@@ -6,6 +6,13 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { DATABASE_CLIENT, Prisma, PrismaClient } from "@indiebar/database";
+import {
+  addLocalDays,
+  dateFromKey,
+  localDateToUtc,
+  venueLocalDateTime,
+  venueLocalTime,
+} from "./attendance-time.js";
 
 export type ScheduleValue =
   | {
@@ -50,6 +57,10 @@ export class SchedulesService {
       assertAvailableMonth(date.getUTCFullYear(), date.getUTCMonth() + 1);
     }
     const [start, , end] = dates;
+    const venue = await this.database.venue.findFirstOrThrow({
+      where: { id: venueId, companyId },
+      select: { timeZone: true },
+    });
     const memberships = await this.database.venueMembership.findMany({
       where: {
         companyId,
@@ -81,6 +92,13 @@ export class SchedulesService {
         schedule: { select: { id: true } },
       },
     });
+    const intervals = await this.database.attendanceInterval.findMany({
+      where: {
+        workDate: { gte: start, lte: end },
+        membership: { companyId, venueId },
+      },
+      orderBy: { startedAt: "asc" },
+    });
     const snapshots = await this.database.scheduleMemberSnapshot.findMany({
       where: {
         scheduleId: { in: [...new Set(days.map((day) => day.schedule.id))] },
@@ -88,42 +106,81 @@ export class SchedulesService {
       },
       select: { scheduleId: true, venueMembershipId: true, fullName: true },
     });
+    const now = venueLocalDateTime(new Date(), venue.timeZone);
+    const rosterDays = dates.map((date) => {
+      const key = dateKey(date);
+      const shifts = days.flatMap((day) => {
+        if (
+          dateKey(day.date) !== key ||
+          !day.shiftCode ||
+          day.shiftStartMinute === null ||
+          day.shiftDurationHours === null
+        )
+          return [];
+        const membership = memberships.find((item) => item.id === day.venueMembershipId);
+        if (!membership || !membershipCovers(membership, date)) return [];
+        const role = membership.rolePeriods.find(
+          (period) => date >= period.startedOn && (!period.endedOn || date < period.endedOn),
+        );
+        if (!role) return [];
+        const shiftIntervals = intervals.filter(
+          (interval) =>
+            interval.venueMembershipId === membership.id && dateKey(interval.workDate) === key,
+        );
+        return [
+          {
+            membershipId: membership.id,
+            fullName:
+              membership.user.profile?.fullName ??
+              snapshots.find(
+                (snapshot) =>
+                  snapshot.scheduleId === day.schedule.id &&
+                  snapshot.venueMembershipId === membership.id,
+              )?.fullName ??
+              "",
+            roleLabel: roleLabel(role.role),
+            shiftCode: day.shiftCode,
+            startMinute: day.shiftStartMinute,
+            durationHours: day.shiftDurationHours,
+            attendanceState: attendanceState(key, day.shiftStartMinute, shiftIntervals, now),
+          },
+        ];
+      });
+      const scheduledMemberIds = new Set(shifts.map((shift) => shift.membershipId));
+      const unscheduled = memberships.flatMap((member) => {
+        if (scheduledMemberIds.has(member.id)) return [];
+        const memberIntervals = intervals.filter(
+          (interval) =>
+            interval.venueMembershipId === member.id && dateKey(interval.workDate) === key,
+        );
+        if (!memberIntervals.length) return [];
+        const role = member.rolePeriods.find(
+          (period) => date >= period.startedOn && (!period.endedOn || date < period.endedOn),
+        );
+        if (!role) return [];
+        return [
+          {
+            membershipId: member.id,
+            fullName: member.user.profile?.fullName ?? "",
+            roleLabel: roleLabel(role.role),
+            shiftCode: "UNSCHEDULED" as const,
+            startMinute: 1440,
+            durationHours: 0,
+            attendanceState: memberIntervals.some((entry) => entry.endedAt === null)
+              ? ("ARRIVED" as const)
+              : ("LEFT" as const),
+            unscheduled: true,
+          },
+        ];
+      });
+      return {
+        date: key,
+        shifts: [...shifts, ...unscheduled].sort((a, b) => a.startMinute - b.startMinute),
+      };
+    });
     return {
-      days: dates.map((date) => ({
-        date: dateKey(date),
-        shifts: days.flatMap((day) => {
-          if (
-            dateKey(day.date) !== dateKey(date) ||
-            !day.shiftCode ||
-            day.shiftStartMinute === null ||
-            day.shiftDurationHours === null
-          )
-            return [];
-          const membership = memberships.find((item) => item.id === day.venueMembershipId);
-          if (!membership || !membershipCovers(membership, date)) return [];
-          const role = membership.rolePeriods.find(
-            (period) => date >= period.startedOn && (!period.endedOn || date < period.endedOn),
-          );
-          if (!role) return [];
-          return [
-            {
-              membershipId: membership.id,
-              fullName:
-                membership.user.profile?.fullName ??
-                snapshots.find(
-                  (snapshot) =>
-                    snapshot.scheduleId === day.schedule.id &&
-                    snapshot.venueMembershipId === membership.id,
-                )?.fullName ??
-                "",
-              roleLabel: roleLabel(role.role),
-              shiftCode: day.shiftCode,
-              startMinute: day.shiftStartMinute,
-              durationHours: day.shiftDurationHours,
-            },
-          ];
-        }),
-      })),
+      timeZone: venue.timeZone,
+      days: rosterDays,
     };
   }
 
@@ -131,6 +188,10 @@ export class SchedulesService {
     assertMonth(year, month);
     assertAvailableMonth(year, month);
     const { start, end, daysInMonth } = monthRange(year, month);
+    const venue = await this.database.venue.findFirstOrThrow({
+      where: { id: venueId, companyId },
+      select: { timeZone: true },
+    });
     const schedule = await this.database.schedule.findUnique({
       where: { venueId_year_month: { venueId, year, month } },
       include: {
@@ -180,6 +241,13 @@ export class SchedulesService {
       },
       orderBy: [{ startedOn: "asc" }, { createdAt: "asc" }],
     });
+    const attendanceIntervals = await this.database.attendanceInterval.findMany({
+      where: {
+        venueMembershipId: { in: memberships.map((membership) => membership.id) },
+        workDate: { gte: start, lte: end },
+      },
+      orderBy: { startedAt: "asc" },
+    });
     const scheduleSnapshot =
       schedule ??
       (await this.database.schedule.upsert({
@@ -227,10 +295,20 @@ export class SchedulesService {
             applicable || (!coveredByAnyRole && rolePeriod.id === membership.rolePeriods[0]?.id);
           const day = daysByMembership.get(membership.id + ":" + dateKey(date));
           const value = displaysValue && day && !isEmpty(day) ? toValue(day) : null;
+          const dateIntervals = displaysValue
+            ? attendanceIntervals.filter(
+                (interval) =>
+                  interval.venueMembershipId === membership.id &&
+                  dateKey(interval.workDate) === dateKey(date),
+              )
+            : [];
           return {
             date: dateKey(date),
             applicable,
             value,
+            actualIntervals: dateIntervals.map((interval) =>
+              attendanceIntervalView(interval, venue.timeZone, dateKey(date), value),
+            ),
             comment:
               displaysValue && day?.comment
                 ? {
@@ -257,6 +335,14 @@ export class SchedulesService {
         const shifts = cells.flatMap(({ value }) =>
           value?.kind === "SHIFT" ? [value.durationHours] : [],
         );
+        const rowAttendance = attendanceIntervals.filter((interval) => {
+          const date = interval.workDate;
+          return (
+            interval.venueMembershipId === membership.id &&
+            date >= roleStart &&
+            (!roleEnd || date < roleEnd)
+          );
+        });
         return {
           membershipId: membership.id,
           rolePeriodId: rolePeriod.id,
@@ -275,6 +361,17 @@ export class SchedulesService {
           cells,
           totalHours: shifts.reduce((sum, hours) => sum + hours, 0),
           totalShifts: shifts.length,
+          actualHours:
+            Math.round(
+              rowAttendance.reduce(
+                (sum, interval) =>
+                  sum +
+                  (interval.endedAt
+                    ? interval.endedAt.getTime() - interval.startedAt.getTime()
+                    : 0),
+                0,
+              ) / 36_000,
+            ) / 100,
         };
       }),
     );
@@ -1092,6 +1189,42 @@ function dateKey(value: Date): string {
 function currentDate(): Date {
   const now = new Date();
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+}
+
+function attendanceState(
+  date: string,
+  startMinute: number,
+  intervals: Array<{ endedAt: Date | null }>,
+  now: { date: string; minute: number },
+): "UPCOMING" | "MISSED" | "ARRIVED" | "LEFT" {
+  if (intervals.some((interval) => interval.endedAt === null)) return "ARRIVED";
+  if (intervals.length) return "LEFT";
+  return now.date < date || (now.date === date && now.minute < startMinute) ? "UPCOMING" : "MISSED";
+}
+
+function attendanceIntervalView(
+  interval: { id: string; startedAt: Date; endedAt: Date | null },
+  timeZone: string,
+  date: string,
+  value: ScheduleValue | null,
+) {
+  const planStart =
+    value?.kind === "SHIFT" ? localDateToUtc(date, value.startMinute, timeZone) : null;
+  const planEnd =
+    value?.kind === "SHIFT"
+      ? localDateToUtc(date, value.startMinute + value.durationHours * 60, timeZone)
+      : null;
+  return {
+    id: interval.id,
+    arrivalTime: venueLocalTime(interval.startedAt, timeZone),
+    arrivalDate: venueLocalDateTime(interval.startedAt, timeZone).date,
+    departureTime: interval.endedAt ? venueLocalTime(interval.endedAt, timeZone) : null,
+    departureDate: interval.endedAt ? venueLocalDateTime(interval.endedAt, timeZone).date : null,
+    lateArrival: Boolean(planStart && interval.startedAt.getTime() > planStart.getTime()),
+    earlyDeparture: Boolean(
+      planEnd && interval.endedAt && interval.endedAt.getTime() < planEnd.getTime(),
+    ),
+  };
 }
 
 function monthRange(year: number, month: number) {

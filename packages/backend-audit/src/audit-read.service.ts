@@ -291,6 +291,7 @@ function eventSummary(
     "work_task.close": "Задача закрыта без выполнения",
     "work_task.delete": "Рабочая задача удалена",
     "work_task.transfer": "Изменён исполнитель задачи",
+    "attendance.corrected": "Исправлено время смены",
     "venue.time_zone_changed": "Изменён часовой пояс заведения",
     "support.access_granted": "Выдача доступа техподдержке",
     "support.access_revoked": "Отзыв доступа техподдержке",

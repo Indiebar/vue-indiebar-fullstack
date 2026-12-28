@@ -8,5 +8,6 @@
 import type { ScheduleRosterDayDto } from './scheduleRosterDayDto';
 
 export interface ScheduleRosterDto {
+  timeZone: string;
   days: ScheduleRosterDayDto[];
 }

@@ -63,6 +63,11 @@
         </div>
         <div class="mobile-workspace-actions flex shrink-0 items-center gap-1">
           <WorkspaceActionBar class="mobile-action-icons" />
+          <AttendancePunchButton
+            :company-id="workspace.company.id"
+            :venue-id="workspace.venue.id"
+            :role="workspace.role"
+          />
           <AccountProfileButton
             :full-name="fullName"
             :compact-name="firstName"
@@ -109,6 +114,12 @@
           <WorkspaceProductSearch :workspace="workspace" mode="trigger" />
         </div>
         <WorkspaceActionBar class="ml-auto hidden lg:flex" />
+        <AttendancePunchButton
+          :company-id="workspace.company.id"
+          :venue-id="workspace.venue.id"
+          :role="workspace.role"
+          class="hidden lg:flex"
+        />
         <AccountProfileButton
           class="hidden lg:block"
           :full-name="fullName"
@@ -181,6 +192,7 @@ import WorkspaceIdentity from "./WorkspaceIdentity.vue";
 import WorkspaceProductSearch from "~/features/products/components/WorkspaceProductSearch.vue";
 import WorkspaceProductDrawer from "~/components/WorkspaceProductDrawer.vue";
 import WorkspaceActionBar from "./WorkspaceActionBar.vue";
+import AttendancePunchButton from "~/features/schedule/components/AttendancePunchButton.vue";
 
 import AccountProfileButton from "~/features/identity/components/AccountProfileButton.vue";
 import { useSupportUnreadCount } from "~/features/support/composables/useSupportUnreadCount";

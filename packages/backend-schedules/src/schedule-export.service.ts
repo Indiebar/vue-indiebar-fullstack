@@ -46,9 +46,10 @@ async function renderXlsx(report: ScheduleReport): Promise<Buffer> {
     ...days.map((day) => ({ header: String(day), key: "day" + day, width: 14 })),
     { header: "Итого часов", key: "hours", width: 14 },
     { header: "Итого смен", key: "shifts", width: 14 },
+    { header: "Часы факт", key: "actualHours", width: 14 },
   ];
   sheet.addRow(["График за " + String(report.month).padStart(2, "0") + "." + report.year]);
-  sheet.mergeCells(1, 1, 1, report.daysInMonth + 4);
+  sheet.mergeCells(1, 1, 1, report.daysInMonth + 5);
   const headerRow = sheet.addRow(sheet.columns.map((column) => String(column.header ?? "")));
   headerRow.font = { bold: true };
   for (const row of report.rows) {
@@ -64,6 +65,7 @@ async function renderXlsx(report: ScheduleReport): Promise<Buffer> {
       ),
       row.totalHours,
       row.totalShifts,
+      row.actualHours,
     ]);
     row.cells.forEach(({ value }, index) => {
       if (value?.kind === "SHIFT") {
@@ -98,7 +100,7 @@ async function renderPdf(report: ScheduleReport): Promise<Buffer> {
   const fixedWidths = [155, 110];
   const totalsWidth = 92;
   const dayWidth =
-    (pageWidth - fixedWidths[0]! - fixedWidths[1]! - totalsWidth * 2) / report.daysInMonth;
+    (pageWidth - fixedWidths[0]! - fixedWidths[1]! - totalsWidth * 3) / report.daysInMonth;
   const rowHeight = 30;
   let y = document.y;
   const x = document.page.margins.left;
@@ -108,10 +110,12 @@ async function renderPdf(report: ScheduleReport): Promise<Buffer> {
     ...Array.from({ length: report.daysInMonth }, (_, index) => String(index + 1)),
     "Итого ч.",
     "Итого смен",
+    "Часы факт",
   ];
   const widths = [
     ...fixedWidths,
     ...Array.from({ length: report.daysInMonth }, () => dayWidth),
+    totalsWidth,
     totalsWidth,
     totalsWidth,
   ];
@@ -138,7 +142,14 @@ async function renderPdf(report: ScheduleReport): Promise<Buffer> {
     );
     drawRow(
       document,
-      [row.fullName, row.roleLabel, ...cells, String(row.totalHours), String(row.totalShifts)],
+      [
+        row.fullName,
+        row.roleLabel,
+        ...cells,
+        String(row.totalHours),
+        String(row.totalShifts),
+        String(row.actualHours),
+      ],
       widths,
       x,
       y,

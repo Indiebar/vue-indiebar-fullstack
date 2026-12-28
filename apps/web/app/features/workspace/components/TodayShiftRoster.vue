@@ -100,7 +100,7 @@
               body-class="whitespace-nowrap"
             >
               <template #body="{ data }">
-                <AppTag :value="data.shiftName" severity="secondary" />
+                <AppTag :value="data.shiftName" :severity="data.attendanceSeverity" />
               </template>
             </Column>
             <Column

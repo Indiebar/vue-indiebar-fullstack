@@ -216,6 +216,7 @@ const commonEventOptions = [
   { label: "Сотрудник техподдержки завершил сессию", value: "service_access.ended" },
   { label: "Изменение должности сотрудника", value: "membership.role_changed" },
   { label: "Изменение прав сотрудника", value: "membership.permission_overrides_changed" },
+  { label: "Исправление времени смены", value: "attendance.corrected" },
   { label: "Удаление сотрудника", value: "membership.ended" },
   {
     label: "Завершение временной ответственности сотрудника",

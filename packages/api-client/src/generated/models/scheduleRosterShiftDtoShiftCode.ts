@@ -14,4 +14,5 @@ export const ScheduleRosterShiftDtoShiftCode = {
   DAY: 'DAY',
   EVENING: 'EVENING',
   NIGHT: 'NIGHT',
+  UNSCHEDULED: 'UNSCHEDULED',
 } as const;

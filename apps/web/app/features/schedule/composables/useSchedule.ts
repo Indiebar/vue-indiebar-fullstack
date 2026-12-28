@@ -33,6 +33,7 @@ export type ScheduleCell = {
   date: string;
   applicable: boolean;
   value: ScheduleValue | null;
+  actualIntervals: AttendanceInterval[];
   comment: null | {
     text: string;
     updatedAt: string;
@@ -40,6 +41,15 @@ export type ScheduleCell = {
     history: Array<{ text: string; createdAt: string; author: string }>;
   };
   history: Array<{ oldValue: unknown; newValue: unknown; createdAt: string; author: string }>;
+};
+export type AttendanceInterval = {
+  id: string;
+  arrivalTime: string;
+  arrivalDate: string;
+  departureTime: string | null;
+  departureDate: string | null;
+  lateArrival: boolean;
+  earlyDeparture: boolean;
 };
 export type ScheduleRow = {
   membershipId: string;
@@ -53,6 +63,7 @@ export type ScheduleRow = {
   cells: ScheduleCell[];
   totalHours: number;
   totalShifts: number;
+  actualHours: number;
 };
 export type ScheduleMonth = {
   year: number;
@@ -237,6 +248,23 @@ export function useSchedule(
         identity.apiFetch,
       ),
     ).then(parseShiftSettings);
+  const correctAttendance = (
+    intervalId: string,
+    arrivalTime: string,
+    departureTime: string | null,
+  ) =>
+    mutate(async () => {
+      const response = await identity.apiFetch(
+        `/api/v1/organizations/companies/${companyId}/venues/${venueId}/schedule/attendance/${intervalId}`,
+        {
+          method: "PUT",
+          credentials: "include",
+          headers: { ...options().headers, "content-type": "application/json" },
+          body: JSON.stringify({ arrivalTime, departureTime }),
+        },
+      );
+      return { status: response.status, data: await response.json() };
+    });
   const deleteTemplate = (id: string) =>
     mutate(() =>
       schedulesControllerDeleteTemplate(companyId, venueId, id, options(), identity.apiFetch),
@@ -271,6 +299,7 @@ export function useSchedule(
     extend,
     saveTemplate,
     saveShiftSettings,
+    correctAttendance,
     deleteTemplate,
     exportSchedule,
   };

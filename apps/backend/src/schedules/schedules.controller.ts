@@ -22,6 +22,7 @@ import {
 } from "@nestjs/swagger";
 import { CurrentUser, SessionGuard, type AuthenticatedUser } from "@indiebar/backend-identity";
 import {
+  AttendanceService,
   SchedulesService,
   ScheduleExportService,
   type ScheduleValue,
@@ -48,6 +49,11 @@ import {
   ScheduleTemplateDto,
   ScheduleShiftSettingsDto,
   ScheduleShiftSettingDto,
+  AttendanceStartDto,
+  AttendanceCorrectionDto,
+  AttendanceIntervalDto,
+  AttendanceStateDto,
+  AttendanceStartResponseDto,
 } from "./schedules.dto.js";
 
 @ApiTags("schedules")
@@ -59,7 +65,77 @@ export class SchedulesController {
   constructor(
     private readonly schedules: SchedulesService,
     private readonly scheduleExport: ScheduleExportService,
+    private readonly attendance: AttendanceService,
   ) {}
+
+  @Get("attendance/me")
+  @RequireWorkspaceMembership()
+  @ApiOperation({ summary: "Получить своё состояние фактической смены" })
+  @ApiOkResponse({ type: AttendanceStateDto })
+  getMyAttendance(
+    @CurrentUser() user: AuthenticatedUser,
+    @CurrentWorkspace() workspace: WorkspaceSummary,
+  ) {
+    if (workspace.role === "bar_manager" || workspace.role === "chef_bartender")
+      throw new ForbiddenException("Отметка смены недоступна");
+    return this.attendance.current({
+      userId: user.id,
+      companyId: workspace.company.id,
+      venueId: workspace.venue.id,
+    });
+  }
+
+  @Post("attendance/start")
+  @RequireWorkspaceMembership()
+  @ApiOperation({ summary: "Зафиксировать начало фактической смены" })
+  @ApiOkResponse({ type: AttendanceStartResponseDto })
+  startAttendance(
+    @CurrentUser() user: AuthenticatedUser,
+    @CurrentWorkspace() workspace: WorkspaceSummary,
+    @Body() body: AttendanceStartDto,
+  ) {
+    if (workspace.role === "bar_manager" || workspace.role === "chef_bartender")
+      throw new ForbiddenException("Отметка смены недоступна");
+    return this.attendance.start(
+      { userId: user.id, companyId: workspace.company.id, venueId: workspace.venue.id },
+      body.confirmSameDayRestart ?? false,
+    );
+  }
+
+  @Post("attendance/finish")
+  @RequireWorkspaceMembership()
+  @ApiOperation({ summary: "Зафиксировать окончание фактической смены" })
+  @ApiOkResponse({ type: AttendanceIntervalDto })
+  finishAttendance(
+    @CurrentUser() user: AuthenticatedUser,
+    @CurrentWorkspace() workspace: WorkspaceSummary,
+  ) {
+    if (workspace.role === "bar_manager" || workspace.role === "chef_bartender")
+      throw new ForbiddenException("Отметка смены недоступна");
+    return this.attendance.finish({
+      userId: user.id,
+      companyId: workspace.company.id,
+      venueId: workspace.venue.id,
+    });
+  }
+
+  @Put("attendance/:intervalId")
+  @RequirePermissions("manage_schedule")
+  @ApiOperation({ summary: "Исправить фактическое время смены" })
+  @ApiOkResponse({ type: AttendanceIntervalDto })
+  correctAttendance(
+    @CurrentUser() user: AuthenticatedUser,
+    @CurrentWorkspace() workspace: WorkspaceSummary,
+    @Param("intervalId", new ParseUUIDPipe()) intervalId: string,
+    @Body() body: AttendanceCorrectionDto,
+  ) {
+    return this.attendance.correct(
+      { userId: user.id, companyId: workspace.company.id, venueId: workspace.venue.id },
+      intervalId,
+      body.arrivalTime,
+      body.departureTime ?? null,
+    );
+  }
 
   @Get()
   @RequireWorkspaceMembership()

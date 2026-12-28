@@ -82,6 +82,21 @@ model ScheduleDay {
   @@map("schedule_days")
 }
 
+model AttendanceInterval {
+  id                String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  venueMembershipId String          @db.Uuid
+  workDate          DateTime        @db.Date
+  startedAt         DateTime        @db.Timestamptz(6)
+  endedAt           DateTime?       @db.Timestamptz(6)
+  createdAt         DateTime        @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime        @updatedAt @db.Timestamptz(6)
+  membership        VenueMembership @relation(fields: [venueMembershipId], references: [id], onDelete: Cascade, map: "attendance_intervals_membership_fkey")
+
+  @@index([venueMembershipId, workDate], map: "attendance_intervals_membership_date_idx")
+  @@index([venueMembershipId, startedAt(sort: Desc)], map: "attendance_intervals_membership_started_idx")
+  @@map("attendance_intervals")
+}
+
 model VenueScheduleShiftSetting {
   id                   String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   venueId              String            @db.Uuid

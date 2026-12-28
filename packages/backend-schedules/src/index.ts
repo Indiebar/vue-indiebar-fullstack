@@ -1,6 +1,7 @@
 export { SchedulesModule } from "./schedules.module.js";
 export { SchedulesService } from "./schedules.service.js";
 export { ScheduleExportService } from "./schedule-export.service.js";
+export { AttendanceService } from "./attendance.service.js";
 export type {
   ScheduleValue,
   ScheduleCellInput,

@@ -228,6 +228,7 @@ model VenueMembership {
   temporaryResponsibility       TemporaryResponsibility?
   rolePeriods                   VenueRolePeriod[]
   scheduleDays                  ScheduleDay[]
+  attendanceIntervals           AttendanceInterval[]
   scheduleAssignment            ScheduleAssignment?
   scheduleSnapshots             ScheduleMemberSnapshot[]
 

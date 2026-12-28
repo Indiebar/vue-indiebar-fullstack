@@ -108,7 +108,7 @@ function selectOption(event: { value: WorkspaceSearchItem }): void {
 function categoryLabel(type: string): string {
   const labels: Record<string, string> = {
     COCKTAIL: "Коктейль",
-    PREPARATION: "Заготовка",
+    PREPARATION: "Полуфабрикат",
     GARNISH: "Гарнир",
   };
   return labels[type] ?? "Продукция";

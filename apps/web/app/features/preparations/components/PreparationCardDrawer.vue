@@ -15,7 +15,7 @@
             titleClass,
             'w-full min-w-0 flex-1 truncate whitespace-nowrap leading-none sm:w-auto',
           ]"
-          >{{ preparation?.name ?? "Карточка заготовки" }}</span
+          >{{ preparation?.name ?? "Карточка полуфабриката" }}</span
         >
         <div class="flex max-w-full flex-wrap items-center gap-2 sm:contents">
           <AppTag v-if="preparation" :value="preparation.categoryName" severity="secondary" />
@@ -28,7 +28,7 @@
       </div>
     </template>
     <AppMessage v-if="preparationQuery.isError.value" severity="error" :closable="false"
-      >Заготовка не найдена или недоступна в этом заведении.</AppMessage
+      >Полуфабрикат не найден или недоступен в этом заведении.</AppMessage
     >
     <LoadingIndicator v-else-if="preparationQuery.isLoading.value" />
     <article v-else-if="preparation" class="flex min-h-0 flex-1 flex-col gap-3">

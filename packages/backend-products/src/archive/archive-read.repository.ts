@@ -18,22 +18,46 @@ const archiveProductInclude = {
   cocktail: { include: { glass: true, ice: true, preparationMethod: true } },
 } satisfies Prisma.ProductInclude;
 
+const archiveListSelect = {
+  id: true,
+  type: true,
+  name: true,
+  updatedAt: true,
+  preparation: { select: { category: { select: { name: true } } } },
+  cocktailCategories: {
+    orderBy: { referenceValue: { label: "asc" } },
+    select: { referenceValue: { select: { label: true } } },
+  },
+} satisfies Prisma.ProductSelect;
+
 @Injectable()
 export class ArchiveReadRepository {
   constructor(@Inject(DATABASE_CLIENT) readonly database: PrismaClient) {}
 
   list(venueId: string, query?: string, type?: ProductType) {
-    return this.database.product.findMany({
-      where: {
-        venueId,
-        status: "ARCHIVED",
-        type: { in: ["COCKTAIL", "PREPARATION", "GARNISH"] },
-        ...(type ? { type } : {}),
-        ...(query ? { name: { contains: query, mode: "insensitive" } } : {}),
-      },
-      orderBy: [{ nameNormalized: "asc" }, { id: "asc" }],
-      select: { id: true, type: true, name: true, updatedAt: true },
-    });
+    return this.database.product
+      .findMany({
+        where: {
+          venueId,
+          status: "ARCHIVED",
+          type: { in: ["COCKTAIL", "PREPARATION", "GARNISH"] },
+          ...(type ? { type } : {}),
+          ...(query ? { name: { contains: query, mode: "insensitive" } } : {}),
+        },
+        orderBy: [{ nameNormalized: "asc" }, { id: "asc" }],
+        select: archiveListSelect,
+      })
+      .then((products) =>
+        products.map(({ preparation, cocktailCategories, ...product }) => ({
+          ...product,
+          categoryNames:
+            product.type === "COCKTAIL"
+              ? cocktailCategories.map(({ referenceValue }) => referenceValue.label)
+              : preparation
+                ? [preparation.category.name]
+                : [],
+        })),
+      );
   }
 
   async graph(database: ArchiveDatabase, venueId: string) {

@@ -308,7 +308,7 @@ const archiveProductType = computed(
     ({
       INGREDIENT: "ингредиент",
       COCKTAIL: "коктейль",
-      PREPARATION: "заготовку",
+      PREPARATION: "полуфабрикат",
       GARNISH: "гарнир",
     })[plan.value?.root.type ?? "GARNISH"],
 );
@@ -356,7 +356,7 @@ const replacementSuggestions = computed(() => {
 });
 const usageTypePrepositions = {
   INGREDIENT: "ингредиентах",
-  PREPARATION: "заготовках",
+  PREPARATION: "полуфабрикатах",
   GARNISH: "гарнирах",
   COCKTAIL: "коктейлях",
 };
@@ -504,7 +504,7 @@ function selectMode(nextMode: "REPLACE" | "ARCHIVE_CHAIN"): void {
 function confirmationPlaceholder(type: ProductArchivePlan["root"]["type"]): string {
   const names = {
     INGREDIENT: "ингредиента",
-    PREPARATION: "заготовки",
+    PREPARATION: "полуфабриката",
     GARNISH: "гарнира",
     COCKTAIL: "коктейля",
   };

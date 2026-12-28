@@ -273,7 +273,7 @@ export class ProductsService {
       context.venueId,
       categoryCode,
     );
-    if (!category) throw new BadRequestException("Выберите доступную категорию заготовки");
+    if (!category) throw new BadRequestException("Выберите доступную категорию полуфабриката");
     return this.createComposite(context, "PREPARATION", input, { categoryCode });
   }
 
@@ -526,7 +526,7 @@ export class ProductsService {
     await this.assertPermission(context, "manage_products");
     const name = input.name.trim().replace(/\s+/gu, " ");
     if (!normalizeReferenceCode(name)) {
-      throw new BadRequestException("Укажите название категории заготовки");
+      throw new BadRequestException("Укажите название категории полуфабриката");
     }
     const existing = await this.repository.findPreparationCategoryByName(
       this.database(),

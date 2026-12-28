@@ -401,7 +401,7 @@ const commonReplacementOptions = computed(() => {
 });
 const usageTypePrepositions = {
   INGREDIENT: "ингредиентах",
-  PREPARATION: "заготовках",
+  PREPARATION: "полуфабрикатах",
   GARNISH: "гарнирах",
   COCKTAIL: "коктейлях",
 };
@@ -414,13 +414,13 @@ const usageTypeSummary = computed(() => {
 });
 const permanentDeleteMessages = {
   INGREDIENT: "Ингредиент",
-  PREPARATION: "Заготовка",
+  PREPARATION: "Полуфабрикат",
   GARNISH: "Гарнир",
   COCKTAIL: "Коктейль",
 };
 const permanentDeleteMessageEndings = {
   INGREDIENT: "будет удалён без возможности восстановления.",
-  PREPARATION: "будет удалена без возможности восстановления.",
+  PREPARATION: "будет удалён без возможности восстановления.",
   GARNISH: "будет удалён без возможности восстановления.",
   COCKTAIL: "будет удалён без возможности восстановления.",
 };
@@ -519,7 +519,7 @@ function handleUsageLinkClick(
 function confirmationPlaceholder(type: keyof typeof productTypeLabels): string {
   const names = {
     INGREDIENT: "ингредиента",
-    PREPARATION: "заготовки",
+    PREPARATION: "полуфабриката",
     GARNISH: "гарнира",
     COCKTAIL: "коктейля",
   };

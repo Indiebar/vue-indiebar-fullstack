@@ -19,8 +19,8 @@
           processMode
             ? "Технологическая карта"
             : mode === "edit"
-              ? "Редактировать заготовку"
-              : "Создать заготовку"
+              ? "Редактировать полуфабрикат"
+              : "Создать полуфабрикат"
         }}
       </span>
     </template>
@@ -563,7 +563,7 @@ const submit = handleSubmit(async (values) => {
     };
     if (props.mode === "edit") {
       if (!props.preparation) {
-        saveError.value = "Не удалось загрузить заготовку для редактирования.";
+        saveError.value = "Не удалось загрузить полуфабрикат для редактирования.";
         return;
       }
       const result = await updatePreparation(props.preparation.id, input);
@@ -617,8 +617,8 @@ function preparationSaveError(error: unknown, editing: boolean): string {
   }
   if (error instanceof Error && error.message) return error.message;
   return editing
-    ? "Не удалось сохранить заготовку. Попробуйте ещё раз."
-    : "Не удалось создать заготовку. Попробуйте ещё раз.";
+    ? "Не удалось сохранить полуфабрикат. Попробуйте ещё раз."
+    : "Не удалось создать полуфабрикат. Попробуйте ещё раз.";
 }
 function clearImpact(): void {
   impact.value = null;
@@ -705,7 +705,7 @@ const schema = z
   .object({
     categoryCode: z.string().min(1, "Выберите категорию."),
     workflowStatus: z.enum(["ACTIVE", "IN_DEVELOPMENT"]),
-    name: z.string().trim().min(1, "Укажите название заготовки.").max(160),
+    name: z.string().trim().min(1, "Укажите название полуфабриката.").max(160),
     technology: z.string().trim().min(1, "Опишите технологию приготовления.").max(10000),
     comment: z.string().max(2000),
     outputAmount: z.string(),
@@ -713,7 +713,7 @@ const schema = z
     components: z
       .array(
         z.object({
-          productId: z.string().uuid("Выберите ингредиент или заготовку."),
+          productId: z.string().uuid("Выберите ингредиент или полуфабрикат."),
           unitId: z.string().uuid("Выберите единицу измерения."),
           amount: z
             .number({ error: "Укажите количество компонента." })

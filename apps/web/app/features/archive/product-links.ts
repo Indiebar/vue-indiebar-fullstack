@@ -1,6 +1,6 @@
 export const productTypeLabels = {
   INGREDIENT: "Ингредиент",
-  PREPARATION: "Заготовка",
+  PREPARATION: "Полуфабрикат",
   GARNISH: "Гарнир",
   COCKTAIL: "Коктейль",
 };

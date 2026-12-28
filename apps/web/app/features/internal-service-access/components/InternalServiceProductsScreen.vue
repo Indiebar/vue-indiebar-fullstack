@@ -87,10 +87,10 @@
         </Card>
 
         <Card>
-          <template #title>Заготовки</template>
+          <template #title>Полуфабрикаты</template>
           <template #content>
             <Button
-              label="Создать заготовку"
+              label="Создать полуфабрикат"
               size="small"
               class="mb-3"
               @click="openForm('preparation', 'create')"

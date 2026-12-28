@@ -55,7 +55,7 @@ export class PreparationUpdateService {
           context.venueId,
           preparationId,
         );
-        if (!current?.preparation) throw new NotFoundException("Заготовка не найдена");
+        if (!current?.preparation) throw new NotFoundException("Полуфабрикат не найден");
         if (!input.processCard)
           await assertStationOutput(transaction, preparationId, normalized.output);
 
@@ -64,7 +64,7 @@ export class PreparationUpdateService {
           context.venueId,
           normalized.categoryCode,
         );
-        if (!category) throw new BadRequestException("Выберите доступную категорию заготовки");
+        if (!category) throw new BadRequestException("Выберите доступную категорию полуфабриката");
 
         const componentIds = [...new Set(normalized.components.map((item) => item.productId))];
         const auditComponentIds = [
@@ -233,7 +233,7 @@ export class PreparationUpdateService {
       });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-        throw new ConflictException("Заготовка с таким названием уже существует");
+        throw new ConflictException("Полуфабрикат с таким названием уже существует");
       }
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003") {
         throw new ConflictException("Связанные данные изменились. Обновите страницу");
@@ -295,7 +295,7 @@ function preparationAuditDiff(
 function normalizeInput(input: PreparationInput) {
   const name = input.name.trim().replace(/\s+/gu, " ");
   const nameNormalized = normalizeProductName(name);
-  if (!nameNormalized) throw new BadRequestException("Укажите название заготовки");
+  if (!nameNormalized) throw new BadRequestException("Укажите название полуфабриката");
   return {
     name,
     nameNormalized,

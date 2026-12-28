@@ -364,7 +364,7 @@ export class ProductsController {
 
   @Get("preparations")
   @RequireWorkspaceMembership()
-  @ApiOperation({ summary: "Получить активные заготовки текущего заведения" })
+  @ApiOperation({ summary: "Получить активные полуфабрикаты текущего заведения" })
   @ApiOkResponse({ type: PreparationListResponseDto })
   listPreparations(
     @CurrentUser() user: AuthenticatedUser,
@@ -385,7 +385,7 @@ export class ProductsController {
 
   @Get("preparations/:preparationId")
   @RequireWorkspaceMembership()
-  @ApiOperation({ summary: "Получить доступную технологическую карту заготовки" })
+  @ApiOperation({ summary: "Получить доступную технологическую карту полуфабриката" })
   @ApiParam({ name: "preparationId", format: "uuid" })
   @ApiOkResponse({ type: PreparationCardResponseDto })
   getPreparation(
@@ -399,7 +399,7 @@ export class ProductsController {
 
   @Patch("preparations/:preparationId")
   @RequirePermissions("manage_products")
-  @ApiOperation({ summary: "Изменить заготовку с проверкой влияния на связанную продукцию" })
+  @ApiOperation({ summary: "Изменить полуфабрикат с проверкой влияния на связанную продукцию" })
   @ApiParam({ name: "preparationId", format: "uuid" })
   @ApiOkResponse({ type: ProductCreatedDto })
   @ApiBadRequestResponse({ description: "Недопустимая категория, состав или количество" })
@@ -543,10 +543,10 @@ export class ProductsController {
 
   @Post("preparations")
   @RequirePermissions("manage_products")
-  @ApiOperation({ summary: "Создать заготовку с технологией и составом" })
+  @ApiOperation({ summary: "Создать полуфабрикат с технологией и составом" })
   @ApiCreatedResponse({ type: ProductCreatedDto })
   @ApiBadRequestResponse({ description: "Недопустимая категория, состав или количество" })
-  @ApiConflictResponse({ description: "Название занято или состав создаёт цикл заготовок" })
+  @ApiConflictResponse({ description: "Название занято или состав создаёт цикл полуфабрикатов" })
   createPreparation(
     @CurrentUser() user: AuthenticatedUser,
     @Param("companyId") companyId: string,
@@ -675,7 +675,7 @@ export class ProductsController {
 
   @Post("preparation-categories")
   @RequirePermissions("manage_products")
-  @ApiOperation({ summary: "Добавить локальную категорию заготовки" })
+  @ApiOperation({ summary: "Добавить локальную категорию полуфабриката" })
   @ApiCreatedResponse({ type: PreparationCategoryResponseDto })
   @ApiBadRequestResponse({ description: "Название категории некорректно" })
   @ApiConflictResponse({ description: "Такая категория уже доступна этому заведению" })

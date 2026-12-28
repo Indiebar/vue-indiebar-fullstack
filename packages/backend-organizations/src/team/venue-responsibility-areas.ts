@@ -2,7 +2,7 @@ import type { Prisma } from "@indiebar/database";
 
 export const DEFAULT_VENUE_RESPONSIBILITY_AREAS = [
   "Оборудование",
-  "Заготовки",
+  "Полуфабрикаты",
   "Поставки и склад",
   "Инвентаризация",
   "Чистота и санитария",

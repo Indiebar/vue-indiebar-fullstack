@@ -12,4 +12,5 @@ export interface ArchiveListItemDto {
   type: ArchiveListItemDtoType;
   name: string;
   updatedAt: string;
+  categoryNames: string[];
 }

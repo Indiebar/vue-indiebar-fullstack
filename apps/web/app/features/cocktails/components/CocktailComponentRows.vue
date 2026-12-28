@@ -41,7 +41,7 @@
               label="Ингредиент"
               :invalid="errors?.[index]?.ingredient ?? false"
               :input-id="`cocktail-component-${row.key}-ingredient`"
-              placeholder="Найти ингредиент или заготовку"
+              placeholder="Найти ингредиент или полуфабрикат"
               @update:model-value="selectProduct(index, $event)"
               @hide="activeLocalIngredientRow = null"
             >

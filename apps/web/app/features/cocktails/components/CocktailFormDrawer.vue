@@ -858,7 +858,7 @@ const cocktailOutputAmountError =
   "Фактический выход должен быть от 0,001 до 999 999 999,999 и содержать не более трёх знаков после запятой.";
 
 const cocktailComponentSchema = z.object({
-  productId: z.string().uuid("Выберите ингредиент или заготовку."),
+  productId: z.string().uuid("Выберите ингредиент или полуфабрикат."),
   unitId: z.string().uuid("Выберите единицу измерения."),
   amount: z
     .string()

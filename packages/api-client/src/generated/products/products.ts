@@ -1931,7 +1931,7 @@ export const getProductsControllerListPreparationsUrl = (companyId: string,
 }
 
 /**
- * @summary Получить активные заготовки текущего заведения
+ * @summary Получить активные полуфабрикаты текущего заведения
  */
 export const productsControllerListPreparations = async (companyId: string,
     venueId: string,
@@ -1991,7 +1991,7 @@ export type ProductsControllerListPreparationsQueryError = void
 
 
 /**
- * @summary Получить активные заготовки текущего заведения
+ * @summary Получить активные полуфабрикаты текущего заведения
  */
 
 export function useProductsControllerListPreparations<TData = Awaited<ReturnType<typeof productsControllerListPreparations>>, TError = void>(
@@ -2054,7 +2054,7 @@ export const getProductsControllerCreatePreparationUrl = (companyId: string,
 }
 
 /**
- * @summary Создать заготовку с технологией и составом
+ * @summary Создать полуфабрикат с технологией и составом
  */
 export const productsControllerCreatePreparation = async (companyId: string,
     venueId: string,
@@ -2129,7 +2129,7 @@ const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = opt
     export type ProductsControllerCreatePreparationMutationVariables = {companyId: string;venueId: string;data: CreatePreparationDto}
 
     /**
- * @summary Создать заготовку с технологией и составом
+ * @summary Создать полуфабрикат с технологией и составом
  */
 export const useProductsControllerCreatePreparation = <TError = void,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productsControllerCreatePreparation>>, TError,ProductsControllerCreatePreparationMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
@@ -2171,7 +2171,7 @@ export const getProductsControllerGetPreparationUrl = (companyId: string,
 }
 
 /**
- * @summary Получить доступную технологическую карту заготовки
+ * @summary Получить доступную технологическую карту полуфабриката
  */
 export const productsControllerGetPreparation = async (companyId: string,
     venueId: string,
@@ -2231,7 +2231,7 @@ export type ProductsControllerGetPreparationQueryError = void
 
 
 /**
- * @summary Получить доступную технологическую карту заготовки
+ * @summary Получить доступную технологическую карту полуфабриката
  */
 
 export function useProductsControllerGetPreparation<TData = Awaited<ReturnType<typeof productsControllerGetPreparation>>, TError = void>(
@@ -2300,7 +2300,7 @@ export const getProductsControllerUpdatePreparationUrl = (companyId: string,
 }
 
 /**
- * @summary Изменить заготовку с проверкой влияния на связанную продукцию
+ * @summary Изменить полуфабрикат с проверкой влияния на связанную продукцию
  */
 export const productsControllerUpdatePreparation = async (companyId: string,
     venueId: string,
@@ -2376,7 +2376,7 @@ const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = opt
     export type ProductsControllerUpdatePreparationMutationVariables = {companyId: string;venueId: string;preparationId: string;data: UpdatePreparationDto}
 
     /**
- * @summary Изменить заготовку с проверкой влияния на связанную продукцию
+ * @summary Изменить полуфабрикат с проверкой влияния на связанную продукцию
  */
 export const useProductsControllerUpdatePreparation = <TError = void | PreparationImpactResponseDto,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productsControllerUpdatePreparation>>, TError,ProductsControllerUpdatePreparationMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
@@ -4239,7 +4239,7 @@ export const getProductsControllerCreatePreparationCategoryUrl = (companyId: str
 }
 
 /**
- * @summary Добавить локальную категорию заготовки
+ * @summary Добавить локальную категорию полуфабриката
  */
 export const productsControllerCreatePreparationCategory = async (companyId: string,
     venueId: string,
@@ -4314,7 +4314,7 @@ const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = opt
     export type ProductsControllerCreatePreparationCategoryMutationVariables = {companyId: string;venueId: string;data: CreateLocalPreparationCategoryDto}
 
     /**
- * @summary Добавить локальную категорию заготовки
+ * @summary Добавить локальную категорию полуфабриката
  */
 export const useProductsControllerCreatePreparationCategory = <TError = void,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof productsControllerCreatePreparationCategory>>, TError,ProductsControllerCreatePreparationCategoryMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}

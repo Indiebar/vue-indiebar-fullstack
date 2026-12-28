@@ -540,7 +540,9 @@ function slug(value: string): string {
 }
 
 function productTypeLabel(value: string): string {
-  return { COCKTAIL: "Коктейль", PREPARATION: "Заготовка", GARNISH: "Гарнир" }[value] ?? "Техкарта";
+  return (
+    { COCKTAIL: "Коктейль", PREPARATION: "Полуфабрикат", GARNISH: "Гарнир" }[value] ?? "Техкарта"
+  );
 }
 
 function productStatusLabel(product: ProductRecord): string {

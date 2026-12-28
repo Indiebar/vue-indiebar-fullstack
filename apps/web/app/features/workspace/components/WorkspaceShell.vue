@@ -273,7 +273,7 @@ const menuItems = computed<MenuItem[]>(() => {
     label: "Каталог",
     items: [
       linkItem("Коктейли", paths.value.cocktails, isPathActive(paths.value.cocktails)),
-      linkItem("Заготовки", paths.value.preparations, isPathActive(paths.value.preparations)),
+      linkItem("Полуфабрикаты", paths.value.preparations, isPathActive(paths.value.preparations)),
       linkItem("Гарниры", paths.value.garnishes, isPathActive(paths.value.garnishes)),
       linkItem("Ингредиенты", paths.value.ingredients, isPathActive(paths.value.ingredients)),
     ],

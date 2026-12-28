@@ -42,6 +42,8 @@ export class ArchiveProductSummaryDto {
 export class ArchiveListItemDto extends ArchiveProductSummaryDto {
   @ApiProperty({ format: "date-time" })
   updatedAt!: string;
+  @ApiProperty({ type: String, isArray: true })
+  categoryNames!: string[];
 }
 
 export class ArchiveComponentDto {
@@ -76,7 +78,9 @@ export class ArchiveOutputDto {
   @ApiProperty() unit!: string;
 }
 
-export class ArchiveCardDto extends ArchiveListItemDto {
+export class ArchiveCardDto extends ArchiveProductSummaryDto {
+  @ApiProperty({ format: "date-time" })
+  updatedAt!: string;
   @ApiProperty({ enum: ["ARCHIVED"] }) status!: "ARCHIVED";
   @ApiProperty({ type: String, nullable: true }) technology!: string | null;
   @ApiProperty({ type: String, nullable: true }) comment!: string | null;

@@ -12,10 +12,10 @@
   >
     <template #page-title>
       <div class="flex w-full min-w-0 items-center justify-between gap-2">
-        <h1 class="text-xl font-semibold tracking-tight">Заготовки</h1>
+        <h1 class="text-xl font-semibold tracking-tight">Полуфабрикаты</h1>
         <div v-if="canManage" class="lg:hidden">
           <Button
-            label="Создать заготовку"
+            label="Создать полуфабрикат"
             size="small"
             class="shrink-0 whitespace-nowrap"
             @click="drawerVisible = true"
@@ -34,7 +34,7 @@
               v-model="searchText"
               size="small"
               class="w-full"
-              aria-label="Поиск заготовок по названию" /></IconField
+              aria-label="Поиск полуфабрикатов по названию" /></IconField
           ><label for="preparation-search" class="text-xs">Поиск по названию</label></FloatLabel
         >
         <FloatLabel variant="on" class="min-w-0"
@@ -48,7 +48,7 @@
             class="w-full"
             show-clear
             fluid
-            aria-label="Фильтр по категориям заготовок"
+            aria-label="Фильтр по категориям полуфабрикатов"
           /><label for="preparation-category" class="text-xs">Категория</label></FloatLabel
         >
         <FloatLabel variant="on" class="min-w-0">
@@ -62,14 +62,14 @@
             class="w-full"
             show-clear
             fluid
-            aria-label="Фильтр по статусу заготовок"
+            aria-label="Фильтр по статусу полуфабрикатов"
             @update:model-value="setWorkflowStatus"
           />
           <label for="preparation-workflow-status-filter" class="text-xs">Статус</label>
         </FloatLabel>
         <div v-if="canManage" class="hidden lg:block">
           <Button
-            label="Создать заготовку"
+            label="Создать полуфабрикат"
             size="small"
             class="whitespace-nowrap"
             @click="drawerVisible = true"
@@ -77,7 +77,7 @@
         </div>
       </div>
       <AppMessage v-if="listQuery.isError.value" severity="error" :closable="false" class="mt-5"
-        >Не удалось загрузить заготовки. Попробуйте обновить страницу.</AppMessage
+        >Не удалось загрузить полуфабрикаты. Попробуйте обновить страницу.</AppMessage
       >
       <div v-else-if="listQuery.isLoading.value" class="mt-5"><LoadingIndicator screen /></div>
       <div v-else-if="preparations.length" class="mt-5 min-w-0">
@@ -146,7 +146,7 @@
                     size="small"
                     severity="secondary"
                     variant="text"
-                    aria-label="Редактировать заготовку"
+                    aria-label="Редактировать полуфабрикат"
                     @click="openPreparationForEdit(data.id)"
                   /><ArchiveActionButton
                     :company-id="companyId"
@@ -191,8 +191,8 @@
         <p class="text-xs text-color-secondary">
           {{
             hasFilters
-              ? "По заданным условиям заготовки не найдены."
-              : "Список заготовок пуст. Вы можете их создать."
+              ? "По заданным условиям полуфабрикаты не найдены."
+              : "Список полуфабрикатов пуст. Вы можете их создать."
           }}
         </p>
       </div>

@@ -85,6 +85,21 @@
                 />
               </template>
             </Column>
+            <Column
+              header=""
+              header-class="catalog-list-spacer-column !p-0"
+              body-class="catalog-list-spacer-column !p-0"
+            />
+            <Column
+              field="categoryNames"
+              header="Категория"
+              style="width: 1%; white-space: nowrap"
+              header-class="px-2"
+              body-class="px-2"
+              :pt="archiveColumnPt"
+            >
+              <template #body="{ data }">{{ data.categoryNames.join(", ") || "—" }}</template>
+            </Column>
           </DataTable>
         </div>
         <Paginator
@@ -271,6 +286,20 @@ async function handleProductRestored(): Promise<void> {
 </script>
 
 <style scoped>
+:deep(.product-list-table .catalog-list-spacer-column) {
+  width: 10px;
+  min-width: 10px;
+  max-width: 10px;
+}
+
+@media (min-width: 48rem) {
+  :deep(.product-list-table .catalog-list-spacer-column) {
+    width: 30px;
+    min-width: 30px;
+    max-width: 30px;
+  }
+}
+
 :deep(.product-list-table .p-datatable-tbody > tr:last-child > td) {
   border-block-end-width: 0;
 }

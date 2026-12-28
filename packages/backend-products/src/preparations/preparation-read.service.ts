@@ -41,7 +41,7 @@ export class PreparationReadService {
   async getById(context: CreateProductContext, preparationId: string) {
     await this.assertViewAccess(context);
     const preparation = await this.repository.getById(context.venueId, preparationId);
-    if (!preparation) throw new NotFoundException("Заготовка не найдена");
+    if (!preparation) throw new NotFoundException("Полуфабрикат не найден");
     return preparation;
   }
 

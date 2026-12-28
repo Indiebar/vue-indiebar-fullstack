@@ -476,7 +476,7 @@ function productDescriptor(value: string | null): { name: string; feminine: bool
   const descriptors: Record<string, { name: string; feminine: boolean }> = {
     INGREDIENT: { name: "ингредиент", feminine: false },
     COCKTAIL: { name: "коктейль", feminine: false },
-    PREPARATION: { name: "заготовка", feminine: true },
+    PREPARATION: { name: "полуфабрикат", feminine: false },
     GARNISH: { name: "гарнир", feminine: false },
   };
   return value

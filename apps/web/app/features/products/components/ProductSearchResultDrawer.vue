@@ -120,7 +120,7 @@ const product = computed(() => detailQuery.data.value ?? null);
 function typeLabel(type: string): string {
   const labels: Record<string, string> = {
     COCKTAIL: "Коктейль",
-    PREPARATION: "Заготовка",
+    PREPARATION: "Полуфабрикат",
     GARNISH: "Гарнир",
   };
   return labels[type] ?? "Продукция";

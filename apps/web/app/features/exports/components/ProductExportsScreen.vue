@@ -57,10 +57,14 @@
           </FloatLabel>
         </div>
         <Button
-          label="Выгрузить"
+          :label="
+            selectedProductIds.length
+              ? `Выгрузить выбранное (${selectedProductIds.length})`
+              : 'Выгрузить'
+          "
           size="small"
           class="w-full md:w-auto md:flex-none"
-          :disabled="!filteredProducts.length || isExportPending"
+          :disabled="!exportProducts.length || isExportPending"
           :loading="creating"
           @click="createBatch"
         />
@@ -80,64 +84,94 @@
       <div v-else-if="productsQuery.isLoading.value" class="mt-5">
         <LoadingIndicator screen />
       </div>
-      <template v-else-if="filteredProducts.length">
-        <div class="mt-5 min-w-0 overflow-x-auto">
-          <DataTable
-            :value="pageItems"
-            data-key="id"
+      <template v-else>
+        <div
+          v-if="selectedProductIds.length"
+          class="mt-3 flex items-center justify-between gap-2"
+          aria-live="polite"
+        >
+          <span class="text-xs text-color-secondary">Выбрано: {{ selectedProductIds.length }}</span>
+          <Button
+            label="Очистить выбор"
+            severity="secondary"
+            variant="text"
             size="small"
-            scrollable
-            row-hover
-            class="catalog-list-table product-list-table w-full text-sm"
-            :pt="exportTablePt"
-          >
-            <Column
-              field="name"
-              header="Название"
-              header-class="whitespace-nowrap"
-              body-class="whitespace-nowrap"
-            >
-              <template #body="{ data }">
-                <span class="font-medium whitespace-nowrap">{{ data.name }}</span>
-              </template>
-            </Column>
-            <Column field="type" header="Категория" style="width: 1%; white-space: nowrap">
-              <template #body="{ data }">
-                <AppTag :value="productTypeLabel(data.type)" severity="secondary" />
-              </template>
-            </Column>
-            <Column
-              header=""
-              header-class="catalog-list-spacer-column !p-0"
-              body-class="catalog-list-spacer-column !p-0"
-            />
-            <Column field="status" header="Статус" style="width: 1%; white-space: nowrap">
-              <template #body="{ data }">
-                <AppTag :value="productStatusLabel(data)" :severity="productStatusSeverity(data)" />
-              </template>
-            </Column>
-          </DataTable>
+            @click="clearProductSelection"
+          />
         </div>
-        <Paginator
-          v-if="filteredProducts.length > pageSize"
-          :template="responsivePaginatorTemplate"
-          :current-page-report-template="paginatorCurrentPageReportTemplate"
-          :first="first"
-          :rows="pageSize"
-          :total-records="filteredProducts.length"
-          :rows-per-page-options="pageSizeOptions"
-          :pt="paginatorPt"
-          class="mt-3"
-          @page="handlePageChange"
-        />
+        <template v-if="filteredProducts.length">
+          <div class="mt-5 min-w-0 overflow-x-auto">
+            <DataTable
+              :value="pageItems"
+              data-key="id"
+              size="small"
+              scrollable
+              row-hover
+              class="catalog-list-table product-list-table w-full text-sm"
+              :pt="exportTablePt"
+            >
+              <Column header="" style="width: 1%; white-space: nowrap">
+                <template #body="{ data }">
+                  <Checkbox
+                    :model-value="selectedProductIds.includes(data.id)"
+                    binary
+                    size="small"
+                    :aria-label="`Выбрать ${data.name}`"
+                    @update:model-value="toggleProductSelection(data.id, $event)"
+                  />
+                </template>
+              </Column>
+              <Column
+                field="name"
+                header="Название"
+                header-class="whitespace-nowrap"
+                body-class="whitespace-nowrap"
+              >
+                <template #body="{ data }">
+                  <span class="font-medium whitespace-nowrap">{{ data.name }}</span>
+                </template>
+              </Column>
+              <Column field="type" header="Категория" style="width: 1%; white-space: nowrap">
+                <template #body="{ data }">
+                  <AppTag :value="productTypeLabel(data.type)" severity="secondary" />
+                </template>
+              </Column>
+              <Column
+                header=""
+                header-class="catalog-list-spacer-column !p-0"
+                body-class="catalog-list-spacer-column !p-0"
+              />
+              <Column field="status" header="Статус" style="width: 1%; white-space: nowrap">
+                <template #body="{ data }">
+                  <AppTag
+                    :value="productStatusLabel(data)"
+                    :severity="productStatusSeverity(data)"
+                  />
+                </template>
+              </Column>
+            </DataTable>
+          </div>
+          <Paginator
+            v-if="filteredProducts.length > pageSize"
+            :template="responsivePaginatorTemplate"
+            :current-page-report-template="paginatorCurrentPageReportTemplate"
+            :first="first"
+            :rows="pageSize"
+            :total-records="filteredProducts.length"
+            :rows-per-page-options="pageSizeOptions"
+            :pt="paginatorPt"
+            class="mt-3"
+            @page="handlePageChange"
+          />
+        </template>
+        <p v-else class="mt-6 text-xs text-color-secondary">
+          {{
+            query || types.length || statuses.length
+              ? "По выбранным условиям ничего не найдено."
+              : "В заведении пока нет продукции для выгрузки."
+          }}
+        </p>
       </template>
-      <p v-else class="mt-6 text-xs text-color-secondary">
-        {{
-          query || types.length || statuses.length
-            ? "По выбранным условиям ничего не найдено."
-            : "В заведении пока нет продукции для выгрузки."
-        }}
-      </p>
     </template>
     <ProductExportProgressDialog
       :visible="exportDialogVisible"
@@ -190,6 +224,7 @@ const router = useRouter();
 const { pageSize, pageSizeOptions, setPageSize } = usePageSizePreference();
 const creating = ref(false);
 const downloading = ref(false);
+const selectedProductIds = ref<string[]>([]);
 const exportDialogVisible = ref(Boolean(props.exportId));
 const exportDialogError = ref("");
 const currentExportId = ref(props.exportId ?? "");
@@ -199,7 +234,7 @@ const venue = computed(() => props.venueId);
 const exports = useProductExports(company, venue, currentExportId);
 const typeOptions = [
   { label: "Коктейли", value: "COCKTAIL" },
-  { label: "Заготовки", value: "PREPARATION" },
+  { label: "Полуфабрикаты", value: "PREPARATION" },
   { label: "Гарниры", value: "GARNISH" },
 ] as const;
 const statusOptions = computed<{ label: string; value: ExportProductStatus }[]>(() => [
@@ -375,6 +410,10 @@ async function loadAllCatalogPages<T>(
 }
 
 const products = computed(() => productsQuery.data.value ?? []);
+const selectedProducts = computed(() => {
+  const selectedIds = new Set(selectedProductIds.value);
+  return products.value.filter((product) => selectedIds.has(product.id));
+});
 const filteredProducts = computed(() =>
   products.value.filter((product) => {
     const matchesQuery = product.name
@@ -384,6 +423,9 @@ const filteredProducts = computed(() =>
     const matchesStatus = !statuses.value.length || statuses.value.includes(productStatus(product));
     return matchesQuery && matchesType && matchesStatus;
   }),
+);
+const exportProducts = computed(() =>
+  selectedProducts.value.length ? selectedProducts.value : filteredProducts.value,
 );
 const totalPages = computed(() =>
   Math.max(1, Math.ceil(filteredProducts.value.length / pageSize.value)),
@@ -395,6 +437,16 @@ const currentPage = computed(() => {
 const first = computed(() => (currentPage.value - 1) * pageSize.value);
 const pageItems = computed(() =>
   filteredProducts.value.slice(first.value, first.value + pageSize.value),
+);
+watch(products, (items) => {
+  const availableIds = new Set(items.map((product) => product.id));
+  selectedProductIds.value = selectedProductIds.value.filter((id) => availableIds.has(id));
+});
+watch(
+  () => [props.companyId, props.venueId],
+  () => {
+    selectedProductIds.value = [];
+  },
 );
 const request = computed(() => {
   const data = exports.statusQuery.data.value;
@@ -429,6 +481,16 @@ function handlePageChange(event: { page: number; rows: number }): void {
   updateQuery({ page: String(event.page + 1) });
 }
 
+function toggleProductSelection(productId: string, selected: boolean | undefined): void {
+  selectedProductIds.value = selected
+    ? [...new Set([...selectedProductIds.value, productId])]
+    : selectedProductIds.value.filter((id) => id !== productId);
+}
+
+function clearProductSelection(): void {
+  selectedProductIds.value = [];
+}
+
 async function createBatch(): Promise<void> {
   exportDialogError.value = "";
   currentExportId.value = "";
@@ -436,10 +498,8 @@ async function createBatch(): Promise<void> {
   creating.value = true;
   try {
     currentExportId.value = await exports.createBatch({
-      productIds: filteredProducts.value.map((product) => product.id),
-      includeArchived: filteredProducts.value.some(
-        (product) => product.storageStatus === "ARCHIVED",
-      ),
+      productIds: exportProducts.value.map((product) => product.id),
+      includeArchived: exportProducts.value.some((product) => product.storageStatus === "ARCHIVED"),
     });
   } catch (error) {
     exportDialogError.value =
@@ -505,7 +565,7 @@ function productTypeLabel(productType: ProductType): string {
   return (
     {
       COCKTAIL: "Коктейли",
-      PREPARATION: "Заготовки",
+      PREPARATION: "Полуфабрикаты",
       GARNISH: "Гарниры",
       INGREDIENT: "Ингредиенты",
     }[productType] ?? "Техкарта"

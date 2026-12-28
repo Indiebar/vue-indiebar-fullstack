@@ -46,7 +46,7 @@
                 </template>
               </AutoComplete>
               <label for="cost-calculator-product" class="text-xs"
-                >Коктейль, заготовка или гарнир</label
+                >Коктейль, полуфабрикат или гарнир</label
               >
             </FloatLabel>
           </div>

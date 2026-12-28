@@ -41,7 +41,7 @@
               label="Ингредиент"
               :invalid="Boolean(errors?.[index]?.productId)"
               :input-id="`preparation-component-${row.key}-ingredient`"
-              placeholder="Найти ингредиент или заготовку"
+              placeholder="Найти ингредиент или полуфабрикат"
               @update:model-value="selectProduct(row.key, $event)"
               @hide="handleIngredientHide(row.key)"
             >

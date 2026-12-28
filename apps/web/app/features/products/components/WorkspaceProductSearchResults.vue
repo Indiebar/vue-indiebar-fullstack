@@ -158,7 +158,7 @@ watch(
 
 function categoryLabel(item: WorkspaceSearchItem): string {
   const labels: Record<string, string> = {
-    PREPARATION: "Заготовка",
+    PREPARATION: "Полуфабрикат",
     GARNISH: "Гарнир",
     COCKTAIL: "Коктейль",
   };

@@ -12,7 +12,7 @@
     @update:visible="emit('cancel')"
   >
     <p class="text-sm text-color-secondary">
-      Сохранение изменит заготовку, которая используется в других активных продуктах:
+      Сохранение изменит полуфабрикат, который используется в других активных продуктах:
     </p>
     <ul class="mt-4 max-h-72 list-disc space-y-2 overflow-y-auto pl-5 text-sm">
       <li v-for="product in products" :key="product.id" class="pl-1">
@@ -46,7 +46,7 @@ const emit = defineEmits<{ cancel: []; confirm: [] }>();
 function typeLabel(type: string): string {
   switch (type) {
     case "PREPARATION":
-      return "Заготовка";
+      return "Полуфабрикат";
     case "GARNISH":
       return "Гарнир";
     default:

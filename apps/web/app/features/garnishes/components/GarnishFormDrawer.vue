@@ -694,7 +694,7 @@ const schema = z
     components: z
       .array(
         z.object({
-          productId: z.string().uuid("Выберите ингредиент или заготовку."),
+          productId: z.string().uuid("Выберите ингредиент или полуфабрикат."),
           unitId: z.string().uuid("Выберите единицу измерения."),
           amount: z
             .number({ error: "Укажите количество компонента." })

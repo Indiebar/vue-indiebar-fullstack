@@ -6,13 +6,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { DATABASE_CLIENT, Prisma, PrismaClient } from "@indiebar/database";
-import {
-  addLocalDays,
-  dateFromKey,
-  localDateToUtc,
-  venueLocalDateTime,
-  venueLocalTime,
-} from "./attendance-time.js";
+import { localDateToUtc, venueLocalDateTime, venueLocalTime } from "./attendance-time.js";
 
 export type ScheduleValue =
   | {

@@ -568,7 +568,10 @@ function setEditorVisible(visible: boolean) {
   if (!visible) editing.value = null;
 }
 
-async function save(payload: { id: string | null; items: WriteoffRowHttpDto[] }) {
+async function save(payload: {
+  id: string | null;
+  items: Array<WriteoffRowHttpDto | UpdateWriteoffHttpDto>;
+}) {
   saving.value = true;
   actionError.value = "";
   try {

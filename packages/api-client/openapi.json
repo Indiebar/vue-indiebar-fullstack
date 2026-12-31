@@ -6796,6 +6796,524 @@
         ]
       }
     },
+    "/api/v1/organizations/companies/{companyId}/venues/{venueId}/writeoffs/options": {
+      "get": {
+        "operationId": "WriteoffsController_options",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WriteoffOptionsHttpDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректный фильтр или данные списания"
+          },
+          "404": {
+            "description": "Рабочее пространство или списание недоступны"
+          }
+        },
+        "summary": "Получить справочники журнала списаний",
+        "tags": [
+          "writeoffs"
+        ]
+      }
+    },
+    "/api/v1/organizations/companies/{companyId}/venues/{venueId}/writeoffs/products": {
+      "get": {
+        "operationId": "WriteoffsController_search",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "query",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minLength": 2,
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WriteoffProductSearchHttpDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректный фильтр или данные списания"
+          },
+          "404": {
+            "description": "Рабочее пространство или списание недоступны"
+          }
+        },
+        "summary": "Найти продукцию для списания",
+        "tags": [
+          "writeoffs"
+        ]
+      }
+    },
+    "/api/v1/organizations/companies/{companyId}/venues/{venueId}/writeoffs/export/pdf": {
+      "get": {
+        "operationId": "WriteoffsController_exportPdf",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF выбранного периода",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректный фильтр или данные списания"
+          },
+          "404": {
+            "description": "Рабочее пространство или списание недоступны"
+          }
+        },
+        "summary": "Скачать PDF журнала списаний за период",
+        "tags": [
+          "writeoffs"
+        ]
+      }
+    },
+    "/api/v1/organizations/companies/{companyId}/venues/{venueId}/writeoffs": {
+      "get": {
+        "operationId": "WriteoffsController_list",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "year",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 2000,
+              "maximum": 9999,
+              "type": "number"
+            }
+          },
+          {
+            "name": "month",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 12,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "reason",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "EXPIRATION",
+                "SPOILAGE",
+                "SPILLAGE",
+                "DAMAGE",
+                "PREPARATION_ERROR",
+                "GUEST_RETURN",
+                "RECIPE_DEVELOPMENT",
+                "TASTING",
+                "STAFF_TRAINING",
+                "COMPLIMENTARY",
+                "INTERNAL_USE",
+                "INVENTORY_SHORTAGE",
+                "OTHER"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "INGREDIENT",
+                "PREPARATION",
+                "GARNISH",
+                "COCKTAIL"
+              ]
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 120,
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 20,
+              "type": "number",
+              "enum": [
+                10,
+                20,
+                30
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WriteoffPageHttpDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректный фильтр или данные списания"
+          },
+          "404": {
+            "description": "Рабочее пространство или списание недоступны"
+          }
+        },
+        "summary": "Получить страницу журнала списаний",
+        "tags": [
+          "writeoffs"
+        ]
+      },
+      "post": {
+        "operationId": "WriteoffsController_create",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWriteoffsHttpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WriteoffResponseHttpDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректный фильтр или данные списания"
+          },
+          "404": {
+            "description": "Рабочее пространство или списание недоступны"
+          }
+        },
+        "summary": "Создать несколько строк списания атомарно",
+        "tags": [
+          "writeoffs"
+        ]
+      }
+    },
+    "/api/v1/organizations/companies/{companyId}/venues/{venueId}/writeoffs/{id}": {
+      "patch": {
+        "operationId": "WriteoffsController_update",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWriteoffHttpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WriteoffResponseHttpDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректный фильтр или данные списания"
+          },
+          "404": {
+            "description": "Рабочее пространство или списание недоступны"
+          }
+        },
+        "summary": "Изменить строку текущего месяца",
+        "tags": [
+          "writeoffs"
+        ]
+      },
+      "delete": {
+        "operationId": "WriteoffsController_remove",
+        "parameters": [
+          {
+            "name": "companyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accepted": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректный фильтр или данные списания"
+          },
+          "404": {
+            "description": "Рабочее пространство или списание недоступны"
+          }
+        },
+        "summary": "Удалить строку текущего месяца",
+        "tags": [
+          "writeoffs"
+        ]
+      }
+    },
     "/api/v1/organizations/companies/{companyId}/venues/{venueId}/history": {
       "get": {
         "operationId": "AuditController_list",
@@ -16188,6 +16706,329 @@
         "required": [
           "name",
           "categoryCode"
+        ]
+      },
+      "WriteoffUnitHttpDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ]
+      },
+      "WriteoffOptionsHttpDto": {
+        "type": "object",
+        "properties": {
+          "units": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WriteoffUnitHttpDto"
+            }
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "EXPIRATION",
+                "SPOILAGE",
+                "SPILLAGE",
+                "DAMAGE",
+                "PREPARATION_ERROR",
+                "GUEST_RETURN",
+                "RECIPE_DEVELOPMENT",
+                "TASTING",
+                "STAFF_TRAINING",
+                "COMPLIMENTARY",
+                "INTERNAL_USE",
+                "INVENTORY_SHORTAGE",
+                "OTHER"
+              ]
+            }
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "year": {
+            "type": "number"
+          },
+          "month": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "units",
+          "reasons",
+          "categories",
+          "timeZone",
+          "year",
+          "month"
+        ]
+      },
+      "WriteoffProductSearchHttpDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "INGREDIENT",
+              "PREPARATION",
+              "GARNISH",
+              "COCKTAIL"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "ARCHIVED"
+            ]
+          },
+          "categoryName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "name",
+          "status",
+          "categoryName"
+        ]
+      },
+      "WriteoffResponseHttpDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "productName": {
+            "type": "string"
+          },
+          "productType": {
+            "type": "string",
+            "enum": [
+              "INGREDIENT",
+              "PREPARATION",
+              "GARNISH",
+              "COCKTAIL"
+            ]
+          },
+          "categoryName": {
+            "type": "string",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unitLabel": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "EXPIRATION",
+              "SPOILAGE",
+              "SPILLAGE",
+              "DAMAGE",
+              "PREPARATION_ERROR",
+              "GUEST_RETURN",
+              "RECIPE_DEVELOPMENT",
+              "TASTING",
+              "STAFF_TRAINING",
+              "COMPLIMENTARY",
+              "INTERNAL_USE",
+              "INVENTORY_SHORTAGE",
+              "OTHER"
+            ]
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "canEdit": {
+            "type": "boolean"
+          },
+          "canDelete": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "productId",
+          "productName",
+          "productType",
+          "categoryName",
+          "quantity",
+          "unitId",
+          "unitLabel",
+          "reason",
+          "comment",
+          "createdAt",
+          "canEdit",
+          "canDelete"
+        ]
+      },
+      "WriteoffPageHttpDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WriteoffResponseHttpDto"
+            }
+          },
+          "totalRecords": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "totalRecords"
+        ]
+      },
+      "WriteoffRowHttpDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "example": "0.125",
+            "description": "Положительное число с точностью до 3 знаков"
+          },
+          "unitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "EXPIRATION",
+              "SPOILAGE",
+              "SPILLAGE",
+              "DAMAGE",
+              "PREPARATION_ERROR",
+              "GUEST_RETURN",
+              "RECIPE_DEVELOPMENT",
+              "TASTING",
+              "STAFF_TRAINING",
+              "COMPLIMENTARY",
+              "INTERNAL_USE",
+              "INVENTORY_SHORTAGE",
+              "OTHER"
+            ]
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "productId",
+          "quantity",
+          "unitId",
+          "reason"
+        ]
+      },
+      "CreateWriteoffsHttpDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WriteoffRowHttpDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "UpdateWriteoffHttpDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Необязательно, если связанный продукт удалён"
+          },
+          "quantity": {
+            "type": "string",
+            "example": "0.125",
+            "description": "Положительное число с точностью до 3 знаков"
+          },
+          "unitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "EXPIRATION",
+              "SPOILAGE",
+              "SPILLAGE",
+              "DAMAGE",
+              "PREPARATION_ERROR",
+              "GUEST_RETURN",
+              "RECIPE_DEVELOPMENT",
+              "TASTING",
+              "STAFF_TRAINING",
+              "COMPLIMENTARY",
+              "INTERNAL_USE",
+              "INVENTORY_SHORTAGE",
+              "OTHER"
+            ]
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "quantity",
+          "unitId",
+          "reason"
         ]
       },
       "AuditEventHttpDto": {

@@ -78,6 +78,11 @@ export default defineNuxtConfig({
     composables: { include: [] },
     options: {
       locale: primeVueRussianLocale,
+      pt: {
+        select: { emptyMessage: { class: "text-xs text-color-secondary" } },
+        multiselect: { emptyMessage: { class: "text-xs text-color-secondary" } },
+        autocomplete: { emptyMessage: { class: "text-xs text-color-secondary" } },
+      },
     },
   },
   vite: {

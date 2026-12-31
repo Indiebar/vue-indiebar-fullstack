@@ -3,6 +3,7 @@ import { DATABASE_CLIENT, Prisma, type PrismaClient } from "@indiebar/database";
 import type { IngredientMatchReason } from "./ingredient-match-rules.js";
 import { hasGarnishMoveConflict, moveGarnishReferences } from "../product-garnish-references.js";
 import { normalizeSearchText, searchStorageVariants } from "../search/product-search-rules.js";
+import { snapshotProductWriteoffsBeforeDelete } from "../writeoffs/writeoff-product-snapshot.js";
 
 @Injectable()
 export class IngredientMatchingRepository {
@@ -169,6 +170,7 @@ export class IngredientMatchingRepository {
             },
           },
         });
+        await snapshotProductWriteoffsBeforeDelete(transaction, local.id);
         await transaction.product.delete({ where: { id: local.id } });
         return;
       }

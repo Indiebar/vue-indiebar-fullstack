@@ -223,6 +223,7 @@ const paths = computed(() => ({
   history: `${homePath.value}/history`,
   preparations: `${homePath.value}/preparations`,
   schedule: `${homePath.value}/schedule`,
+  writeoffs: `${homePath.value}/writeoffs`,
   teamManagement: `${homePath.value}/team/management`,
   exports: `${homePath.value}/exports`,
 }));
@@ -276,6 +277,7 @@ const menuItems = computed<MenuItem[]>(() => {
       linkItem("Полуфабрикаты", paths.value.preparations, isPathActive(paths.value.preparations)),
       linkItem("Гарниры", paths.value.garnishes, isPathActive(paths.value.garnishes)),
       linkItem("Ингредиенты", paths.value.ingredients, isPathActive(paths.value.ingredients)),
+      linkItem("Списания", paths.value.writeoffs, isPathActive(paths.value.writeoffs)),
     ],
   });
   const managementItems: MenuItem[] = [];

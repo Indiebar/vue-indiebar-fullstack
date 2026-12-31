@@ -16,7 +16,7 @@
       <h1 class="text-xl font-semibold tracking-tight">Архив</h1>
     </template>
     <section class="w-full">
-      <div class="mt-5 grid items-center gap-3 pt-2 sm:grid-cols-[minmax(0,1fr)_14rem]">
+      <div class="grid items-center gap-3 pt-2 sm:grid-cols-[minmax(0,1fr)_14rem]">
         <FloatLabel variant="on" class="min-w-0">
           <IconField>
             <InputIcon class="pi pi-search" />

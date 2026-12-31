@@ -2,7 +2,7 @@
   <section class="w-full">
     <template v-if="!exportId">
       <div
-        class="export-filters mt-5 flex flex-col gap-3 pt-2 md:flex-row md:flex-nowrap md:items-center"
+        class="export-filters flex flex-col gap-3 pt-2 md:flex-row md:flex-nowrap md:items-center"
       >
         <FloatLabel variant="on" class="min-w-0 flex-1">
           <IconField>

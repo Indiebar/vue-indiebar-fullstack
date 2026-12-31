@@ -17,6 +17,7 @@ import { CatalogReviewModule } from "./catalog-review/catalog-review.module.js";
 import { CatalogManagementModule } from "./catalog-management/catalog-management.module.js";
 import { CatalogCategoriesModule } from "./catalog-categories/catalog-categories.module.js";
 import { ProductCostCalculatorService } from "./cost-calculator/product-cost-calculator.service.js";
+import { WriteoffsModule } from "./writeoffs/writeoffs.module.js";
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { ProductCostCalculatorService } from "./cost-calculator/product-cost-cal
     CatalogReviewModule,
     CatalogManagementModule,
     CatalogCategoriesModule,
+    WriteoffsModule,
   ],
   providers: [
     ProductsRepository,
@@ -57,6 +59,7 @@ import { ProductCostCalculatorService } from "./cost-calculator/product-cost-cal
     CatalogReviewModule,
     CatalogManagementModule,
     CatalogCategoriesModule,
+    WriteoffsModule,
   ],
 })
 export class ProductsModule {}

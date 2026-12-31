@@ -152,7 +152,7 @@
                       <span class="block min-w-0 truncate">{{ option.name }}</span>
                     </template>
                     <template #empty>
-                      <span class="text-sm">Ничего не найдено</span>
+                      <span class="text-xs text-color-secondary">Ничего не найдено</span>
                     </template>
                   </AutoComplete>
                 </IconField>

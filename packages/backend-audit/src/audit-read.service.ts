@@ -45,7 +45,7 @@ export class AuditReadService {
     ]);
     const detailData = await this.repository.eventDetails(rows);
     const items = rows.slice(0, limit).map((row) => {
-      const metadata = safeMetadata(row.metadata);
+      const metadata = safeMetadata(row.metadata, row.eventType);
       const product = resolveProductContext(row, metadata, detailData);
       const resolvedMetadata: Record<string, unknown> | null = metadata
         ? {
@@ -189,7 +189,10 @@ function parseDate(value: string): Date {
   return date;
 }
 
-function safeMetadata(value: Prisma.JsonValue | null): Record<string, unknown> | null {
+function safeMetadata(
+  value: Prisma.JsonValue | null,
+  eventType?: string,
+): Record<string, unknown> | null {
   if (!value || Array.isArray(value) || typeof value !== "object") return null;
   const allowed = [
     "productType",
@@ -221,6 +224,7 @@ function safeMetadata(value: Prisma.JsonValue | null): Record<string, unknown> |
     "closedAt",
     "exportType",
     "errorCode",
+    "writeoffReason",
   ];
   return Object.fromEntries(
     Object.entries(value).filter(([key, entry]) => {
@@ -237,6 +241,22 @@ function safeMetadata(value: Prisma.JsonValue | null): Record<string, unknown> |
       if (key === "errorCode")
         return ["EXPORT_PROCESSING_FAILED", "DEADLINE_EXCEEDED"].includes(String(entry));
       if (key === "reason") return ["DATA_MIGRATION", "ERROR", "OTHER"].includes(String(entry));
+      if (key === "writeoffReason")
+        return [
+          "EXPIRATION",
+          "SPOILAGE",
+          "SPILLAGE",
+          "DAMAGE",
+          "PREPARATION_ERROR",
+          "GUEST_RETURN",
+          "RECIPE_DEVELOPMENT",
+          "TASTING",
+          "STAFF_TRAINING",
+          "COMPLIMENTARY",
+          "INTERNAL_USE",
+          "INVENTORY_SHORTAGE",
+          "OTHER",
+        ].includes(String(entry));
       if (
         [
           "name",
@@ -264,7 +284,11 @@ function safeMetadata(value: Prisma.JsonValue | null): Record<string, unknown> |
         return (
           Array.isArray(entry) &&
           entry.length <= 50 &&
-          entry.every((item) => typeof item === "string" && item.length <= 300)
+          entry.every(
+            (item) =>
+              typeof item === "string" &&
+              item.length <= (eventType?.startsWith("writeoff.") ? 2200 : 300),
+          )
         );
       if (["subjectUserId", "localProductId", "globalProductId"].includes(key)) return false;
       return true;
@@ -308,6 +332,9 @@ function eventSummary(
     "invitation.revoked": "Приглашение отозвано",
     "invitation.expired": "Срок приглашения истёк",
     "invitation.completed": "Приглашение принято",
+    "writeoff.created": "Создано списание продукции",
+    "writeoff.updated": "Изменено списание продукции",
+    "writeoff.deleted": "Удалено списание продукции",
     PRODUCT_CATALOG_MATCHED: "Сопоставлен локальный ингредиент с каталогом",
   };
   if (eventType.startsWith("venue_announcement.")) {

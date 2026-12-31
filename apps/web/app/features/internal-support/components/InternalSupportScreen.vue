@@ -3,7 +3,7 @@
     <LoadingIndicator screen />
   </div>
   <main v-else class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-    <header class="mb-6 flex items-start justify-between gap-3">
+    <header class="mb-3 flex items-start justify-between gap-3">
       <div class="min-w-0">
         <span
           class="text-sm font-bold uppercase tracking-[0.2em]"

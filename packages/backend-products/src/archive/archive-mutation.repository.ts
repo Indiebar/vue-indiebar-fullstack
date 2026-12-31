@@ -3,6 +3,7 @@ import { DATABASE_CLIENT, type Prisma, type PrismaClient } from "@indiebar/datab
 import type { CreateProductContext } from "../product.dto.js";
 import { normalizeProductName } from "../product-rules.js";
 import { normalizeSearchText } from "../search/product-search-rules.js";
+import { snapshotProductWriteoffsBeforeDelete } from "../writeoffs/writeoff-product-snapshot.js";
 
 type ArchiveDatabase = PrismaClient | Prisma.TransactionClient;
 
@@ -48,11 +49,12 @@ export class ArchiveMutationRepository {
     });
   }
 
-  deletePermanentProduct(
+  async deletePermanentProduct(
     transaction: Prisma.TransactionClient,
     venueId: string,
     productId: string,
   ) {
+    await snapshotProductWriteoffsBeforeDelete(transaction, productId);
     return transaction.product.delete({
       where: { id: productId, venueId },
       select: { id: true, type: true, name: true },

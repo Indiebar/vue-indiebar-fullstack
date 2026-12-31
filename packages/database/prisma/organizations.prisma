@@ -95,6 +95,7 @@ model Company {
   supportRequests           SupportRequest[]
   supportAccessGrants       SupportAccessGrant[]
   slugAliases               CompanySlugAlias[]
+  writeoffs                 ProductWriteoff[]
 
   @@index([status, closureDeadline], map: "companies_status_closure_deadline_idx")
   @@index([initialCreatorUserId], map: "companies_initial_creator_user_id_idx")
@@ -144,6 +145,7 @@ model Venue {
   announcements           VenueAnnouncement[]
   checklists              VenueChecklist[]
   slugAliases             VenueSlugAlias[]
+  writeoffs               ProductWriteoff[]
 
   @@unique([id, companyId], map: "venues_id_company_id_key")
   @@unique([companyId, slug], map: "venues_company_slug_key")

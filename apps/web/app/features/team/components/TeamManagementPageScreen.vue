@@ -15,11 +15,13 @@
     <template #page-title>
       <h1 class="text-xl font-semibold">Управление командой</h1>
     </template>
-    <TeamManagementContent v-if="canManagePage" :workspace="workspace" />
-    <div v-else class="mx-auto max-w-5xl pt-8">
-      <AppMessage severity="error" :closable="false">
-        У вас нет доступа к управлению командой.
-      </AppMessage>
+    <div class="pt-2">
+      <TeamManagementContent v-if="canManagePage" :workspace="workspace" />
+      <div v-else class="mx-auto max-w-5xl">
+        <AppMessage severity="error" :closable="false">
+          У вас нет доступа к управлению командой.
+        </AppMessage>
+      </div>
     </div>
   </WorkspaceShell>
 </template>

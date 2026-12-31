@@ -1,0 +1,44 @@
+enum ProductWriteoffReason {
+  EXPIRATION
+  SPOILAGE
+  SPILLAGE
+  DAMAGE
+  PREPARATION_ERROR
+  GUEST_RETURN
+  RECIPE_DEVELOPMENT
+  TASTING
+  STAFF_TRAINING
+  COMPLIMENTARY
+  INTERNAL_USE
+  INVENTORY_SHORTAGE
+  OTHER
+}
+
+model ProductWriteoff {
+  id              String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId       String                @db.Uuid
+  venueId         String                @db.Uuid
+  actorId         String                @db.Uuid
+  productId       String?               @db.Uuid
+  productName     String
+  productType     ProductType
+  categoryName    String?
+  quantity        Decimal               @db.Decimal(12, 3)
+  unitId          String                @db.Uuid
+  unitLabel       String
+  reason          ProductWriteoffReason
+  comment         String?
+  createdAt       DateTime              @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime              @updatedAt @db.Timestamptz(6)
+  company         Company               @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  venue           Venue                 @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  actor           User                  @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  product         Product?              @relation(fields: [productId], references: [id], onDelete: SetNull)
+  unit            Unit                  @relation(fields: [unitId], references: [id], onDelete: Restrict)
+
+  @@index([venueId, createdAt], map: "product_writeoffs_venue_created_idx")
+  @@index([venueId, actorId, createdAt], map: "product_writeoffs_venue_actor_created_idx")
+  @@index([venueId, reason, createdAt], map: "product_writeoffs_venue_reason_created_idx")
+  @@index([productId], map: "product_writeoffs_product_id_idx")
+  @@map("product_writeoffs")
+}

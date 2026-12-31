@@ -80,6 +80,7 @@ model Product {
   localCatalogMatchRequest                                           CatalogMatchRequest?   @relation("CatalogLocalProduct")
   suggestedCatalogMatchRequests                                      CatalogMatchRequest[]  @relation("CatalogSuggestedProduct")
   product_components_product_components_componentProductIdToproducts ProductComponent[]     @relation("product_components_componentProductIdToproducts")
+  writeoffs                                                          ProductWriteoff[]
 
   @@unique([id, venueId], map: "products_id_venue_id_key")
   @@unique([venueId, type, nameNormalized], map: "products_venue_type_name_active_key", where: raw("((\"venueId\" IS NOT NULL) AND (status = 'ACTIVE'::\"ProductStatus\"))"))
@@ -192,6 +193,7 @@ model Unit {
   venue           Venue?             @relation(fields: [venueId], references: [id], onDelete: Cascade)
   createdBy       User?              @relation("UnitCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
   outputProducts  Product[]          @relation("ProductOutputUnit")
+  writeoffs       ProductWriteoff[]
   components      ProductComponent[]
   cocktailGarnishes CocktailGarnish[] @relation("CocktailGarnishUnit")
 

@@ -147,7 +147,6 @@
                   option-label="name"
                   option-value="id"
                   :placeholder="commonReplacementOptions.length ? undefined : 'Нет общей замены'"
-                  :pt="{ emptyMessage: { class: 'text-sm' } }"
                   size="small"
                   class="w-full"
                   filter

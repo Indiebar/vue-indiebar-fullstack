@@ -44,11 +44,13 @@
           </div>
         </template>
         <template #empty>
-          {{
-            error
-              ? "Не удалось выполнить поиск. Попробуйте ещё раз."
-              : "По вашему запросу ничего не найдено"
-          }}
+          <span class="text-xs text-color-secondary">
+            {{
+              error
+                ? "Не удалось выполнить поиск. Попробуйте ещё раз."
+                : "По вашему запросу ничего не найдено"
+            }}
+          </span>
         </template>
       </AutoComplete>
     </IconField>

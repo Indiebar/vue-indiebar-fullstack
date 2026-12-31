@@ -12,6 +12,7 @@ import {
 } from "../catalog-review/catalog-review.repository.js";
 import { CatalogManagementRepository } from "./catalog-management.repository.js";
 import { hasGarnishMoveConflict } from "../product-garnish-references.js";
+import { snapshotProductWriteoffsBeforeDelete } from "../writeoffs/writeoff-product-snapshot.js";
 
 type IngredientInput = {
   name: string;
@@ -315,6 +316,7 @@ export class CatalogManagementService {
           duplicateId,
           canonicalId,
         );
+        await snapshotProductWriteoffsBeforeDelete(transaction, duplicateId);
         await transaction.product.delete({ where: { id: duplicateId } });
         await this.writeAudit(
           transaction,

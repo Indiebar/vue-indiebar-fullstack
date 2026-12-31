@@ -1,5 +1,5 @@
 <template>
-  <main class="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
+  <main class="mx-auto max-w-5xl space-y-3 px-4 py-8 sm:px-6">
     <header>
       <NuxtLink to="/internal/catalog/manage" class="text-sm font-semibold text-primary"
         >Управление каталогом</NuxtLink

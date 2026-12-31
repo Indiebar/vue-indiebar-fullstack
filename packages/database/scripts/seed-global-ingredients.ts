@@ -64,7 +64,6 @@ const unitSeed = [
   { code: "pc", label: "шт", kind: "COUNT" },
   { code: "dash", label: "дэш", kind: "BAR_MEASURE" },
   { code: "drop", label: "дроп", kind: "BAR_MEASURE" },
-  { code: "bar-spoon", label: "барная ложка", kind: "BAR_MEASURE" },
   { code: "spray", label: "спрей", kind: "BAR_MEASURE" },
 ] as const;
 const ingredientBatchSize = 50;

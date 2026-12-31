@@ -10,14 +10,23 @@ import { WorkspacePermissionGuard } from "../organizations/workspace-permission.
 import { InternalCatalogController } from "./internal-catalog.controller.js";
 import { InternalCatalogPermissionGuard } from "./internal-catalog-permission.guard.js";
 import { CompanyProductsController } from "./company-products.controller.js";
+import { WriteoffsController } from "./writeoffs.controller.js";
+import { ProductExportsModule } from "@indiebar/backend-exports";
 
 @Module({
-  imports: [IdentityModule, OrganizationsModule, ProductsModule, SupportAccessModule],
+  imports: [
+    IdentityModule,
+    OrganizationsModule,
+    ProductsModule,
+    SupportAccessModule,
+    ProductExportsModule,
+  ],
   controllers: [
     ProductsController,
     CompanyProductsController,
     InternalServiceProductsController,
     InternalCatalogController,
+    WriteoffsController,
   ],
   providers: [
     WorkspacePermissionGuard,

@@ -1,6 +1,6 @@
 <template>
   <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-    <header class="mb-6">
+    <header class="mb-3">
       <NuxtLink to="/internal" class="text-sm font-semibold text-primary"
         >Внутренняя панель</NuxtLink
       >

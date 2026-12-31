@@ -1,13 +1,13 @@
 <template>
-  <div v-if="!canOpenManagement" class="mx-auto max-w-5xl pt-8">
+  <div v-if="!canOpenManagement" class="mx-auto max-w-5xl">
     <AppMessage severity="error" :closable="false">
       У вас нет доступа к управлению командой.
     </AppMessage>
   </div>
-  <div v-else-if="teamQuery.isLoading.value" class="mx-auto max-w-5xl pt-8">
+  <div v-else-if="teamQuery.isLoading.value" class="mx-auto max-w-5xl">
     <LoadingIndicator screen />
   </div>
-  <div v-else-if="teamQuery.isError.value || !teamQuery.data.value" class="mx-auto max-w-5xl pt-8">
+  <div v-else-if="teamQuery.isError.value || !teamQuery.data.value" class="mx-auto max-w-5xl">
     <AppMessage severity="error" :closable="false">
       Не удалось загрузить команду. Обновите страницу и попробуйте ещё раз.
     </AppMessage>

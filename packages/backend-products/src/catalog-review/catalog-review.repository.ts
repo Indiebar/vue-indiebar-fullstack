@@ -4,6 +4,7 @@ import { DATABASE_CLIENT, Prisma, type PrismaClient } from "@indiebar/database";
 import { moveGarnishReferences } from "../product-garnish-references.js";
 import { searchStorageVariants } from "../search/product-search-rules.js";
 import type { GlobalIngredientInput } from "./catalog-review.dto.js";
+import { snapshotProductWriteoffsBeforeDelete } from "../writeoffs/writeoff-product-snapshot.js";
 
 type Database = PrismaClient | Prisma.TransactionClient;
 
@@ -205,6 +206,7 @@ export class CatalogReviewRepository {
     candidateId: string,
   ) {
     await transaction.catalogMatchRequest.delete({ where: { id: candidateId } });
+    await snapshotProductWriteoffsBeforeDelete(transaction, localId);
     await transaction.product.delete({ where: { id: localId } });
   }
 

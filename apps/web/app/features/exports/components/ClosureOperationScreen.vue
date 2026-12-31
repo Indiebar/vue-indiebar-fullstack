@@ -4,14 +4,14 @@
       <NuxtLink to="/" class="text-sm font-semibold uppercase tracking-[0.2em] text-primary">
         IndieBar
       </NuxtLink>
-      <div v-if="identity.sessionState.value === 'loading'" class="mt-8">
+      <div v-if="identity.sessionState.value === 'loading'" class="mt-3">
         <LoadingIndicator screen />
       </div>
       <AppMessage
         v-else-if="!identity.currentUser.value"
         severity="error"
         :closable="false"
-        class="mt-8"
+        class="mt-3"
       >
         Войдите в аккаунт инициатора закрытия, чтобы открыть результат.
       </AppMessage>
@@ -20,11 +20,11 @@
         v-else-if="operationQuery.isError.value"
         severity="error"
         :closable="false"
-        class="mt-8"
+        class="mt-3"
       >
         Операция недоступна. Проверьте аккаунт и адрес страницы.
       </AppMessage>
-      <section v-else-if="operation" class="mt-8 rounded-xl border border-surface bg-surface-0 p-6">
+      <section v-else-if="operation" class="mt-3 rounded-xl border border-surface bg-surface-0 p-6">
         <p class="text-sm font-medium text-primary">Операция закрытия</p>
         <h1 class="text-xl mt-2 font-semibold">
           {{

@@ -55,15 +55,15 @@
             <h3 class="mb-1 rounded-md bg-surface-100 py-1.5 text-sm font-semibold">
               Исходный продукт
             </h3>
-            <div class="grid grid-cols-2 gap-x-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+            <div class="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-3">
               <div
                 v-for="(item, index) in sourceIngredients"
                 :key="index"
-                class="col-span-2 grid grid-cols-subgrid border-b border-[var(--p-content-border-color)] py-2 text-sm sm:col-span-3"
+                class="col-span-3 grid grid-cols-subgrid border-b border-[var(--p-content-border-color)] py-2 text-sm"
               >
-                <span class="col-span-2 sm:col-span-1">{{ item.name }}</span>
-                <span>{{ item.gross }}</span>
-                <span>{{ item.net }}</span>
+                <span class="min-w-0 truncate">{{ item.name }}</span>
+                <span class="whitespace-nowrap">{{ item.gross }}</span>
+                <span class="whitespace-nowrap">{{ item.net }}</span>
               </div>
             </div>
             <p v-if="content.output" class="py-2 text-right text-sm">
@@ -157,69 +157,69 @@
         </template>
       </template>
       <template v-else>
-        <p class="text-sm text-color-secondary">Подробная карта ещё не создана.</p>
+        <p class="text-sm text-color-secondary">Технологическая карта ещё не создана.</p>
       </template>
     </div>
     <Teleport defer :to="'#process-card-footer-' + productId">
-      <div class="flex shrink-0 flex-wrap justify-end gap-2">
-        <Button
-          label="Вернуться"
-          icon="pi pi-arrow-left"
-          size="small"
-          severity="secondary"
-          variant="outlined"
-          class="mr-auto"
-          @click="emit('back')"
-        />
+      <div class="flex shrink-0 flex-col gap-2">
         <AppMessage v-if="pdfError" class="w-full" severity="error" :closable="false">{{
           pdfError
         }}</AppMessage>
-        <Button
-          v-if="card && !loading && !error && canManage"
-          label="Редактировать"
-          size="small"
-          severity="secondary"
-          variant="outlined"
-          @click="emit('edit')"
-        />
-        <div v-if="card && !loading && !error && canExport">
+        <div class="flex flex-nowrap items-center justify-end gap-2">
           <Button
-            label="Скачать PDF"
-            :icon="pdfDialog ? 'pi pi-chevron-down' : 'pi pi-chevron-up'"
-            icon-pos="right"
+            label="Вернуться"
             size="small"
             severity="secondary"
             variant="outlined"
-            :loading="downloading"
-            :aria-expanded="pdfDialog"
-            aria-haspopup="true"
-            @click="pdfMenu?.toggle($event)"
+            @click="emit('back')"
           />
-          <Menu
-            ref="pdfMenu"
-            :model="pdfOptions"
-            popup
-            aria-label="Формат PDF"
-            class="min-w-56"
-            :pt="{
-              list: { class: 'max-h-80 overflow-y-auto' },
-              itemContent: { class: 'text-xs' },
-              itemLink: { class: '!justify-center' },
-              itemLabel: {
-                class: 'text-center text-xs',
-                style: { fontFamily: 'inherit', fontSize: '0.75rem' },
-              },
-            }"
-            @show="pdfDialog = true"
-            @hide="pdfDialog = false"
+          <div v-if="card && !loading && !error && canExport">
+            <Button
+              label="Скачать"
+              :icon="pdfDialog ? 'pi pi-chevron-down' : 'pi pi-chevron-up'"
+              icon-pos="right"
+              size="small"
+              severity="secondary"
+              variant="outlined"
+              :loading="downloading"
+              :aria-expanded="pdfDialog"
+              aria-haspopup="true"
+              @click="pdfMenu?.toggle($event)"
+            />
+            <Menu
+              ref="pdfMenu"
+              :model="pdfOptions"
+              popup
+              aria-label="Формат PDF"
+              class="min-w-56"
+              :pt="{
+                list: { class: 'max-h-80 overflow-y-auto' },
+                itemContent: { class: 'text-xs' },
+                itemLink: { class: '!justify-center' },
+                itemLabel: {
+                  class: 'text-center text-xs',
+                  style: { fontFamily: 'inherit', fontSize: '0.75rem' },
+                },
+              }"
+              @show="pdfDialog = true"
+              @hide="pdfDialog = false"
+            />
+          </div>
+          <Button
+            v-if="card && !loading && !error && canManage"
+            label="Редактировать"
+            size="small"
+            severity="secondary"
+            variant="outlined"
+            @click="emit('edit')"
+          />
+          <Button
+            v-if="!card && !loading && !error && canManage"
+            label="Создать технологическую карту"
+            size="small"
+            @click="emit('edit')"
           />
         </div>
-        <Button
-          v-if="!card && !loading && !error && canManage"
-          label="Создать технологическую карту"
-          size="small"
-          @click="emit('edit')"
-        />
       </div>
     </Teleport>
   </div>

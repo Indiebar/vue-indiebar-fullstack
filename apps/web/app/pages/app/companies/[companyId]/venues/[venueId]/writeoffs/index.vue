@@ -13,9 +13,24 @@
     @switch="switchWorkspace"
   >
     <template #page-title>
-      <h1 class="text-xl font-semibold tracking-tight">Списания</h1>
+      <div class="flex w-full min-w-0 items-center justify-between gap-2">
+        <h1 class="text-xl font-semibold tracking-tight">Списания</h1>
+        <div class="md:hidden">
+          <Button
+            label="Создать списание"
+            size="small"
+            class="shrink-0 whitespace-nowrap"
+            @click="writeoffsScreen?.openCreate()"
+          />
+        </div>
+      </div>
     </template>
-    <WriteoffsScreen :company-id="workspace.company.id" :venue-id="workspace.venue.id" />
+    <WriteoffsScreen
+      ref="writeoffsScreen"
+      :company-id="workspace.company.id"
+      :venue-id="workspace.venue.id"
+      :can-export-pdf="workspace.permissions.includes('export_data')"
+    />
   </WorkspaceShell>
 </template>
 
@@ -28,4 +43,5 @@ defineOptions({ name: "WriteoffsPage" });
 
 const { currentUser, errorMessage, loading, switchWorkspace, workspace, workplaces } =
   useVenueWorkspace();
+const writeoffsScreen = ref<InstanceType<typeof WriteoffsScreen> | null>(null);
 </script>

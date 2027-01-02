@@ -6,37 +6,54 @@
     :close-button-props="{ severity: 'secondary', text: true, rounded: false }"
     :header="checklist?.title ?? 'Чек-лист'"
     class="dialog-size-md"
+    :dismissable-mask="true"
     :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
     @update:visible="handleVisibleUpdate"
   >
     <div v-if="checklist" class="space-y-3">
-      <LoadingIndicator v-if="canMark && progressQuery.isFetching.value" />
-      <AppMessage
-        v-else-if="canMark && progressQuery.isError.value"
-        severity="error"
-        :closable="false"
-      >
+      <AppMessage v-if="canMark && progressQuery.isError.value" severity="error" :closable="false">
         Не удалось загрузить ваши отметки чек-листа.
       </AppMessage>
-      <div v-else class="space-y-3">
+      <div v-else class="relative space-y-3">
+        <div
+          v-if="canMark && progressQuery.isLoading.value"
+          class="absolute inset-0 z-10 grid place-items-center"
+          aria-live="polite"
+        >
+          <LoadingIndicator />
+        </div>
         <AppMessage v-if="progressSaveError" severity="error" :closable="false">
           {{ progressSaveError }}
         </AppMessage>
-        <ol class="max-h-[60vh] list-decimal space-y-2 overflow-y-auto pl-5 text-sm">
-          <li v-for="(step, index) in checklist.steps" :key="step.id" class="break-words">
-            <div class="flex items-start gap-2">
-              <Checkbox
-                v-if="canMark"
-                binary
-                size="small"
-                class="mt-0.5 shrink-0"
-                :model-value="completedStepIds.has(step.id)"
-                :disabled="isResetting || isSaving"
-                :aria-label="`Отметить пункт ${index + 1}: ${step.text}`"
-                @update:model-value="setStep(step.id, $event)"
-              />
-              <span>{{ step.text }}</span>
-            </div>
+        <ol
+          class="max-h-[60vh] space-y-2 overflow-y-auto text-sm transition-opacity duration-200"
+          :class="canMark && progressQuery.isLoading.value ? 'opacity-0' : 'opacity-100'"
+          :aria-hidden="canMark && progressQuery.isLoading.value"
+        >
+          <li
+            v-for="(step, index) in checklist.steps"
+            :key="step.id"
+            class="grid items-center gap-x-2 break-words"
+            :class="
+              canMark
+                ? 'grid-cols-[1.5rem_1.25rem_minmax(0,1fr)]'
+                : 'grid-cols-[1.5rem_minmax(0,1fr)]'
+            "
+          >
+            <span class="text-right text-sm text-color-secondary" aria-hidden="true">
+              {{ index + 1 }}.
+            </span>
+            <Checkbox
+              v-if="canMark"
+              binary
+              size="small"
+              class="shrink-0 cursor-pointer"
+              :model-value="completedStepIds.has(step.id)"
+              :disabled="isResetting || isSaving || progressQuery.isLoading.value"
+              :aria-label="`Отметить пункт ${index + 1}: ${step.text}`"
+              @update:model-value="setStep(step.id, $event)"
+            />
+            <span class="min-w-0">{{ step.text }}</span>
           </li>
         </ol>
       </div>
@@ -96,6 +113,7 @@ const progressKey = computed(() => [
 ]);
 const progressQuery = useQuery({
   queryKey: progressKey,
+  staleTime: 15_000,
   enabled: computed(
     () => props.visible && props.canMark && Boolean(userId.value && checklistId.value),
   ),

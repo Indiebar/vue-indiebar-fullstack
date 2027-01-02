@@ -25,7 +25,7 @@
     </template>
     <section class="w-full">
       <div
-        class="grid grid-cols-2 items-center gap-3 pt-2 lg:grid-cols-[minmax(0,1fr)_12rem_10rem_auto] xl:grid-cols-[minmax(0,1fr)_14rem_12rem_auto]"
+        class="grid grid-cols-2 items-center gap-3 pt-2 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_auto] xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
       >
         <FloatLabel variant="on" class="col-span-2 min-w-0 lg:col-span-1"
           ><IconField
@@ -35,7 +35,9 @@
               size="small"
               class="w-full"
               aria-label="Поиск полуфабрикатов по названию" /></IconField
-          ><label for="preparation-search" class="text-xs">Поиск по названию</label></FloatLabel
+          ><label for="preparation-search" class="text-xs whitespace-nowrap"
+            >Поиск по названию</label
+          ></FloatLabel
         >
         <FloatLabel variant="on" class="min-w-0"
           ><Select

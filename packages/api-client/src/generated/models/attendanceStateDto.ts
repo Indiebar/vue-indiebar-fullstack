@@ -8,6 +8,7 @@
 import type { AttendanceIntervalDto } from './attendanceIntervalDto';
 
 export interface AttendanceStateDto {
+  membershipId: string;
   timeZone: string;
   /** @nullable */
   openInterval?: AttendanceIntervalDto | null;

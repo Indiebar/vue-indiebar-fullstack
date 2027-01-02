@@ -193,7 +193,7 @@
       processError
     }}</AppMessage>
     <template v-if="!referencesQuery.isLoading.value" #footer>
-      <div v-if="!processMode" class="flex w-full flex-wrap justify-end gap-2">
+      <div v-if="!processMode" class="flex w-full flex-nowrap justify-end gap-2">
         <Button
           label="Отмена"
           type="button"
@@ -204,7 +204,7 @@
           @click="requestVisibilityChange(false)"
         />
         <Button
-          v-if="canManage"
+          v-if="canManage && mode === 'create'"
           label="Технологическая карта"
           type="button"
           severity="secondary"

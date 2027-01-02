@@ -1,20 +1,16 @@
 <template>
   <section
-    :class="
-      embedded
-        ? 'w-full min-w-0'
-        : 'w-full min-w-0 rounded-lg border border-[var(--p-content-border-color)] p-2'
-    "
-    :aria-labelledby="embedded ? undefined : 'venue-reminders-title'"
+    class="w-full min-w-0 rounded-lg border border-[var(--p-content-border-color)] p-2"
+    aria-labelledby="venue-reminders-title"
   >
-    <header v-if="!embedded" class="flex items-center justify-between gap-2">
+    <header class="flex items-center justify-between gap-2">
       <div class="flex min-w-0 flex-1 items-center gap-2">
         <i class="pi pi-check-square text-sm text-primary" aria-hidden="true" />
-        <h2 id="venue-reminders-title" class="text-sm font-semibold">Задачи</h2>
+        <h2 id="venue-reminders-title" class="text-sm font-semibold">Личные задачи</h2>
       </div>
       <Button
         :icon="collapsed ? 'pi pi-chevron-down' : 'pi pi-chevron-up'"
-        :aria-label="collapsed ? 'Развернуть задачи' : 'Свернуть задачи'"
+        :aria-label="collapsed ? 'Развернуть личные задачи' : 'Свернуть личные задачи'"
         :aria-expanded="!collapsed"
         size="small"
         severity="secondary"
@@ -118,7 +114,7 @@ import { computed, ref, toRef } from "vue";
 import type { VenueReminderDto } from "@indiebar/api-client";
 import { useVenueReminders } from "~/features/workspace/composables/useVenueReminders";
 
-const props = defineProps<{ companyId: string; venueId: string; embedded?: boolean }>();
+const props = defineProps<{ companyId: string; venueId: string }>();
 const { remindersQuery, createMutation, completionMutation, deleteMutation } = useVenueReminders(
   toRef(props, "companyId"),
   toRef(props, "venueId"),

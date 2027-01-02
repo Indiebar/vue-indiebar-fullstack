@@ -5,75 +5,83 @@
       :key="row.id"
       class="ingredient-row grid items-start gap-2 rounded-lg border border-[var(--p-content-border-color)] p-3 pt-5"
     >
-      <FloatLabel variant="on">
-        <InputText
-          :id="'ingredient-name-' + row.id"
-          :model-value="row.name"
-          readonly
-          fluid
-          size="small"
-        />
-        <label :for="'ingredient-name-' + row.id" class="text-xs">Продукт</label>
-      </FloatLabel>
-      <FloatLabel variant="on">
-        <InputText
-          :id="'ingredient-gross-' + row.id"
-          :model-value="display(row.amount)"
-          inputmode="decimal"
-          fluid
-          size="small"
-          :invalid="!row.amount.trim()"
-          @focus="trackGross(row)"
-          @blur="followingGross.delete(row.id)"
-          @update:model-value="changeGross(row, $event)"
-        />
-        <label :for="'ingredient-gross-' + row.id" class="text-xs">Брутто</label>
-      </FloatLabel>
-      <FloatLabel variant="on">
-        <Select
-          ref="grossUnitSelect"
-          :input-id="'ingredient-gross-unit-' + row.id"
-          :model-value="row.unit"
-          :options="choices(row.unit)"
-          append-to="body"
-          :pt="{ overlay: { class: 'w-max min-w-full' } }"
-          size="small"
-          class="w-full"
-          :invalid="!row.unit"
-          @show="keepUnitDropdownsOpen"
-          @update:model-value="changeUnit(row, 'gross', $event)"
-        />
-        <label :for="'ingredient-gross-unit-' + row.id" class="text-xs">Ед. изм.</label>
-      </FloatLabel>
-      <FloatLabel variant="on">
-        <InputText
-          :id="'ingredient-net-' + row.id"
-          :model-value="display(row.netAmount)"
-          inputmode="decimal"
-          fluid
-          size="small"
-          :invalid="!row.netAmount.trim() || Boolean(row.netNeedsReview)"
-          @update:model-value="changeNet(row, $event)"
-        />
-        <label :for="'ingredient-net-' + row.id" class="text-xs">Нетто</label>
-      </FloatLabel>
-      <FloatLabel variant="on">
-        <Select
-          ref="netUnitSelect"
-          :input-id="'ingredient-net-unit-' + row.id"
-          :model-value="row.netUnit"
-          :options="choices(row.netUnit)"
-          append-to="body"
-          :pt="{ overlay: { class: 'w-max min-w-full' } }"
-          size="small"
-          class="w-full"
-          :invalid="!row.netUnit"
-          @show="keepUnitDropdownsOpen"
-          @update:model-value="changeUnit(row, 'net', $event)"
-        />
-        <label :for="'ingredient-net-unit-' + row.id" class="text-xs">Ед. изм.</label>
-      </FloatLabel>
-      <AppCrossButton label="Удалить исходный продукт" @click="emit('remove', row.id)" />
+      <div class="ingredient-product min-w-0">
+        <FloatLabel variant="on">
+          <InputText
+            :id="'ingredient-name-' + row.id"
+            :model-value="row.name"
+            readonly
+            fluid
+            size="small"
+          />
+          <label :for="'ingredient-name-' + row.id" class="text-xs">Продукт</label>
+        </FloatLabel>
+      </div>
+      <div class="ingredient-gross grid min-w-0 grid-cols-[minmax(0,1fr)_6rem] gap-2 pt-2">
+        <FloatLabel variant="on">
+          <InputText
+            :id="'ingredient-gross-' + row.id"
+            :model-value="display(row.amount)"
+            inputmode="decimal"
+            fluid
+            size="small"
+            :invalid="!row.amount.trim()"
+            @focus="trackGross(row)"
+            @blur="followingGross.delete(row.id)"
+            @update:model-value="changeGross(row, $event)"
+          />
+          <label :for="'ingredient-gross-' + row.id" class="text-xs">Брутто</label>
+        </FloatLabel>
+        <FloatLabel variant="on">
+          <Select
+            ref="grossUnitSelect"
+            :input-id="'ingredient-gross-unit-' + row.id"
+            :model-value="row.unit"
+            :options="choices(row.unit)"
+            append-to="body"
+            :pt="{ overlay: { class: 'w-max min-w-full' } }"
+            size="small"
+            class="w-full"
+            :invalid="!row.unit"
+            @show="keepUnitDropdownsOpen"
+            @update:model-value="changeUnit(row, 'gross', $event)"
+          />
+          <label :for="'ingredient-gross-unit-' + row.id" class="text-xs">Ед. изм.</label>
+        </FloatLabel>
+      </div>
+      <div class="ingredient-net grid min-w-0 grid-cols-[minmax(0,1fr)_6rem] gap-2 pt-2">
+        <FloatLabel variant="on">
+          <InputText
+            :id="'ingredient-net-' + row.id"
+            :model-value="display(row.netAmount)"
+            inputmode="decimal"
+            fluid
+            size="small"
+            :invalid="!row.netAmount.trim() || Boolean(row.netNeedsReview)"
+            @update:model-value="changeNet(row, $event)"
+          />
+          <label :for="'ingredient-net-' + row.id" class="text-xs">Нетто</label>
+        </FloatLabel>
+        <FloatLabel variant="on">
+          <Select
+            ref="netUnitSelect"
+            :input-id="'ingredient-net-unit-' + row.id"
+            :model-value="row.netUnit"
+            :options="choices(row.netUnit)"
+            append-to="body"
+            :pt="{ overlay: { class: 'w-max min-w-full' } }"
+            size="small"
+            class="w-full"
+            :invalid="!row.netUnit"
+            @show="keepUnitDropdownsOpen"
+            @update:model-value="changeUnit(row, 'net', $event)"
+          />
+          <label :for="'ingredient-net-unit-' + row.id" class="text-xs">Ед. изм.</label>
+        </FloatLabel>
+      </div>
+      <div class="ingredient-remove">
+        <AppCrossButton label="Удалить исходный продукт" @click="emit('remove', row.id)" />
+      </div>
     </div>
   </div>
 </template>
@@ -144,9 +152,11 @@ function changeUnit(row: ProcessIngredient, side: "gross" | "net", unit: string)
   const converted =
     previous === unit
       ? amount
-      : value !== undefined && rounded !== undefined && Math.abs(value - rounded) < 0.000000001
-        ? String(rounded)
-        : "";
+      : !previous && target?.kind === "mass"
+        ? amount
+        : value !== undefined && rounded !== undefined && Math.abs(value - rounded) < 0.000000001
+          ? String(rounded)
+          : "";
   if (side === "gross") {
     row.unit = unit;
     row.amount = converted;
@@ -161,25 +171,26 @@ function changeUnit(row: ProcessIngredient, side: "gross" | "net", unit: string)
 <style scoped>
 .ingredient-row {
   grid-template-columns: minmax(0, 1fr) 2rem;
+  grid-template-areas:
+    "product remove"
+    "gross gross"
+    "net net";
 }
 
-.ingredient-row > :first-child {
-  grid-column: 1;
+.ingredient-product {
+  grid-area: product;
 }
 
-.ingredient-row > :last-child {
-  grid-column: 2;
-  grid-row: 1;
+.ingredient-gross {
+  grid-area: gross;
 }
 
-.ingredient-row > :nth-child(2),
-.ingredient-row > :nth-child(4) {
-  grid-column: 1;
+.ingredient-net {
+  grid-area: net;
 }
 
-.ingredient-row > :nth-child(3),
-.ingredient-row > :nth-child(5) {
-  grid-column: 2;
+.ingredient-remove {
+  grid-area: remove;
 }
 
 @media (min-width: 640px) {
@@ -187,14 +198,11 @@ function changeUnit(row: ProcessIngredient, side: "gross" | "net", unit: string)
     grid-template-columns: minmax(0, 1fr) 4.5rem 6rem 4.5rem 6rem 2rem;
   }
 
-  .ingredient-row > :first-child,
-  .ingredient-row > :last-child,
-  .ingredient-row > :nth-child(2),
-  .ingredient-row > :nth-child(3),
-  .ingredient-row > :nth-child(4),
-  .ingredient-row > :nth-child(5) {
-    grid-column: auto;
-    grid-row: auto;
+  .ingredient-product,
+  .ingredient-gross,
+  .ingredient-net,
+  .ingredient-remove {
+    display: contents;
   }
 }
 </style>

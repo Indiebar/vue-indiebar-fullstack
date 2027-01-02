@@ -47,7 +47,10 @@
             v-else
             v-model="sortableChecklists"
             tag="ul"
-            :class="['space-y-2', checklists.length > 10 && 'dashboard-list-scroll--checklists']"
+            :class="[
+              'w-full min-w-0 space-y-2',
+              checklists.length > 10 && 'dashboard-list-scroll--checklists',
+            ]"
             aria-label="Чек-листы заведения"
             handle=".checklist-order-drag-handle"
             ghost-class="checklist-order-ghost"
@@ -58,14 +61,14 @@
             <li
               v-for="checklist in sortableChecklists"
               :key="checklist.id"
-              class="checklist-item flex min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-[var(--p-content-border-color)] px-2 py-0 transition-colors"
+              class="checklist-item flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-[var(--p-content-border-color)] px-2 py-0 transition-colors"
             >
               <Button
                 unstyled
-                class="min-w-0 flex-1 cursor-pointer rounded-sm text-left focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
+                class="w-0 min-w-0 flex-1 cursor-pointer rounded-sm text-left focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
                 @click="openViewDialog(checklist)"
               >
-                <span class="break-words text-sm">{{ checklist.title }}</span>
+                <span class="block min-w-0 truncate text-sm">{{ checklist.title }}</span>
               </Button>
               <div v-if="canManage" class="flex shrink-0 items-center gap-1">
                 <Button

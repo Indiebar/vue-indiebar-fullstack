@@ -1,82 +1,73 @@
 <template>
-  <section class="w-full min-w-0 rounded-lg border border-[var(--p-content-border-color)] p-2">
-    <header class="flex flex-wrap items-center gap-2">
-      <div class="flex items-center gap-2">
+  <section
+    class="w-full min-w-0 rounded-lg border border-[var(--p-content-border-color)] p-2"
+    aria-labelledby="venue-work-tasks-title"
+  >
+    <header class="flex min-w-0 items-center gap-2">
+      <div class="flex min-w-0 flex-1 items-center gap-2">
         <i class="pi pi-check-square text-sm text-primary" aria-hidden="true" />
-        <h2 class="text-sm font-semibold">Задачи</h2>
+        <h2 id="venue-work-tasks-title" class="min-w-0 flex-1 truncate text-sm font-semibold">
+          Командные задачи
+        </h2>
       </div>
-      <SelectButton
-        v-model="tab"
-        :options="tabs"
-        option-label="label"
-        option-value="value"
-        :allow-empty="false"
-        size="small"
-      >
-        <template #option="{ option }">
-          <span class="flex items-center gap-1">
-            {{ option.label }}
-            <span
-              class="inline-flex size-5 items-center justify-center rounded-full bg-[var(--p-content-border-color)] text-xs"
-            >
-              {{ option.count }}
-            </span>
-          </span>
-        </template>
-      </SelectButton>
-      <Button
-        v-if="canManage && tab === 'work'"
-        label="Новая задача"
-        size="small"
-        class="ml-auto"
-        @click="edit()"
-      />
+      <div class="flex shrink-0 items-center gap-1">
+        <Button v-if="canManage" label="Создать задачу" size="small" @click="edit()" />
+        <Button
+          :icon="collapsed ? 'pi pi-chevron-down' : 'pi pi-chevron-up'"
+          :aria-label="collapsed ? 'Развернуть командные задачи' : 'Свернуть командные задачи'"
+          :aria-expanded="!collapsed"
+          size="small"
+          severity="secondary"
+          variant="text"
+          class="workspace-action-icon-button"
+          @click="collapsed = !collapsed"
+        />
+      </div>
     </header>
-    <div class="mt-2 space-y-2">
-      <AppMessage v-if="error" severity="error" :closable="false">{{ error }}</AppMessage>
-      <MyVenueReminders
-        v-if="tab === 'personal'"
-        embedded
-        :company-id="companyId"
-        :venue-id="venueId"
-      />
-      <template v-else>
-        <LoadingIndicator v-if="query.isLoading.value" />
-        <AppMessage v-else-if="query.isError.value" severity="error" :closable="false">
-          Не удалось загрузить задачи.
-        </AppMessage>
-        <p v-else-if="!tasks.length" class="text-xs text-color-secondary">Пока задач нет.</p>
-        <ul v-else class="space-y-2">
-          <li
-            v-for="task in tasks"
-            :key="task.id"
-            class="flex min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-[var(--p-content-border-color)] px-2 py-0 transition-colors hover:bg-[color-mix(in_srgb,var(--p-primary-100)_70%,var(--p-content-background))]"
-            @click="open(task)"
-          >
-            <Checkbox
-              v-if="task.status === 'OPEN' && task.members.some((m) => m.userId === userId)"
-              binary
-              size="small"
-              :model-value="false"
-              aria-label="Выполнить задачу"
-              @click.stop
-              @update:model-value="complete(task.id)"
-            />
-            <i v-else-if="task.status === 'COMPLETED'" class="pi pi-check text-primary" />
-            <Button
-              unstyled
-              class="min-w-0 flex-1 cursor-pointer rounded-sm text-left focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
-              @click.stop="open(task)"
+    <Transition name="dashboard-collapse">
+      <div v-if="!collapsed" class="dashboard-collapse min-w-0">
+        <div class="min-w-0 space-y-2">
+          <AppMessage v-if="error" severity="error" :closable="false">{{ error }}</AppMessage>
+          <LoadingIndicator v-if="query.isLoading.value" />
+          <AppMessage v-else-if="query.isError.value" severity="error" :closable="false">
+            Не удалось загрузить задачи.
+          </AppMessage>
+          <p v-else-if="!tasks.length" class="text-xs text-color-secondary">Пока задач нет.</p>
+          <ul v-else class="min-w-0 space-y-2">
+            <li
+              v-for="task in tasks"
+              :key="task.id"
+              class="flex w-full min-w-0 items-center gap-2 rounded-lg border border-[var(--p-content-border-color)] px-2 py-0 transition-colors hover:bg-[color-mix(in_srgb,var(--p-primary-100)_70%,var(--p-content-background))]"
             >
-              <span class="break-words text-sm">{{ task.title }}</span>
-              <span v-if="task.changed" class="text-xs text-primary">Изменено</span>
-            </Button>
-            <span class="size-2 shrink-0 rounded-full" :class="deadlineColor(task)" />
-            <span class="text-xs text-color-secondary">{{ deadline(task) }}</span>
-          </li>
-        </ul>
-      </template>
-    </div>
+              <Checkbox
+                v-if="task.status === 'OPEN' && task.members.some((m) => m.userId === userId)"
+                binary
+                size="small"
+                :model-value="false"
+                class="cursor-pointer"
+                aria-label="Выполнить задачу"
+                @update:model-value="complete(task.id)"
+              />
+              <Button
+                unstyled
+                type="button"
+                :aria-label="`Открыть задачу «${task.title}»`"
+                class="flex w-0 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-sm text-left focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
+                @click="open(task)"
+              >
+                <i v-if="task.status === 'COMPLETED'" class="pi pi-check shrink-0 text-primary" />
+                <span class="min-w-0 flex-1 truncate text-sm">{{ task.title }}</span>
+                <span v-if="task.changed" class="shrink-0 text-xs text-primary">Изменено</span>
+                <span class="size-2 shrink-0 rounded-full" :class="deadlineColor(task)" />
+                <span class="shrink-0 whitespace-nowrap text-xs text-color-secondary">{{
+                  deadline(task)
+                }}</span>
+              </Button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </Transition>
     <AppDrawer
       v-model:visible="detailsVisible"
       :header="selected?.title ?? ''"
@@ -171,8 +162,8 @@
             />
           </div>
           <div
-            v-for="(event, index) in selected.events.filter((item) => item.kind !== 'created')"
-            :key="index"
+            v-for="(event, index) in taskDetailsEvents"
+            :key="`${event.kind}-${event.createdAt}-${index}`"
             class="space-y-2 text-sm"
           >
             <template v-if="event.kind === 'updated' || event.kind === 'rescheduled'">
@@ -190,11 +181,15 @@
                 ><span class="whitespace-pre-wrap text-right">{{ event.data.reason }}</span>
               </div>
               <div
-                v-for="change in changeLabels(event.data)"
-                :key="change"
-                class="flex justify-between gap-2"
+                v-if="changeLabels(event.data, event.kind).length"
+                class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2"
               >
-                <span>Изменение:</span><span class="text-right">{{ change }}</span>
+                <span>Изменения:</span>
+                <div class="space-y-1 text-right">
+                  <p v-for="change in changeLabels(event.data, event.kind)" :key="change">
+                    {{ change }}
+                  </p>
+                </div>
               </div>
             </template>
             <p v-else class="text-xs text-color-secondary">
@@ -202,36 +197,47 @@
               {{ new Date(event.createdAt).toLocaleString("ru-RU") }} {{ event.data.reason }}
             </p>
           </div>
-          <p v-if="canReportTask" class="text-sm font-medium">Сообщить о препятствии</p>
-          <FloatLabel v-if="canReportTask && confirmAction !== 'close'" variant="on">
-            <Textarea
+          <FloatLabel v-if="canReportTask && confirmAction !== 'close'" variant="on" class="w-full">
+            <InputText
               id="task-obstacle-reason"
               v-model="reason"
-              auto-resize
-              rows="1"
+              class="w-full"
               maxlength="500"
               size="small"
-              class="w-full resize-none"
+              :invalid="reasonAttempted && !reason.trim()"
             />
             <label for="task-obstacle-reason" class="text-xs">Причина</label>
           </FloatLabel>
+          <div v-if="completionEvents.length" class="space-y-2">
+            <div
+              v-for="event in completionEvents"
+              :key="`${event.kind}-${event.createdAt}`"
+              class="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm"
+              :style="{
+                borderColor: 'var(--p-content-border-color)',
+                backgroundColor: 'var(--p-surface-100)',
+              }"
+            >
+              <span class="text-xs text-color-secondary">{{ eventLabel(event.kind) }}</span>
+              <span class="text-xs text-color-secondary">
+                {{ event.actorName }} · {{ new Date(event.createdAt).toLocaleString("ru-RU") }}
+              </span>
+            </div>
+          </div>
         </div>
         <div v-if="!confirmAction" class="flex flex-wrap justify-end gap-2">
           <Button
             v-if="canReportTask"
-            label="Не могу выполнить"
+            label="Выполнить"
             size="small"
-            severity="secondary"
-            :disabled="!reason.trim()"
-            @click="act(selected.id, 'obstacle', reason)"
+            @click="complete(selected.id)"
           />
           <Button
             v-if="canReportTask"
-            label="Не выполнено"
+            label="Не выполнена"
             size="small"
             severity="secondary"
-            :disabled="!reason.trim()"
-            @click="act(selected.id, 'not_completed', reason)"
+            @click="reportNotCompleted(selected.id)"
           />
           <Button
             v-if="canManage && selected.status === 'OPEN'"
@@ -442,10 +448,8 @@ import { requestApi } from "~/utils/api-response";
 import { compactMessagePt } from "~/utils/primevue-message";
 import { venueRouteFromParams } from "~/utils/workspace-route";
 import type { WorkTaskActionDto, WorkTaskDto, WorkTaskInputDto } from "@indiebar/api-client";
-import { useVenueReminders } from "~/features/workspace/composables/useVenueReminders";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { useWorkTasks } from "~/features/workspace/composables/useWorkTasks";
-import MyVenueReminders from "./MyVenueReminders.vue";
 
 const props = defineProps<{ companyId: string; venueId: string; canManage: boolean }>();
 const { query, candidates, save, action } = useWorkTasks(
@@ -453,17 +457,16 @@ const { query, candidates, save, action } = useWorkTasks(
   toRef(props, "venueId"),
 );
 const identity = useIdentityFlow();
-const { remindersQuery } = useVenueReminders(toRef(props, "companyId"), toRef(props, "venueId"));
 function memberName(member: WorkTaskDto["members"][number]) {
   return (member.user.profile as { fullName?: string } | null)?.fullName ?? member.userId;
 }
 const eventLabels: Record<string, string> = {
   rescheduled: "Перенесена",
-  composition_completed: "Выполнена текущим составом",
+  composition_completed: "Выполнено",
   created: "Создана",
   updated: "Изменена",
-  complete: "Выполнена",
-  undo: "Отменено выполнение",
+  complete: "Выполнено",
+  undo: "Отменено",
   return: "Возвращена в работу",
   obstacle: "Препятствие",
   not_completed: "Не выполнена",
@@ -474,7 +477,7 @@ const eventLabels: Record<string, string> = {
 function eventLabel(kind: string) {
   return eventLabels[kind] ?? kind;
 }
-function changeLabels(data: Record<string, unknown>) {
+function changeLabels(data: Record<string, unknown>, eventKind?: string) {
   const before = data.before as Record<string, unknown> | null;
   const after = data.after as Record<string, unknown> | null;
   if (!before || !after) return [];
@@ -499,21 +502,25 @@ function changeLabels(data: Record<string, unknown>) {
         ? "—"
         : String(value);
   };
+  const dateChanged =
+    display(before.dueDate, "dueDate") !== display(after.dueDate, "dueDate") ||
+    display(before.dueMinute, "dueMinute") !== display(after.dueMinute, "dueMinute");
+  const assignmentChanged = ["assignment", "shiftCode", "mode"].some(
+    (key) => display(before[key], key) !== display(after[key], key),
+  );
+  const dateBasedRecipientsChanged =
+    eventKind === "rescheduled" &&
+    dateChanged &&
+    !assignmentChanged &&
+    ["DATE", "SHIFT"].includes(String(before.assignment));
   return Object.entries(labels)
+    .filter(([key]) => key !== "memberNames" || !dateBasedRecipientsChanged)
     .filter(([key]) => display(before[key], key) !== display(after[key], key))
     .map(([key, label]) => `${label}: ${display(before[key], key)} → ${display(after[key], key)}`);
 }
 const userId = computed(() => identity.currentUser.value?.id);
 const tasks = computed(() => query.data.value ?? []);
-const tab = ref("work");
-const tabs = computed(() => [
-  { label: "Команда", count: tasks.value.filter((t) => t.status === "OPEN").length, value: "work" },
-  {
-    label: "Личные",
-    count: (remindersQuery.data.value ?? []).filter((r) => !r.completedAt).length,
-    value: "personal",
-  },
-]);
+const collapsed = ref(false);
 const assignments = [
   { label: "Все сотрудники", value: "ALL" },
   { label: "Все сотрудники на смене", value: "DATE" },
@@ -546,6 +553,16 @@ const originalDate = ref("");
 const originalTime = ref("");
 const selectedId = ref<string>();
 const selected = computed(() => tasks.value.find((t) => t.id === selectedId.value));
+const completionEventKinds = ["complete", "undo", "composition_completed"];
+const taskDetailsEvents = computed(
+  () =>
+    selected.value?.events.filter(
+      (event) => event.kind !== "created" && !completionEventKinds.includes(event.kind),
+    ) ?? [],
+);
+const completionEvents = computed(
+  () => selected.value?.events.filter((event) => completionEventKinds.includes(event.kind)) ?? [],
+);
 const canReportTask = computed(() => {
   const task = selected.value;
   return (
@@ -560,6 +577,7 @@ const canReportTask = computed(() => {
   );
 });
 const reason = ref("");
+const reasonAttempted = ref(false);
 const error = ref("");
 const confirmAction = ref<"close" | "delete" | "">("");
 const undoId = ref("");
@@ -694,6 +712,7 @@ function open(task: WorkTaskDto) {
   selectedId.value = task.id;
   detailsVisible.value = true;
   reason.value = "";
+  reasonAttempted.value = false;
   confirmAction.value = "";
   if (task.changed) void act(task.id, "seen");
 }
@@ -765,12 +784,18 @@ async function act(id: string, operation: string, comment?: string, memberId?: s
     });
     reason.value = "";
     confirmAction.value = "";
-    if (operation === "close" || operation === "delete") detailsVisible.value = false;
+    if (operation === "close" || operation === "delete" || operation === "not_completed")
+      detailsVisible.value = false;
     return true;
   } catch (e) {
     error.value = e instanceof Error ? e.message : "Не удалось изменить задачу";
     return false;
   }
+}
+async function reportNotCompleted(id: string) {
+  reasonAttempted.value = true;
+  if (!reason.value.trim()) return;
+  await act(id, "not_completed", reason.value);
 }
 async function complete(id: string) {
   if (!(await act(id, "complete"))) return;

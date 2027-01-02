@@ -1,51 +1,56 @@
 <template>
   <section class="w-full min-w-0 pt-2">
-    <div class="min-w-0 overflow-x-auto">
-      <div class="flex min-w-[48rem] items-center justify-between gap-3">
-        <div class="flex w-48 shrink-0 items-center justify-between gap-2">
-          <Button
-            icon="pi pi-chevron-left"
-            severity="secondary"
-            variant="outlined"
-            size="small"
-            aria-label="Предыдущий месяц"
-            :disabled="!canMoveMonth(-1)"
-            @click="moveMonth(-1)"
-          />
-          <span class="min-w-0 flex-1 text-center text-sm">{{ currentMonthLabel }}</span>
-          <Button
-            icon="pi pi-chevron-right"
-            severity="secondary"
-            variant="outlined"
-            size="small"
-            aria-label="Следующий месяц"
-            :disabled="!canMoveMonth(1)"
-            @click="moveMonth(1)"
-          />
-        </div>
-        <div class="flex shrink-0 items-center gap-3">
-          <Button
-            label="Скачать PDF"
-            severity="secondary"
-            variant="outlined"
-            size="small"
-            :disabled="optionsQuery.isLoading.value || optionsQuery.isError.value"
-            @click="openExportDialog"
-          />
+    <header class="flex shrink-0 flex-wrap items-center gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <Button
+          icon="pi pi-chevron-left"
+          severity="secondary"
+          variant="outlined"
+          size="small"
+          aria-label="Предыдущий месяц"
+          :disabled="!canMoveMonth(-1)"
+          @click="moveMonth(-1)"
+        />
+        <span class="min-w-0 text-center text-sm">{{ currentMonthLabel }}</span>
+        <Button
+          icon="pi pi-chevron-right"
+          severity="secondary"
+          variant="outlined"
+          size="small"
+          aria-label="Следующий месяц"
+          :disabled="!canMoveMonth(1)"
+          @click="moveMonth(1)"
+        />
+      </div>
+      <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
+        <Button
+          v-if="canExportPdf"
+          label="Скачать PDF"
+          severity="secondary"
+          variant="outlined"
+          size="small"
+          :disabled="optionsQuery.isLoading.value || optionsQuery.isError.value"
+          @click="openExportDialog"
+        />
+        <div class="hidden shrink-0 items-center md:flex">
           <Button
             label="Создать списание"
             size="small"
+            class="whitespace-nowrap"
             :disabled="optionsQuery.isLoading.value || optionsQuery.isError.value"
             @click="openCreate"
           />
         </div>
       </div>
-    </div>
+    </header>
 
     <div
-      class="mb-5 grid grid-cols-2 items-center gap-3 pt-2 lg:grid-cols-[minmax(0,1fr)_14rem_12rem_12rem]"
+      class="mb-5 grid grid-cols-2 items-center gap-3 pt-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-[minmax(0,1fr)_14rem_12rem_12rem]"
     >
-      <FloatLabel variant="on" class="col-span-2 min-w-0 lg:col-span-1">
+      <FloatLabel
+        variant="on"
+        class="order-1 col-span-2 min-w-0 md:col-span-3 xl:order-1 xl:col-span-1"
+      >
         <IconField>
           <InputIcon class="pi pi-search" />
           <InputText
@@ -59,7 +64,7 @@
         </IconField>
         <label for="writeoffs-search" class="text-xs">Поиск</label>
       </FloatLabel>
-      <FloatLabel variant="on" class="min-w-0">
+      <FloatLabel variant="on" class="order-2 min-w-0 lg:order-2">
         <Select
           v-model="type"
           input-id="writeoffs-type"
@@ -73,7 +78,10 @@
         />
         <label for="writeoffs-type" class="text-xs">Тип продукции</label>
       </FloatLabel>
-      <FloatLabel variant="on" class="min-w-0">
+      <FloatLabel
+        variant="on"
+        class="order-4 col-span-2 min-w-0 md:order-3 md:col-span-1 xl:order-3 xl:col-span-1"
+      >
         <Select
           v-model="reason"
           input-id="writeoffs-reason-filter"
@@ -87,7 +95,7 @@
         />
         <label for="writeoffs-reason-filter" class="text-xs">Причина</label>
       </FloatLabel>
-      <FloatLabel variant="on" class="min-w-0">
+      <FloatLabel variant="on" class="order-3 min-w-0 md:order-4 xl:order-4">
         <Select
           v-model="category"
           input-id="writeoffs-category"
@@ -138,7 +146,7 @@
       >
         <Column field="productName" header="Продукт" :pt="columnPt">
           <template #body="{ data }">
-            <span class="font-medium">{{ data.productName }}</span>
+            <span class="block truncate font-medium">{{ data.productName }}</span>
           </template>
         </Column>
         <Column
@@ -279,6 +287,7 @@
       </template>
     </AppDialog>
     <AppDialog
+      v-if="canExportPdf"
       v-model:visible="exportVisible"
       modal
       :dismissable-mask="!downloading"
@@ -353,7 +362,7 @@ import IconField from "primevue/iconfield";
 import InputIcon from "primevue/inputicon";
 import { paginatorCurrentPageReportTemplate, responsivePaginatorTemplate } from "~/utils/paginator";
 
-const props = defineProps<{ companyId: string; venueId: string }>();
+const props = defineProps<{ companyId: string; venueId: string; canExportPdf: boolean }>();
 const route = useRoute();
 const router = useRouter();
 const { pageSize, pageSizeOptions, setPageSize } = usePageSizePreference();
@@ -424,8 +433,10 @@ const minimumExportDate = computed(() => {
   return year >= 2000 ? new Date(year, monthNumber - 12, 1) : undefined;
 });
 const maximumExportDate = computed(() => venueToday(options.value.timeZone));
-const canDownloadPdf = computed(() =>
-  Boolean(exportFrom.value && exportTo.value && exportFrom.value <= exportTo.value),
+const canDownloadPdf = computed(
+  () =>
+    props.canExportPdf &&
+    Boolean(exportFrom.value && exportTo.value && exportFrom.value <= exportTo.value),
 );
 const hasFilters = computed(() =>
   Boolean(search.value.trim() || reason.value || type.value || category.value),
@@ -544,10 +555,13 @@ function canMoveMonth(offset: -1 | 1) {
 }
 
 function openCreate() {
+  if (optionsQuery.isLoading.value || optionsQuery.isError.value) return;
   actionError.value = "";
   editing.value = null;
   editorVisible.value = true;
 }
+
+defineExpose({ openCreate });
 
 function openEdit(item: WriteoffResponseHttpDto) {
   actionError.value = "";
@@ -611,6 +625,7 @@ async function remove() {
 }
 
 function openExportDialog() {
+  if (!props.canExportPdf) return;
   exportError.value = "";
   exportFrom.value = new Date(month.value.year, month.value.month - 1, 1);
   const monthEnd = new Date(month.value.year, month.value.month, 0);
@@ -619,7 +634,7 @@ function openExportDialog() {
 }
 
 async function downloadSelectedPeriod() {
-  if (!exportFrom.value || !exportTo.value || !canDownloadPdf.value) return;
+  if (!props.canExportPdf || !exportFrom.value || !exportTo.value || !canDownloadPdf.value) return;
   downloading.value = true;
   exportError.value = "";
   const from = exportDateValue(exportFrom.value);

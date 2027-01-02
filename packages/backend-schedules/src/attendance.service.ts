@@ -28,6 +28,7 @@ export class AttendanceService {
       orderBy: { startedAt: "desc" },
     });
     return {
+      membershipId: context.membershipId,
       timeZone: context.timeZone,
       openInterval: open ? this.view(open, context.timeZone) : null,
     };

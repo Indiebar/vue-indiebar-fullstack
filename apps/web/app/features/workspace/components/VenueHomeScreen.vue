@@ -19,11 +19,11 @@
       <section class="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-3">
         <div
           v-if="workspace.role === 'bar_manager' || workspace.role === 'chef_bartender'"
-          class="order-5 min-w-0 lg:order-none"
+          class="order-6 min-w-0 lg:order-none"
         >
           <ProductCostCalculator :workspace="workspace" />
         </div>
-        <div class="order-3 min-w-0 lg:order-none">
+        <div class="order-4 min-w-0 lg:order-none">
           <VenueChecklists
             :company-id="workspace.company.id"
             :venue-id="workspace.venue.id"
@@ -31,7 +31,7 @@
             :can-mark="workspace.role === 'bartender' || workspace.role === 'senior_bartender'"
           />
         </div>
-        <div class="order-4 min-w-0 lg:order-none">
+        <div class="order-5 min-w-0 lg:order-none">
           <TeamAnnouncements
             :company-id="workspace.company.id"
             :venue-id="workspace.venue.id"
@@ -42,7 +42,11 @@
       <Divider layout="vertical" class="!mx-0 !my-0 !hidden self-stretch lg:!flex" />
       <section class="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-3">
         <div class="order-1 min-w-0 lg:order-none">
-          <TodayShiftRoster :company-id="workspace.company.id" :venue-id="workspace.venue.id" />
+          <TodayShiftRoster
+            :company-id="workspace.company.id"
+            :venue-id="workspace.venue.id"
+            :role="workspace.role"
+          />
         </div>
         <div class="order-2 min-w-0 lg:order-none">
           <VenueWorkTasks
@@ -51,9 +55,12 @@
             :can-manage="workspace.permissions.includes('manage_work_tasks')"
           />
         </div>
+        <div class="order-3 min-w-0 lg:order-none">
+          <MyVenueReminders :company-id="workspace.company.id" :venue-id="workspace.venue.id" />
+        </div>
         <div
           v-if="workspace.permissions.includes('view_history')"
-          class="order-6 min-w-0 lg:order-none"
+          class="order-7 min-w-0 lg:order-none"
         >
           <RecentAuditEvents :company-id="workspace.company.id" :venue-id="workspace.venue.id" />
         </div>
@@ -71,6 +78,7 @@ import VenueWorkTasks from "~/features/workspace/components/VenueWorkTasks.vue";
 import RecentAuditEvents from "~/features/workspace/components/RecentAuditEvents.vue";
 import TeamAnnouncements from "~/features/workspace/components/TeamAnnouncements.vue";
 import VenueChecklists from "~/features/workspace/components/VenueChecklists.vue";
+import MyVenueReminders from "~/features/workspace/components/MyVenueReminders.vue";
 import ProductCostCalculator from "~/features/products/components/ProductCostCalculator.vue";
 
 defineOptions({ name: "VenueHomeScreen" });

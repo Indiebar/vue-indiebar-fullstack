@@ -1,5 +1,6 @@
 <template>
   <Toast
+    class="app-toast"
     position="top-right"
     :pt="{
       messageContent: { class: '!items-center' },

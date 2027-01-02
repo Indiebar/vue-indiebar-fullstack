@@ -17870,6 +17870,10 @@
       "AttendanceStateDto": {
         "type": "object",
         "properties": {
+          "membershipId": {
+            "type": "string",
+            "format": "uuid"
+          },
           "timeZone": {
             "type": "string",
             "example": "Europe/Moscow"
@@ -17885,6 +17889,7 @@
           }
         },
         "required": [
+          "membershipId",
           "timeZone"
         ]
       },

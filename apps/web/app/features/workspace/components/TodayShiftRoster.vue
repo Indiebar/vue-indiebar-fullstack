@@ -6,30 +6,43 @@
     <header class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 lg:flex">
       <div class="col-span-1 flex min-w-0 items-center gap-2 lg:contents">
         <i class="pi pi-calendar text-sm text-primary" aria-hidden="true" />
-        <h2 :id="headingId" class="whitespace-nowrap text-sm font-semibold">{{ title }}</h2>
+        <h2
+          :id="headingId"
+          class="min-w-0 flex-1 truncate text-sm font-semibold lg:flex-none lg:whitespace-nowrap"
+        >
+          {{ title }}
+        </h2>
         <Divider
-          v-if="!isLoading && !isError"
+          v-if="!canPunch && !isLoading && !isError"
           layout="vertical"
-          class="!hidden !mx-0 !my-0 self-stretch xl:!flex lg:order-3"
+          class="!hidden !mx-0 !my-0 self-stretch xl:!flex lg:order-1"
         />
         <span
-          v-if="!isLoading && !isError"
-          class="ml-auto shrink-0 whitespace-nowrap text-xs text-color-secondary lg:order-3 lg:text-sm"
+          v-if="!canPunch && !isLoading && !isError"
+          class="ml-auto shrink-0 whitespace-nowrap text-xs text-color-secondary lg:order-4 lg:text-sm"
         >
           {{ shifts.length }} {{ employeeWord(shifts.length) }}
         </span>
       </div>
-      <Button
-        :icon="collapsed ? 'pi pi-chevron-down' : 'pi pi-chevron-up'"
-        :aria-label="collapsed ? 'Развернуть смену' : 'Свернуть смену'"
-        :aria-expanded="!collapsed"
-        size="small"
-        severity="secondary"
-        variant="text"
-        class="workspace-action-icon-button col-start-2 row-start-1 shrink-0 lg:order-last"
-        @click="collapsed = !collapsed"
-      />
-      <div class="col-span-2 hidden items-center gap-1 xl:contents">
+      <div class="col-start-2 row-start-1 ml-auto flex shrink-0 items-center gap-1 lg:order-last">
+        <AttendancePunchButton
+          v-if="canPunch"
+          :company-id="companyId"
+          :venue-id="venueId"
+          :role="role"
+        />
+        <Button
+          :icon="collapsed ? 'pi pi-chevron-down' : 'pi pi-chevron-up'"
+          :aria-label="collapsed ? 'Развернуть смену' : 'Свернуть смену'"
+          :aria-expanded="!collapsed"
+          size="small"
+          severity="secondary"
+          variant="text"
+          class="workspace-action-icon-button shrink-0"
+          @click="collapsed = !collapsed"
+        />
+      </div>
+      <div v-if="!canPunch" class="col-span-2 hidden items-center gap-1 xl:contents">
         <Button
           icon="pi pi-chevron-left"
           aria-label="Предыдущий день"
@@ -54,6 +67,11 @@
           @click="nextDay"
         />
       </div>
+      <Divider
+        v-if="!canPunch && !isLoading && !isError"
+        layout="vertical"
+        class="!hidden !mx-0 !my-0 self-stretch xl:!flex lg:order-3"
+      />
     </header>
 
     <Transition name="dashboard-collapse">
@@ -118,10 +136,13 @@
 
 <script setup lang="ts">
 import { computed, ref, toRef } from "vue";
+import type { Workspace } from "~/types/user-workspaces";
 import { useTodayShiftRoster } from "~/features/schedule/composables/useTodayShiftRoster";
+import AttendancePunchButton from "~/features/schedule/components/AttendancePunchButton.vue";
 
-const props = defineProps<{ companyId: string; venueId: string }>();
+const props = defineProps<{ companyId: string; venueId: string; role: Workspace["role"] }>();
 const headingId = useId();
+const canPunch = computed(() => props.role === "bartender" || props.role === "senior_bartender");
 const collapsed = ref(false);
 const { date, isToday, title, canGoPrevious, canGoNext, monthQuery, nextDay, previousDay, shifts } =
   useTodayShiftRoster(toRef(props, "companyId"), toRef(props, "venueId"));

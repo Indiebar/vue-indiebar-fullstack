@@ -96,7 +96,7 @@
             <span class="roster-name-compact min-w-0 truncate">{{ employee.compactName }}</span>
             <span class="roster-name-full min-w-0 truncate">{{ employee.name }}</span>
             <AppTag :value="employee.role" severity="secondary" />
-            <AppTag :value="employee.shift" severity="secondary" />
+            <AppTag :value="employee.shift" :severity="employee.shiftSeverity" />
             <span class="roster-hours hidden text-right text-xs tabular-nums md:block">{{
               employee.hours
             }}</span>
@@ -124,7 +124,15 @@
       <section class="min-w-0 rounded-lg border border-[var(--p-content-border-color)] p-2">
         <header class="flex min-w-0 items-center gap-2">
           <i class="pi pi-check-square text-sm text-primary" aria-hidden="true" />
-          <h3 class="min-w-0 flex-1 text-sm font-semibold">Задачи</h3>
+          <h3 class="min-w-0 flex-1 truncate text-sm font-semibold">Командные задачи</h3>
+          <Button
+            as="span"
+            label="Создать задачу"
+            size="small"
+            tabindex="-1"
+            aria-hidden="true"
+            class="pointer-events-none"
+          />
           <Button
             as="span"
             icon="pi pi-chevron-up"
@@ -136,37 +144,17 @@
             class="workspace-action-icon-button pointer-events-none shrink-0"
           />
         </header>
-        <div class="mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 pt-2">
-          <FloatLabel variant="on">
-            <InputText
-              id="landing-home-new-task"
-              readonly
-              tabindex="-1"
-              class="pointer-events-none w-full"
-              size="small"
-            />
-            <label for="landing-home-new-task" class="text-xs">Новая задача</label>
-          </FloatLabel>
-          <Button
-            as="span"
-            label="Добавить"
-            size="small"
-            tabindex="-1"
-            aria-hidden="true"
-            class="pointer-events-none"
-          />
-        </div>
         <ul class="mt-2 grid gap-1">
-          <li v-for="task in tasks" :key="task" class="flex min-w-0 items-center gap-2 text-sm">
-            <Checkbox
-              :model-value="false"
-              binary
-              size="small"
-              :tabindex="-1"
-              aria-hidden="true"
-              class="pointer-events-none"
-            />
-            <span class="min-w-0 break-words">{{ task }}</span>
+          <li
+            v-for="task in tasks"
+            :key="task.title"
+            class="flex min-w-0 items-center gap-2 rounded-lg border border-[var(--p-content-border-color)] px-2 py-1.5 text-sm"
+          >
+            <span class="min-w-0 flex-1 truncate">{{ task.title }}</span>
+            <span class="size-2 shrink-0 rounded-full" :class="task.indicatorClass" />
+            <span class="shrink-0 whitespace-nowrap text-xs text-color-secondary">
+              {{ task.deadline }}
+            </span>
           </li>
         </ul>
       </section>
@@ -199,10 +187,10 @@
       <section class="min-w-0 rounded-lg border border-[var(--p-content-border-color)] p-2">
         <header class="flex min-w-0 items-center gap-2">
           <i class="pi pi-megaphone text-sm text-primary" aria-hidden="true" />
-          <h3 class="min-w-0 flex-1 text-sm font-semibold">Объявления</h3>
+          <h3 class="min-w-0 flex-1 truncate text-sm font-semibold">Объявления</h3>
           <Button
             as="span"
-            label="Новое объявление"
+            label="Создать объявление"
             size="small"
             tabindex="-1"
             aria-hidden="true"
@@ -241,6 +229,25 @@
                   />
                 </div>
                 <div class="flex shrink-0 items-center gap-1" aria-hidden="true">
+                  <Button
+                    as="span"
+                    icon="pi pi-external-link"
+                    severity="secondary"
+                    variant="text"
+                    size="small"
+                    tabindex="-1"
+                    class="workspace-action-icon-button pointer-events-none"
+                  />
+                  <Button
+                    as="span"
+                    :label="String(announcement.acknowledgementCount)"
+                    icon="pi pi-users"
+                    severity="secondary"
+                    variant="text"
+                    size="small"
+                    tabindex="-1"
+                    class="pointer-events-none"
+                  />
                   <Button
                     as="span"
                     icon="pi pi-pencil"
@@ -284,6 +291,7 @@ const roster = [
     compactName: "Виктор А.",
     role: "Старший бармен",
     shift: "День",
+    shiftSeverity: "success",
     hours: "12:00–00:00",
   },
   {
@@ -291,6 +299,7 @@ const roster = [
     compactName: "Никита О.",
     role: "Бармен",
     shift: "Утро",
+    shiftSeverity: "danger",
     hours: "08:00–20:00",
   },
   {
@@ -298,21 +307,31 @@ const roster = [
     compactName: "Пётр К.",
     role: "Барбек",
     shift: "Ночь",
+    shiftSeverity: "info",
     hours: "18:00–04:00",
   },
 ];
-const tasks = ["Проверить количество смен", "Вызвать мастера по кофемашине"];
+const tasks = [
+  { title: "Принять поставку", deadline: "10.12.2026, 10:00", indicatorClass: "bg-green-500" },
+  {
+    title: "Проверить сроки годности",
+    deadline: "08.12.2026, 18:00",
+    indicatorClass: "bg-red-500",
+  },
+];
 const announcements = [
   {
     title: "Собрание",
     eventDate: "1 дек.",
     eventTime: "09:00",
+    acknowledgementCount: 2,
     body: "Обсудим проблемы и новые стандарты, расставим приоритеты.",
   },
   {
     title: "Инвентаризация",
     eventDate: "6 дек.",
     eventTime: "09:00",
+    acknowledgementCount: 0,
     body: "У кого дневная смена, приходят по графику.",
   },
 ];

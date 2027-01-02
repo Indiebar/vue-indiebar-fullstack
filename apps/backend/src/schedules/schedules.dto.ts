@@ -106,6 +106,9 @@ export class AttendanceIntervalDto {
 }
 
 export class AttendanceStateDto {
+  @ApiProperty({ format: "uuid" })
+  membershipId!: string;
+
   @ApiProperty({ example: "Europe/Moscow" })
   timeZone!: string;
 

@@ -320,7 +320,9 @@
             <span class="w-full text-center font-semibold">Часы факт</span>
           </template>
           <template #body="{ data }">
-            <div class="flex items-center justify-center py-2.5 text-center text-xs tabular-nums">
+            <div
+              class="flex items-center justify-center py-2.5 text-center text-xs leading-none tabular-nums"
+            >
               {{ formatActualHours(data.actualHours) }}
             </div>
           </template>

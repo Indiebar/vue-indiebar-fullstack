@@ -48,6 +48,7 @@ import { WriteoffsService, type WriteoffContext } from "@indiebar/backend-produc
 import { WriteoffExportService } from "@indiebar/backend-exports";
 import {
   CurrentWorkspace,
+  RequirePermissions,
   RequireWorkspaceMembership,
   WorkspacePermissionGuard,
 } from "../organizations/workspace-permission.guard.js";
@@ -286,6 +287,7 @@ export class WriteoffsController {
   }
 
   @Get("export/pdf")
+  @RequirePermissions("export_data")
   @ApiOperation({ summary: "Скачать PDF журнала списаний за период" })
   @ApiQuery({ name: "from", required: true, type: String, format: "date" })
   @ApiQuery({ name: "to", required: true, type: String, format: "date" })

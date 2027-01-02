@@ -2,29 +2,20 @@
   <div v-if="enabled" class="flex shrink-0 items-center">
     <Button
       type="button"
-      :icon="isOpen ? 'pi pi-sign-out' : 'pi pi-sign-in'"
       :aria-label="isOpen ? 'Отметить уход со смены' : 'Отметить приход на смену'"
       :loading="busy"
       :disabled="busy || stateQuery.isLoading.value || stateQuery.isError.value"
       size="small"
-      severity="secondary"
-      variant="outlined"
-      class="app-icon-button lg:hidden"
+      severity="primary"
+      class="shrink-0"
       @click="punch"
-    />
-    <Button
-      type="button"
-      :label="isOpen ? 'Уход' : 'Приход'"
-      :icon="isOpen ? 'pi pi-sign-out' : 'pi pi-sign-in'"
-      :aria-label="isOpen ? 'Отметить уход со смены' : 'Отметить приход на смену'"
-      :loading="busy"
-      :disabled="busy || stateQuery.isLoading.value || stateQuery.isError.value"
-      size="small"
-      severity="secondary"
-      variant="outlined"
-      class="hidden shrink-0 lg:inline-flex"
-      @click="punch"
-    />
+    >
+      <template #default>
+        <i class="p-button-icon" :class="isOpen ? 'pi pi-stop' : 'pi pi-play'" aria-hidden="true" />
+        <span class="lg:hidden">{{ isOpen ? "Закончить" : "Начать" }}</span>
+        <span class="hidden lg:inline">{{ isOpen ? "Закончить смену" : "Начать смену" }}</span>
+      </template>
+    </Button>
     <AppDialog
       v-model:visible="confirmationVisible"
       modal
@@ -51,12 +42,24 @@
         <Button label="Открыть смену" size="small" :loading="busy" @click="confirmStart" />
       </template>
     </AppDialog>
+    <AppDialog
+      v-model:visible="errorVisible"
+      modal
+      header="Не удалось отметить смену"
+      class="dialog-size-sm"
+      :draggable="false"
+      :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
+    >
+      <AppMessage severity="error" :closable="false">{{ errorMessage }}</AppMessage>
+      <template #footer>
+        <Button label="Закрыть" size="small" @click="errorVisible = false" />
+      </template>
+    </AppDialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { useToast } from "primevue/usetoast";
 import { useAttendancePunch } from "../composables/useAttendancePunch";
 
 const props = defineProps<{
@@ -69,8 +72,9 @@ const attendance = useAttendancePunch(props.companyId, props.venueId, enabled.va
 const stateQuery = attendance.stateQuery;
 const busy = ref(false);
 const confirmationVisible = ref(false);
+const errorVisible = ref(false);
+const errorMessage = ref("");
 const minutesSincePreviousEnd = ref(0);
-const toast = useToast();
 const isOpen = computed(() => Boolean(stateQuery.data.value?.openInterval));
 const elapsedLabel = computed(() => formatElapsed(minutesSincePreviousEnd.value));
 
@@ -80,22 +84,15 @@ async function punch(): Promise<void> {
   try {
     if (isOpen.value) {
       await attendance.finish();
-      toast.add({ severity: "success", summary: "Уход отмечен", life: 3000 });
       return;
     }
     const result = await attendance.start();
     if (result.requiresConfirmation) {
       minutesSincePreviousEnd.value = result.minutesSincePreviousEnd ?? 0;
       confirmationVisible.value = true;
-    } else {
-      toast.add({ severity: "success", summary: "Приход отмечен", life: 3000 });
     }
   } catch (cause) {
-    toast.add({
-      severity: "error",
-      summary: cause instanceof Error ? cause.message : "Не удалось отметить смену",
-      life: 5000,
-    });
+    showError(cause, "Не удалось отметить смену");
   } finally {
     busy.value = false;
   }
@@ -107,16 +104,16 @@ async function confirmStart(): Promise<void> {
     const result = await attendance.start(true);
     if (result.requiresConfirmation) throw new Error("Не удалось подтвердить начало смены");
     confirmationVisible.value = false;
-    toast.add({ severity: "success", summary: "Новая смена открыта", life: 3000 });
   } catch (cause) {
-    toast.add({
-      severity: "error",
-      summary: cause instanceof Error ? cause.message : "Не удалось открыть смену",
-      life: 5000,
-    });
+    showError(cause, "Не удалось открыть смену");
   } finally {
     busy.value = false;
   }
+}
+
+function showError(cause: unknown, fallback: string): void {
+  errorMessage.value = cause instanceof Error ? cause.message : fallback;
+  errorVisible.value = true;
 }
 
 function formatElapsed(minutes: number): string {

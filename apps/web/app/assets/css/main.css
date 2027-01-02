@@ -6,6 +6,15 @@
   min-width: 100%;
 }
 
+@media (max-width: 47.999rem) {
+  .p-toast.app-toast {
+    right: 0.5rem;
+    left: 0.5rem;
+    width: auto;
+    max-width: none;
+  }
+}
+
 @media (min-width: 48rem) {
   .catalog-list-table .p-datatable-table {
     width: 100%;

@@ -1,8 +1,10 @@
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
+import type { AttendanceIntervalDto, ScheduleRosterDto } from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
 
 type AttendanceState = {
+  membershipId: string;
   timeZone: string;
   openInterval: {
     id: string;
@@ -50,23 +52,76 @@ export function useAttendancePunch(companyId: string, venueId: string, enabled: 
         body: JSON.stringify(body ?? {}),
       },
     );
-    const result = requestApi<T>(
-      Promise.resolve({ status: response.status, data: await response.json() }),
-    );
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey }),
-      queryClient.invalidateQueries({
-        queryKey: ["schedule-roster", identity.currentUser.value?.id, companyId, venueId],
-      }),
-      queryClient.invalidateQueries({ queryKey: ["schedule", companyId, venueId] }),
-    ]);
+    return requestApi<T>(Promise.resolve({ status: response.status, data: await response.json() }));
+  }
+
+  function updateAfterPunch(
+    openInterval: AttendanceState["openInterval"],
+    nextState: "ARRIVED" | "LEFT",
+    workDate: string,
+  ) {
+    const membershipId = stateQuery.data.value?.membershipId;
+    const currentAttendance =
+      queryClient.getQueryData<AttendanceState>(queryKey) ?? stateQuery.data.value;
+    if (currentAttendance) {
+      queryClient.setQueryData<AttendanceState>(queryKey, { ...currentAttendance, openInterval });
+    }
+
+    const rosterQueryKey = ["schedule-roster", identity.currentUser.value?.id, companyId, venueId];
+    if (membershipId) {
+      let updatedRoster = false;
+      for (const [cachedQueryKey, roster] of queryClient.getQueriesData<ScheduleRosterDto>({
+        queryKey: rosterQueryKey,
+      })) {
+        if (
+          !roster?.days.some(
+            (day) =>
+              day.date === workDate &&
+              day.shifts.some((shift) => shift.membershipId === membershipId),
+          )
+        ) {
+          continue;
+        }
+        updatedRoster = true;
+        queryClient.setQueryData<ScheduleRosterDto>(cachedQueryKey, {
+          ...roster,
+          days: roster.days.map((day) =>
+            day.date === workDate
+              ? {
+                  ...day,
+                  shifts: day.shifts.map((shift) =>
+                    shift.membershipId === membershipId
+                      ? { ...shift, attendanceState: nextState }
+                      : shift,
+                  ),
+                }
+              : day,
+          ),
+        });
+      }
+      if (!updatedRoster) void queryClient.invalidateQueries({ queryKey: rosterQueryKey });
+    } else {
+      void queryClient.invalidateQueries({ queryKey: rosterQueryKey });
+    }
+    void queryClient.invalidateQueries({ queryKey: ["schedule", companyId, venueId] });
+  }
+
+  async function start(confirmSameDayRestart = false): Promise<StartResult> {
+    const result = await mutate<StartResult>("attendance/start", "POST", { confirmSameDayRestart });
+    if (!result.requiresConfirmation && result.interval)
+      updateAfterPunch(result.interval, "ARRIVED", result.interval.workDate);
     return result;
+  }
+
+  async function finish(): Promise<AttendanceIntervalDto> {
+    const interval = await mutate<AttendanceIntervalDto>("attendance/finish", "POST");
+    updateAfterPunch(null, "LEFT", interval.workDate);
+    return interval;
   }
 
   return {
     stateQuery,
-    start: (confirmSameDayRestart = false) =>
-      mutate<StartResult>("attendance/start", "POST", { confirmSameDayRestart }),
-    finish: () => mutate<AttendanceState["openInterval"]>("attendance/finish", "POST"),
+    start,
+    finish,
   };
 }

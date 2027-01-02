@@ -61,13 +61,8 @@
             IndieBar
           </NuxtLink>
         </div>
-        <div class="mobile-workspace-actions flex shrink-0 items-center gap-1">
+        <div class="mobile-workspace-actions flex shrink-0 items-center gap-1 lg:hidden">
           <WorkspaceActionBar class="mobile-action-icons" />
-          <AttendancePunchButton
-            :company-id="workspace.company.id"
-            :venue-id="workspace.venue.id"
-            :role="workspace.role"
-          />
           <AccountProfileButton
             :full-name="fullName"
             :compact-name="firstName"
@@ -85,7 +80,7 @@
           />
         </div>
       </div>
-      <div v-if="isHome" class="mt-2 min-w-0">
+      <div v-if="isHome" class="mt-[18px] min-w-0">
         <slot name="home-search" />
       </div>
     </header>
@@ -114,12 +109,6 @@
           <WorkspaceProductSearch :workspace="workspace" mode="trigger" />
         </div>
         <WorkspaceActionBar class="ml-auto hidden lg:flex" />
-        <AttendancePunchButton
-          :company-id="workspace.company.id"
-          :venue-id="workspace.venue.id"
-          :role="workspace.role"
-          class="hidden lg:flex"
-        />
         <AccountProfileButton
           class="hidden lg:block"
           :full-name="fullName"
@@ -192,7 +181,6 @@ import WorkspaceIdentity from "./WorkspaceIdentity.vue";
 import WorkspaceProductSearch from "~/features/products/components/WorkspaceProductSearch.vue";
 import WorkspaceProductDrawer from "~/components/WorkspaceProductDrawer.vue";
 import WorkspaceActionBar from "./WorkspaceActionBar.vue";
-import AttendancePunchButton from "~/features/schedule/components/AttendancePunchButton.vue";
 
 import AccountProfileButton from "~/features/identity/components/AccountProfileButton.vue";
 import { useSupportUnreadCount } from "~/features/support/composables/useSupportUnreadCount";
@@ -210,7 +198,7 @@ const supportMenuPt = {
 const menuVisible = ref(false);
 const expandedKeys = useState<Record<string, boolean>>(
   `workspace-navigation-expanded-${props.workspace.company.id}-${props.workspace.venue.id}`,
-  () => ({ catalog: true, team: true, management: true }),
+  () => ({ catalog: true, team: true }),
 );
 
 const homePath = computed(() => venueRoute(props.workspace));
@@ -277,25 +265,19 @@ const menuItems = computed<MenuItem[]>(() => {
       linkItem("Полуфабрикаты", paths.value.preparations, isPathActive(paths.value.preparations)),
       linkItem("Гарниры", paths.value.garnishes, isPathActive(paths.value.garnishes)),
       linkItem("Ингредиенты", paths.value.ingredients, isPathActive(paths.value.ingredients)),
-      linkItem("Списания", paths.value.writeoffs, isPathActive(paths.value.writeoffs)),
+      ...(props.workspace.permissions.includes("view_archive")
+        ? [linkItem("Архив", paths.value.archive, isPathActive(paths.value.archive))]
+        : []),
     ],
   });
-  const managementItems: MenuItem[] = [];
-  if (props.workspace.permissions.includes("view_archive")) {
-    managementItems.push(linkItem("Архив", paths.value.archive, isPathActive(paths.value.archive)));
-  }
+  items.push(linkItem("Списания", paths.value.writeoffs, isPathActive(paths.value.writeoffs)));
   if (props.workspace.permissions.includes("export_data")) {
-    managementItems.push(
-      linkItem("Выгрузка", paths.value.exports, isPathActive(paths.value.exports)),
-    );
+    items.push(linkItem("Выгрузка", paths.value.exports, isPathActive(paths.value.exports)));
   }
   if (props.workspace.permissions.includes("view_history")) {
-    managementItems.push(
-      linkItem("История", paths.value.history, isPathActive(paths.value.history)),
+    items.push(
+      linkItem("История действий", paths.value.history, isPathActive(paths.value.history)),
     );
-  }
-  if (managementItems.length) {
-    items.push({ key: "management", label: "Управление", items: managementItems });
   }
   const supportItem = linkItem("Техподдержка", supportPath.value, route.path.endsWith("/support"));
   supportItem.key = "support";

@@ -22,16 +22,19 @@
     >
       Технологическая карта изменилась. После сохранения проверьте описание приготовления.
     </AppMessage>
-    <div class="flex flex-wrap gap-2 bg-[var(--p-drawer-background)]">
-      <Button
-        v-for="(label, index) in steps"
-        :key="label"
-        :label="String(index + 1) + '. ' + label"
-        size="small"
-        :severity="step === index ? 'primary' : 'secondary'"
-        :variant="step === index ? undefined : 'outlined'"
-        @click="goTo(index)"
-      />
+    <div class="min-w-0 overflow-x-auto">
+      <div class="flex w-max min-w-full flex-nowrap gap-2 bg-[var(--p-drawer-background)]">
+        <Button
+          v-for="(label, index) in steps"
+          :key="label"
+          :label="String(index + 1) + '. ' + label"
+          size="small"
+          class="shrink-0 whitespace-nowrap"
+          :severity="step === index ? 'primary' : 'secondary'"
+          :variant="step === index ? undefined : 'outlined'"
+          @click="goTo(index)"
+        />
+      </div>
     </div>
     <section v-if="step === 0" class="flex flex-col">
       <div class="pt-2 pb-3">
@@ -183,8 +186,10 @@
     </section>
     <section v-else class="flex flex-col gap-3">
       <h3 class="font-semibold">Готовый продукт</h3>
-      <div class="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] gap-2 pt-2">
-        <FloatLabel variant="on">
+      <div
+        class="grid grid-cols-2 gap-2 pt-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]"
+      >
+        <FloatLabel variant="on" class="col-span-2 min-w-0 sm:col-span-1">
           <Select
             v-model="draft.finalOutputId"
             input-id="process-final-output"
@@ -393,7 +398,7 @@ function syncIngredients(
       ? { amount: masses.grossGrams, unit: "г" }
       : mass
         ? normalizeMass(item.amount, item.unit)
-        : { amount: "", unit: "" };
+        : { amount: item.amount, unit: "" };
     const net = masses?.netGrams
       ? { amount: masses.netGrams, unit: "г" }
       : { amount: "", unit: mass ? item.unit : "" };

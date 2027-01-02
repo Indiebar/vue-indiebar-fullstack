@@ -310,7 +310,7 @@ const roster = [
     shiftSeverity: "info",
     hours: "18:00–04:00",
   },
-];
+] as const;
 const tasks = [
   { title: "Принять поставку", deadline: "10.12.2026, 10:00", indicatorClass: "bg-green-500" },
   {

@@ -213,7 +213,9 @@
     "id": "0b9b08c0-369a-4e9f-9a5a-31bbec914c96",
     "name": "Аперитив Aperol",
     "category": "aperitif",
-    "aliases": ["Апероль"]
+    "aliases": [
+      "Апероль"
+    ]
   },
   {
     "id": "ae3cc6f6-1b3a-4b8d-9356-a82820023b4a",
@@ -6224,5 +6226,3000 @@
     "id": "0e8c8e4d-8b42-4a29-8b03-b2e946bc103e",
     "name": "Текила Messicano Alteno Gold",
     "category": "tequila"
+  },
+  {
+    "id": "e180d517-330d-4d17-884b-b131a4c85e2b",
+    "name": "Водка 7 злаков",
+    "category": "vodka"
+  },
+  {
+    "id": "a1452275-bfd9-4649-91ce-5532748d20d4",
+    "name": "Водка Белое Золото",
+    "category": "vodka"
+  },
+  {
+    "id": "ba00e2ab-5fa2-4211-ac37-69a3d11f6906",
+    "name": "Водка Белое Золото Премиум",
+    "category": "vodka"
+  },
+  {
+    "id": "71564949-903e-4d1b-b60a-050e42711b0c",
+    "name": "Водка Русское Золото",
+    "category": "vodka"
+  },
+  {
+    "id": "b5cc9d19-c119-4323-90a8-1a7607650ccb",
+    "name": "Водка Белая Березка",
+    "category": "vodka"
+  },
+  {
+    "id": "83607342-4c55-4937-83bd-2bd688517af1",
+    "name": "Водка Белая Березка Морозная Клюква",
+    "category": "vodka"
+  },
+  {
+    "id": "554662aa-64ae-4062-9c72-875f18994821",
+    "name": "Водка Белая Березка Золотая",
+    "category": "vodka"
+  },
+  {
+    "id": "c4216e80-1478-49a6-8f63-8500a0b00e15",
+    "name": "Водка Белая Березка на Бородинском Хлебе",
+    "category": "vodka"
+  },
+  {
+    "id": "2e83dc24-1075-4d4a-b44e-fc5af832cce8",
+    "name": "Водка особая Гастроном купаж №4 к рыбным блюдам",
+    "category": "vodka"
+  },
+  {
+    "id": "daa3f097-08c4-420b-89c2-a8cc5b544862",
+    "name": "Водка особая Гастроном купаж №7 к мясным блюдам",
+    "category": "vodka"
+  },
+  {
+    "id": "bd92149d-480e-41b9-a2a0-5c6980a7f635",
+    "name": "Водка особая Сибирский Экспресс",
+    "category": "vodka"
+  },
+  {
+    "id": "f1a34f35-fcab-4c0e-b894-504e0f67cd28",
+    "name": "Водка Хаски Клюква",
+    "category": "vodka"
+  },
+  {
+    "id": "1c8c579e-9995-42b4-8075-98c2afffbd57",
+    "name": "Водка Хаски Айс",
+    "category": "vodka"
+  },
+  {
+    "id": "ac0fd202-50d4-491c-9f5a-329a4ab3b2fb",
+    "name": "Спирт. напиток зер. пшен. Сиббиттер Самогон",
+    "category": "vodka"
+  },
+  {
+    "id": "067de913-7df8-4c97-9e49-895ea336499d",
+    "name": "Водка МОРУС Абрикос Арагацотн",
+    "category": "vodka"
+  },
+  {
+    "id": "307a6559-1150-4eb4-b40c-03b8e5aa6a51",
+    "name": "Водка МОРУС Абрикос Вайоц Дзор",
+    "category": "vodka"
+  },
+  {
+    "id": "d5834ad2-d031-4c42-b9bf-62a40309ad27",
+    "name": "Водка МОРУС Айва",
+    "category": "vodka"
+  },
+  {
+    "id": "c272f683-b493-47fc-a0bf-1de5ca075fbe",
+    "name": "Водка МОРУС Тут Тавуш",
+    "category": "vodka"
+  },
+  {
+    "id": "36408647-edd6-423b-bfd6-081850b92ebc",
+    "name": "Водка Белуга Нобл Винтер",
+    "category": "vodka"
+  },
+  {
+    "id": "6751a360-bcea-4b7f-929e-2385135cdb28",
+    "name": "Водка Белуга Нобл Найт",
+    "category": "vodka"
+  },
+  {
+    "id": "2d4b48e0-3d0a-4502-9498-09ab3d125872",
+    "name": "Водка Белуга Нобл Саммер",
+    "category": "vodka"
+  },
+  {
+    "id": "43b5c7b5-6cf5-4028-93f3-a52216508e59",
+    "name": "Водка Белуга Трансатлантик Неви Блю",
+    "category": "vodka"
+  },
+  {
+    "id": "c455f462-568c-477f-85cf-63788214bb7a",
+    "name": "Водка Белуга Нобл Ботаникалс Груша и Липа",
+    "category": "vodka"
+  },
+  {
+    "id": "12919dc5-b4d1-4654-a3ff-7fb65ea15fdc",
+    "name": "Водка Белуга Нобл Ботаникалс Огурец и Мята",
+    "category": "vodka"
+  },
+  {
+    "id": "1774323e-f362-4335-9bf5-3a7908225e2d",
+    "name": "Водка Белуга Нобл Ботаникалс Роза и Лайм",
+    "category": "vodka"
+  },
+  {
+    "id": "22162772-27ac-48c4-8799-eb3c7ce2f762",
+    "name": "Водка Медная Лошадка",
+    "category": "vodka"
+  },
+  {
+    "id": "52497d88-cdce-47c3-9107-1c67942f12f0",
+    "name": "Водка Медная Лошадка На Подовом Хлебе",
+    "category": "vodka"
+  },
+  {
+    "id": "b45fbed3-39a9-48ff-8cf0-ab9200b62553",
+    "name": "Водка Белая Сова Классическая",
+    "category": "vodka"
+  },
+  {
+    "id": "576b0199-2c27-497e-b814-76661a6bf237",
+    "name": "Водка Белая Сова Морошка",
+    "category": "vodka"
+  },
+  {
+    "id": "664ef624-eba5-44cc-8287-1b4182f65c89",
+    "name": "Водка Белая Сова Органик",
+    "category": "vodka"
+  },
+  {
+    "id": "39f5e3f2-ff44-40e4-b10a-4fee36559eb2",
+    "name": "Водка Парка",
+    "category": "vodka"
+  },
+  {
+    "id": "6276eb0f-4fbf-4d37-9190-02dba0cbdd27",
+    "name": "Водка Парка Арктик Клюква",
+    "category": "vodka"
+  },
+  {
+    "id": "4b05dd1d-9e31-426b-9a5e-82507c58bd6a",
+    "name": "Водка Ортодокс",
+    "category": "vodka"
+  },
+  {
+    "id": "a84af02a-8ac3-44d3-a6ad-dcd6ff15dca3",
+    "name": "Водка Ортодокс Олд Голд",
+    "category": "vodka"
+  },
+  {
+    "id": "87ae9ae8-2d2b-4592-a487-ba4d4359ceca",
+    "name": "Водка Архангельская Северная Выдержка Выдержанная",
+    "category": "vodka"
+  },
+  {
+    "id": "cc8f2c03-7368-4102-8efe-6dad656346c4",
+    "name": "Водка Архангельская Северная Выдержка Северные Травы",
+    "category": "vodka"
+  },
+  {
+    "id": "bcc260f0-42a5-4a26-a211-c2451cc79ca4",
+    "name": "Водка Архангельская Северная Выдержка Солодовая",
+    "category": "vodka"
+  },
+  {
+    "id": "68bdd777-74a8-44e1-95cb-f33120005d25",
+    "name": "Водка Архангельская Северная Выдержка Хлебная",
+    "category": "vodka"
+  },
+  {
+    "id": "bbd96956-23e0-4e9b-a767-a5c33f96d2f2",
+    "name": "Водка Беленькая",
+    "category": "vodka"
+  },
+  {
+    "id": "b1bfb233-102f-4c09-babb-53cb25392f67",
+    "name": "Водка Беленькая Клюквенная",
+    "category": "vodka"
+  },
+  {
+    "id": "9edcb3c3-1b63-40a2-b968-250bacbf22a9",
+    "name": "Водка Беленькая Органик",
+    "category": "vodka"
+  },
+  {
+    "id": "7fe313ca-0b53-4a92-9dc1-46596b25977e",
+    "name": "Водка Беленькая Пять Злаков",
+    "category": "vodka"
+  },
+  {
+    "id": "ff7bb79e-050e-4f9b-8558-8e7289c9089c",
+    "name": "Водка Беленькая Ржаной Солод",
+    "category": "vodka"
+  },
+  {
+    "id": "2151de18-cc69-4780-8866-7cd084027298",
+    "name": "Водка Мягков Альфа",
+    "category": "vodka"
+  },
+  {
+    "id": "15890abc-c356-4a1e-a4c2-da417f89775b",
+    "name": "Водка Мягков Органик",
+    "category": "vodka"
+  },
+  {
+    "id": "92f548f9-f6b4-4b32-9839-b091e8b72430",
+    "name": "Водка Мягков Серебряная",
+    "category": "vodka"
+  },
+  {
+    "id": "b795f254-1218-4095-a0d0-38fca7a83ec8",
+    "name": "Водка Мягков Ультралайт",
+    "category": "vodka"
+  },
+  {
+    "id": "56baeb70-4f77-4287-b412-75043320eb60",
+    "name": "Водка Старая Москва",
+    "category": "vodka"
+  },
+  {
+    "id": "c3e2068e-9232-4b29-88b4-00e80ecc217d",
+    "name": "Водка Зимняя Дорога",
+    "category": "vodka"
+  },
+  {
+    "id": "78cb10f3-bdab-4e34-8c34-ce68aa3951eb",
+    "name": "Водка Царь",
+    "category": "vodka"
+  },
+  {
+    "id": "b3c21ff3-4e81-481e-bfa4-8e38680d9f1e",
+    "name": "Водка Царь Кедровая",
+    "category": "vodka"
+  },
+  {
+    "id": "8317c3f9-4c0b-4ac8-a9bc-24cc3e00831a",
+    "name": "Водка Царь На Березовых Почках",
+    "category": "vodka"
+  },
+  {
+    "id": "093e8897-a6cb-4e3c-bc3d-4eee9a2b674e",
+    "name": "Водка Медвежий Угол",
+    "category": "vodka"
+  },
+  {
+    "id": "dd479bbd-57ed-4de5-acc9-8e06ff94b6c3",
+    "name": "Водка Русский Лед",
+    "category": "vodka"
+  },
+  {
+    "id": "91c7f4c4-9aee-403f-9021-cd31799095d0",
+    "name": "Водка Русский Лед Альфа",
+    "category": "vodka"
+  },
+  {
+    "id": "81205ec5-5ec3-4d1d-8877-6930d5406ce5",
+    "name": "Водка Русский Лед Хлебная",
+    "category": "vodka"
+  },
+  {
+    "id": "7b8c9dea-2d5b-46c9-9835-c0c9c90e4c8e",
+    "name": "Водка Северное Золото",
+    "category": "vodka"
+  },
+  {
+    "id": "05449955-7be3-410c-bb39-73f58890894c",
+    "name": "Водка Георгиевская Альфа",
+    "category": "vodka"
+  },
+  {
+    "id": "22b2f814-4e1a-4a89-95f8-7a675f414edd",
+    "name": "Водка Силы Природы Липовый Цвет",
+    "category": "vodka"
+  },
+  {
+    "id": "d0add54e-6bdb-472f-bc4b-62afe56c55d7",
+    "name": "Водка Силы Природы На Кедровых Орешках",
+    "category": "vodka"
+  },
+  {
+    "id": "8d61f359-8cec-4b88-bcd7-f70dcf40892f",
+    "name": "Водка Белое Озеро",
+    "category": "vodka"
+  },
+  {
+    "id": "8c674813-df78-4758-96f4-d150e3179df9",
+    "name": "Водка Доктор Август На Кедровых Орешках",
+    "category": "vodka"
+  },
+  {
+    "id": "190a3f44-493f-4a22-9df7-5867d49a9d63",
+    "name": "Настойка Архангельская Северная Выдержка Брусника",
+    "category": "amaro"
+  },
+  {
+    "id": "520f97ab-4c6b-4979-b9b5-340f830e9c29",
+    "name": "Настойка Архангельская Северная Выдержка Вишня",
+    "category": "amaro"
+  },
+  {
+    "id": "fb700d16-462f-47fe-993d-bb0b62652cfb",
+    "name": "Настойка Архангельская Северная Выдержка Дубовая Выдержка",
+    "category": "amaro"
+  },
+  {
+    "id": "12c0d5d4-8330-457c-a9a4-2c16e2ccaef6",
+    "name": "Настойка Архангельская Северная Выдержка На Кедровых Орешках",
+    "category": "amaro"
+  },
+  {
+    "id": "ad7ada03-c2d1-48bb-a755-b46cf06dda3e",
+    "name": "Настойка Архангельская Северная Выдержка Облепиха",
+    "category": "amaro"
+  },
+  {
+    "id": "2707bf1d-93ed-41a4-965e-86f2986c7b77",
+    "name": "Настойка Архангельская Северная Выдержка Перцовая СМедом",
+    "category": "amaro"
+  },
+  {
+    "id": "cc998e23-bbc5-431f-bcbc-e1c17f76c8b2",
+    "name": "Настойка Архангельская Северная Выдержка Северные Ягоды На Коньяке",
+    "category": "amaro"
+  },
+  {
+    "id": "eeb1da32-1743-4fc2-a4c4-0fb923c53a80",
+    "name": "Настойка Мягков Вишня СКоньяком",
+    "category": "amaro"
+  },
+  {
+    "id": "d9de2591-25a6-4a92-ad4c-01ae8131a62e",
+    "name": "Настойка Мягков Рябина СКоньяком",
+    "category": "amaro"
+  },
+  {
+    "id": "972638a5-9d8a-4d18-8c7f-0dc416c689c8",
+    "name": "Настойка Мягков Со Вкусом Клюквы",
+    "category": "amaro"
+  },
+  {
+    "id": "a121b979-aff9-46dc-bd46-3ba1271cf119",
+    "name": "Настойка Мягков Чили Мед",
+    "category": "amaro"
+  },
+  {
+    "id": "629702f2-d72f-4c60-a506-12723059446d",
+    "name": "Настойка Царь Перцовая",
+    "category": "amaro"
+  },
+  {
+    "id": "8b5c76e4-3e5d-48b7-bc4e-f166733636b9",
+    "name": "Настойка Царь Солодовый Перегон",
+    "category": "amaro"
+  },
+  {
+    "id": "9a12e6af-5074-4075-a25a-d71157e7961e",
+    "name": "Настойка Царь Старобытная",
+    "category": "amaro"
+  },
+  {
+    "id": "5f84fa1c-3aa6-42c0-b869-6410b8bf464e",
+    "name": "Настойка Царь Чесночная С Хреном",
+    "category": "amaro"
+  },
+  {
+    "id": "cd488e85-4748-4016-b4ee-e3985e4aefec",
+    "name": "Настойка Северное Золото",
+    "category": "amaro"
+  },
+  {
+    "id": "2fa3cf81-229f-466b-a840-6aab1859feb4",
+    "name": "Настойка Доктор Август Брусника На Коньяке",
+    "category": "amaro"
+  },
+  {
+    "id": "89582025-77d2-4afc-92fd-f1c728f80871",
+    "name": "Настойка Доктор Август Вишня На Коньяке",
+    "category": "amaro"
+  },
+  {
+    "id": "455853cc-f36b-44ba-972b-19c204f3fc95",
+    "name": "Настойка Доктор Август На Кедровых Орешках",
+    "category": "amaro"
+  },
+  {
+    "id": "d997b923-c026-4d7a-938e-93d245e8673f",
+    "name": "Настойка Доктор Август На Клюкве",
+    "category": "amaro"
+  },
+  {
+    "id": "90b935ee-cc31-4434-ac83-7692e3018ab2",
+    "name": "Настойка Доктор Август Облепиха На Коньяке",
+    "category": "amaro"
+  },
+  {
+    "id": "2b812171-a329-42f5-9bdc-028bfa0b2c83",
+    "name": "Настойка Доктор Август Перец И Мед",
+    "category": "amaro"
+  },
+  {
+    "id": "09b9fc5b-1da0-49e7-ad65-52d1d0a73683",
+    "name": "Настойка Доктор Август Рябина На Коньяке",
+    "category": "amaro"
+  },
+  {
+    "id": "479e9db3-d202-4837-9514-56a68a96d489",
+    "name": "Настойка Доктор Август Северная Клюква",
+    "category": "amaro"
+  },
+  {
+    "id": "bf0547df-0a67-44e8-b55e-aafcab5b4250",
+    "name": "Настойка Доктор Август Северная Морошка",
+    "category": "amaro"
+  },
+  {
+    "id": "2e9c5cd5-4492-401f-b9e4-b3347406d85c",
+    "name": "Настойка Доктор Август Сочная Клюква",
+    "category": "amaro"
+  },
+  {
+    "id": "289702c2-3e53-496b-9af1-8847d6c1bdec",
+    "name": "Настойка Доктор Август Черемуха На Коньяке",
+    "category": "amaro"
+  },
+  {
+    "id": "c038c4cc-c360-4713-9e16-ff7da8f4eeac",
+    "name": "Настойка Доктор Август Чернослив На Коньяке",
+    "category": "amaro"
+  },
+  {
+    "id": "5153bfe3-aa1a-4cd0-9787-adac664f0908",
+    "name": "Настойка Доктор Август Шиповник На Коньяке",
+    "category": "amaro"
+  },
+  {
+    "id": "2d4b55bc-304e-437f-a6ae-843443eeffa0",
+    "name": "Настойка Капитанский СВиски ИБрусникой",
+    "category": "amaro"
+  },
+  {
+    "id": "4d5cca22-bddc-47d0-b576-6a053e33922e",
+    "name": "Настойка Капитанский С Висковым Дистиллятом",
+    "category": "amaro"
+  },
+  {
+    "id": "cd7b978b-86fc-4d33-b82d-b9246689ce25",
+    "name": "Настойка Капитанский СКоньяком ИВишней",
+    "category": "amaro"
+  },
+  {
+    "id": "132fa50d-9c92-4887-83be-2e191b5f251c",
+    "name": "Настойка Капитанский СРомом Голд",
+    "category": "amaro"
+  },
+  {
+    "id": "6344c507-fe16-4629-b955-e04572d862f6",
+    "name": "Настойка Капитанский СРомом ИОблепихой",
+    "category": "amaro"
+  },
+  {
+    "id": "0db1a6e0-6a16-4a0d-8ddf-9c3eba7fe394",
+    "name": "Настойка Капитанский Ром Gold",
+    "category": "amaro"
+  },
+  {
+    "id": "29256d3c-5b1d-43d4-8558-288deb72f57f",
+    "name": "Настойка Капитанский Ром Silver",
+    "category": "amaro"
+  },
+  {
+    "id": "b3420ff5-3892-4eac-bd3f-9c8f14e8a60e",
+    "name": "Настойка Капитанский Ром Strong",
+    "category": "amaro"
+  },
+  {
+    "id": "1b6dac88-9a7a-478d-af1d-cf01604617d3",
+    "name": "Настойка Дэвилз Айлэнд Пайнэпл Краш с ромом",
+    "category": "amaro"
+  },
+  {
+    "id": "79d5767d-6201-49ff-af29-2b9233c5dfba",
+    "name": "Настойка Фокс энд Догс Ред Оранж",
+    "category": "amaro"
+  },
+  {
+    "id": "5c7bdabe-4961-424a-8e89-54cad562543d",
+    "name": "Настойка Фокс энд Догс Спайсд",
+    "category": "amaro"
+  },
+  {
+    "id": "f7bb9041-1391-4427-914f-66bba58b7a55",
+    "name": "Настойка Фокс энд Догс Эппл Пай",
+    "category": "amaro"
+  },
+  {
+    "id": "14d414e1-f288-4378-ad96-3af88bfb09c2",
+    "name": "Настойка Георгиевский 5 лет",
+    "category": "amaro"
+  },
+  {
+    "id": "7abcf911-fd10-4a72-864a-5a1c07da0dbe",
+    "name": "Настойка Парка Голден Раш",
+    "category": "amaro"
+  },
+  {
+    "id": "0c287779-5141-4650-b881-197eedcc6ba9",
+    "name": "Настойка горькая 7 овощей",
+    "category": "amaro"
+  },
+  {
+    "id": "6bdae51c-d9ff-4c71-ac98-a263d6cc2d72",
+    "name": "Настойка горьк. Хаски BERRY MIX",
+    "category": "amaro"
+  },
+  {
+    "id": "595204fd-f241-47e1-a4f4-50ef38493437",
+    "name": "Бальзам Рижский Черный Бальзам Вишневый",
+    "category": "amaro"
+  },
+  {
+    "id": "e08d5fd8-a1dc-4400-b788-c241df90c8db",
+    "name": "Бальзам Рижский Черный Бальзам Смородиновый",
+    "category": "amaro"
+  },
+  {
+    "id": "02a8b30b-6b48-4408-82b2-5fc242a72183",
+    "name": "Бальзам Рижский Черный Бальзам Шоколад и Мята",
+    "category": "amaro"
+  },
+  {
+    "id": "02de811e-9e8b-4498-a0f2-e43adca71102",
+    "name": "Бальзам Рижский Черный Бальзам Эспрессо",
+    "category": "amaro"
+  },
+  {
+    "id": "9c8aa6f7-b4a9-48e5-a1ae-6d4578ac7437",
+    "name": "Бальзам Рига Блэк 1752",
+    "category": "amaro"
+  },
+  {
+    "id": "1c327805-4901-476d-85e1-f6d60f73fc32",
+    "name": "Бальзам Усури",
+    "category": "amaro"
+  },
+  {
+    "id": "6204b24d-47b4-49b7-9353-bf173ac7f6fc",
+    "name": "Ликёр Доктор Август Малиновый Джем",
+    "category": "liqueur"
+  },
+  {
+    "id": "4fd526a8-81f7-431b-afb1-49742ec5ddf4",
+    "name": "Ликёр Доктор Август Спелая Вишня",
+    "category": "liqueur"
+  },
+  {
+    "id": "82948907-4ceb-484b-9ced-a6b6bb328bcc",
+    "name": "Ликёр Де Кайпер Пина Колада",
+    "category": "liqueur"
+  },
+  {
+    "id": "519dee9f-d1ab-4816-a21d-f2de943ba184",
+    "name": "Ликёр Де Кайпер Пич Три",
+    "category": "liqueur"
+  },
+  {
+    "id": "1fbe7be8-e928-4d7d-bdba-16ca92924020",
+    "name": "Ликёр Малибу",
+    "category": "liqueur"
+  },
+  {
+    "id": "4c31dc7c-7c44-429c-b29c-3bb204d15095",
+    "name": "Ликёр КсуКсу",
+    "category": "liqueur"
+  },
+  {
+    "id": "6f79e528-5d0e-43b6-af00-e363517b30a7",
+    "name": "Ликёр КсуКсу Крем",
+    "category": "liqueur"
+  },
+  {
+    "id": "2f56bbd5-de19-4ad0-a4b0-e471bc3e4bba",
+    "name": "Ликёр Магдала",
+    "category": "liqueur"
+  },
+  {
+    "id": "986ce91c-56eb-423a-94e2-389b8045b1c4",
+    "name": "Ликёр Гастроном купаж №9 к десертным блюдам",
+    "category": "liqueur"
+  },
+  {
+    "id": "058917cb-48b8-4a0e-a58c-7ac32d976773",
+    "name": "Ликер десертный SORBET Аперитиво Апельсин",
+    "category": "liqueur"
+  },
+  {
+    "id": "58c7b2a1-8ebd-4e85-ae5f-9257616d4668",
+    "name": "Напиток спиртной БОДУЕН АПРИКОТ",
+    "category": "liqueur"
+  },
+  {
+    "id": "ca86431f-7a46-478b-9ac6-0a3db9035337",
+    "name": "Напиток спиртной БОДУЕН КАПУЧИНО",
+    "category": "liqueur"
+  },
+  {
+    "id": "59de48b9-cca1-4d6d-99b7-3bbc665f3a72",
+    "name": "Напиток спиртной БОДУЕН КАРАМЕЛЬ",
+    "category": "liqueur"
+  },
+  {
+    "id": "667dffba-e8a8-4883-9765-905c2001f411",
+    "name": "Напиток спиртной БОДУЕН ШОКОЛАД",
+    "category": "liqueur"
+  },
+  {
+    "id": "fa6dd663-baee-43df-91ea-0a78a837022d",
+    "name": "Ликер крепкий ДЕ ЛИВИС САМБУКА",
+    "category": "liqueur"
+  },
+  {
+    "id": "1800d008-0322-49f1-b9d0-15a36c795156",
+    "name": "Ликер Баунти Лайм",
+    "category": "liqueur"
+  },
+  {
+    "id": "9071ae93-28be-4b31-ad3d-a6c6dd0534fb",
+    "name": "Ликер Ле Фавори Трипл сек крепкий",
+    "category": "liqueur"
+  },
+  {
+    "id": "ae5e74c3-8ac4-45db-923e-060fdbbbb8a9",
+    "name": "Ликер десертный Биттер Труф Фиалка",
+    "category": "liqueur"
+  },
+  {
+    "id": "f35b443b-1c18-4207-a163-01cfb0f9a11b",
+    "name": "Ликер Груша Вильямс десертный",
+    "category": "liqueur"
+  },
+  {
+    "id": "925a4c51-387e-40aa-aa4e-cdaa1903edde",
+    "name": "Ликер Дикая ежевика десертный",
+    "category": "liqueur"
+  },
+  {
+    "id": "51319282-8849-4315-a3a4-b0de6d30e3d2",
+    "name": "Ликер Земляника десертный",
+    "category": "liqueur"
+  },
+  {
+    "id": "b9de56dd-24ca-420a-b296-4e7045d3b25a",
+    "name": "Ликер Лун де Абрикот Абрикосовый бренди десертный",
+    "category": "liqueur"
+  },
+  {
+    "id": "db9fbacf-3575-4c83-a960-beb67b9fc9d1",
+    "name": "Ликер Персик десертный",
+    "category": "liqueur"
+  },
+  {
+    "id": "0ebf3ce4-03fb-49ed-9beb-e5410562c967",
+    "name": "Ликер Сюр Сериз Шерри Бренди десертный",
+    "category": "liqueur"
+  },
+  {
+    "id": "86afffe7-87ac-4f6c-82ee-9252a8d43592",
+    "name": "Ликер Трипл Сек Труа Ситрус",
+    "category": "liqueur"
+  },
+  {
+    "id": "e2d592db-1373-4f02-97f4-289ca899f3cd",
+    "name": "Ликер Черная смородина десертный",
+    "category": "liqueur"
+  },
+  {
+    "id": "91d57dcb-026e-4d63-9504-a1743323c9a2",
+    "name": "Ликер Фрутлаб Джинжер",
+    "category": "liqueur"
+  },
+  {
+    "id": "6af880e5-46d7-4d4d-a591-c4a06d84c637",
+    "name": "Ликер Амаретто Адриатико Бланко десертный",
+    "category": "liqueur"
+  },
+  {
+    "id": "4416c344-a6c9-4aa6-bd4a-14eee18d053f",
+    "name": "Ликер Амаретто Адриатико десертный",
+    "category": "liqueur"
+  },
+  {
+    "id": "a5b8b5c4-fe33-4d09-8f6e-716ec586c697",
+    "name": "Ликер десертный Пер Се",
+    "category": "liqueur"
+  },
+  {
+    "id": "7d75c1af-9c75-4009-88a7-12a822687c88",
+    "name": "Ликер Кюрасао Пьер Ферран Трипл Сек",
+    "category": "liqueur"
+  },
+  {
+    "id": "ef4f0f13-1960-4347-b4cb-3ea3020b496a",
+    "name": "Ликер Скинос Мастика",
+    "category": "liqueur"
+  },
+  {
+    "id": "e8fa5190-f652-468e-8931-706197f9e6bf",
+    "name": "Ликер Лимончелло Стрега",
+    "category": "liqueur"
+  },
+  {
+    "id": "a02acf46-385a-4071-85d2-f98b803306f8",
+    "name": "Ликер Стрэга",
+    "category": "liqueur"
+  },
+  {
+    "id": "8ddaab5e-368d-4e57-ac9d-1dba2e143c19",
+    "name": "Ликер десертный Люксардо Биттер",
+    "category": "liqueur"
+  },
+  {
+    "id": "41a1dee6-0405-4a7c-8a4c-502eeee4c0eb",
+    "name": "Ликер десертный Люксардо Зеленая Мята",
+    "category": "liqueur"
+  },
+  {
+    "id": "095de260-e292-44fa-af76-cdf68b5672f3",
+    "name": "Ликер десертный Люксардо Лимончелло",
+    "category": "liqueur"
+  },
+  {
+    "id": "629fd4f6-3371-4bf0-846e-abfae2f29cd9",
+    "name": "Ликер десертный Люксардо Эспрессо",
+    "category": "liqueur"
+  },
+  {
+    "id": "e3ef3ccf-7757-4429-95eb-5ed87cbcc34e",
+    "name": "Ликер десертный Сауэр Эппл Люксардо",
+    "category": "liqueur"
+  },
+  {
+    "id": "4d35b8e8-1926-48e9-8f2b-c667f3a2e048",
+    "name": "Ликер Доппельт Куммель Экстра",
+    "category": "liqueur"
+  },
+  {
+    "id": "0a66db6a-e0a7-43d5-b270-7a7a929c09a4",
+    "name": "Ликер Крем де Розе",
+    "category": "liqueur"
+  },
+  {
+    "id": "390c01fb-214e-4412-aab9-913c67865ef8",
+    "name": "Ликер Крем де Шатэнье",
+    "category": "liqueur"
+  },
+  {
+    "id": "b66d9466-505c-436c-bda9-2c219ae1a132",
+    "name": "Ликер Л'Ориджинал Комбье Трипл Сек",
+    "category": "liqueur"
+  },
+  {
+    "id": "8dcbdd16-6712-4a4e-baeb-c1af965dcd12",
+    "name": "Ликер Ле Блю Комбьер",
+    "category": "liqueur"
+  },
+  {
+    "id": "3be2f947-b3b2-4367-b66d-e7f3d8d28c28",
+    "name": "Люксардо Аперетиво Верде",
+    "category": "liqueur"
+  },
+  {
+    "id": "e694afd2-50a9-4208-b6ae-d1289f0f1138",
+    "name": "Ликер Ульрих Амаро",
+    "category": "amaro"
+  },
+  {
+    "id": "098a56c8-d954-43d3-81c0-097c6b7035b3",
+    "name": "Ликер Гран Поппи Амаро",
+    "category": "amaro"
+  },
+  {
+    "id": "e2b5396e-267d-46fb-95cd-82b9db010ff8",
+    "name": "Ликер десертный Люксардо Амаро Абано",
+    "category": "amaro"
+  },
+  {
+    "id": "0d9b5436-338c-4dd0-b963-3942a288b07f",
+    "name": "Ликер десертный Люксардо Амаро Абано Драй",
+    "category": "amaro"
+  },
+  {
+    "id": "77655556-3b9a-4e4e-afce-41c093783897",
+    "name": "Аперитив Золотой Резерв Абрикос",
+    "category": "aperitif"
+  },
+  {
+    "id": "d4b5ecc1-09a2-4378-a8ed-fef6576a5cbc",
+    "name": "Аперитив Золотой Резерв Апельсин и Шоколад",
+    "category": "aperitif"
+  },
+  {
+    "id": "1cfd5b6a-a993-4988-ae2f-0370442836a2",
+    "name": "Абсент Люксардо",
+    "category": "aperitif"
+  },
+  {
+    "id": "4d164365-6e37-4560-acb1-f9d48b9e79cf",
+    "name": "Абсент Супериере Л'Энтете",
+    "category": "aperitif"
+  },
+  {
+    "id": "0f807974-3f3d-4420-9535-405ada515555",
+    "name": "Ликёр Luxardo Bitter Rosso",
+    "category": "aperitif"
+  },
+  {
+    "id": "ee971892-edbc-4692-af0c-32001d55955c",
+    "name": "Кинато Кокки",
+    "category": "aperitif"
+  },
+  {
+    "id": "0270be2d-0df4-4ffd-8efc-f4b873fd47fd",
+    "name": "Бренди Золотой Резерв",
+    "category": "brandy"
+  },
+  {
+    "id": "5038cbd5-91d9-4de0-b46b-c2a0944646a6",
+    "name": "Коньяк Золотой Резерв",
+    "category": "brandy"
+  },
+  {
+    "id": "517abbda-0311-4ec1-b3dc-de81c3ee0edc",
+    "name": "Коньяк Золотой Резерв 3 года",
+    "category": "brandy"
+  },
+  {
+    "id": "6e5c4627-a840-479b-8172-8f0bad837bcb",
+    "name": "Коньяк Золотой Резерв 5 лет Блэк Каск",
+    "category": "brandy"
+  },
+  {
+    "id": "4403ba6d-19a1-4a0d-873c-56de8fb34e90",
+    "name": "Коньяк Золотой Резерв 5 лет Коллекция Испания",
+    "category": "brandy"
+  },
+  {
+    "id": "c8f2a295-f1ac-44ed-a527-1cd23afd3cc4",
+    "name": "Коньяк Золотой Резерв 5 лет Коллекция Франция",
+    "category": "brandy"
+  },
+  {
+    "id": "3df77d32-9c06-4fe3-81a9-4dce533e6867",
+    "name": "Коньяк Золотой Резерв 7 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "214d7d7f-e0df-4166-b7a1-4a6721b28b72",
+    "name": "Коньяк Золотой Резерв 8 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "3a3bc5dc-b449-4ed5-b9ed-21a3ca9ea9e8",
+    "name": "Коньяк Бастион 4 года",
+    "category": "brandy"
+  },
+  {
+    "id": "ac5df134-ae76-4ffc-96ef-9af341c07f40",
+    "name": "Коньяк Бастион 5 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "dc70b15c-321c-479a-aae0-2c40c6a08def",
+    "name": "Коньяк Бастион 5 лет Франс",
+    "category": "brandy"
+  },
+  {
+    "id": "7f159f43-c190-416c-92de-17d0d36168d3",
+    "name": "Коньяк Бастион 5 лет Френч",
+    "category": "brandy"
+  },
+  {
+    "id": "7bbe9873-5462-4dd8-babb-bad696e114b6",
+    "name": "Коньяк Бастион 8 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "785fcbe3-a610-4593-829e-a211419f601c",
+    "name": "Коньяк Бастион 8 лет Френч",
+    "category": "brandy"
+  },
+  {
+    "id": "751991df-5c28-458f-b0ff-307ca3fb3972",
+    "name": "Бренди Ардели",
+    "category": "brandy"
+  },
+  {
+    "id": "182f6fba-a12a-480f-9c16-d890ef458ce0",
+    "name": "Коньяк Ардели 5 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "ac6489d2-a2c7-4d5b-abf6-6e40e0b9a9bc",
+    "name": "Бренди Торрес 5 Грин Эпл",
+    "category": "brandy"
+  },
+  {
+    "id": "179a0e51-c756-40d1-991e-207bb0eebdd7",
+    "name": "Бренди Торрес 5 Синнамон",
+    "category": "brandy"
+  },
+  {
+    "id": "55a555dd-76d0-49d2-8ddb-78698baf5a4d",
+    "name": "Бренди Торрес 5 Солера Резерва",
+    "category": "brandy"
+  },
+  {
+    "id": "434c23d3-fc77-48e3-bd52-cff2d55bab81",
+    "name": "Бренди Торрес 5 Хани",
+    "category": "brandy"
+  },
+  {
+    "id": "4f91df82-7c55-40c6-801c-c37afba2a928",
+    "name": "Бренди Торрес 10 Бурбон Баррел",
+    "category": "brandy"
+  },
+  {
+    "id": "36fe729b-b2d5-4286-a134-4a439c79a7e9",
+    "name": "Бренди Торрес 10 Дабл Баррел",
+    "category": "brandy"
+  },
+  {
+    "id": "202ce89a-c521-4212-84dc-2da34945629f",
+    "name": "Бренди Торрес 10 Смоукд Баррел",
+    "category": "brandy"
+  },
+  {
+    "id": "732f3ae9-b653-435e-9180-0612ff4d8600",
+    "name": "Бренди Торрес 15 Резерва Привада",
+    "category": "brandy"
+  },
+  {
+    "id": "bafdbfa6-6499-48e4-b613-9b5d63ad24f8",
+    "name": "Бренди Торрес 20 Орд д'Аж",
+    "category": "brandy"
+  },
+  {
+    "id": "7b7e4fea-854f-4a28-9b36-d5d5c3aa2b15",
+    "name": "Бренди Торрес 30 Хайме I",
+    "category": "brandy"
+  },
+  {
+    "id": "d239f59b-0ec1-452e-a47c-0a12a471ecf6",
+    "name": "Бренди Асбах 3 года",
+    "category": "brandy"
+  },
+  {
+    "id": "59f5db44-c8e9-4d80-9a99-dfaf00b6f690",
+    "name": "Бренди Асбах 8 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "15fa12e6-6f37-4de1-aef7-18784160ec30",
+    "name": "Бренди Жан Поль Шене VS",
+    "category": "brandy"
+  },
+  {
+    "id": "65c5a592-a8bc-4180-8d62-39ad68f30843",
+    "name": "Бренди Жан Поль Шене VSOP",
+    "category": "brandy"
+  },
+  {
+    "id": "1f89d13d-db55-4361-9d85-90b6ae855f04",
+    "name": "Бренди Жан Поль Шене XO",
+    "category": "brandy"
+  },
+  {
+    "id": "dae3ab6e-a458-437e-82dd-17693412ba19",
+    "name": "Коньяк Абекассис VS",
+    "category": "brandy"
+  },
+  {
+    "id": "42627bc5-d273-4031-8404-9fdaa676848b",
+    "name": "Коньяк Абекассис VSOP",
+    "category": "brandy"
+  },
+  {
+    "id": "a0026d4a-42f3-41ca-a54f-e655cace8660",
+    "name": "Коньяк Абекассис XO",
+    "category": "brandy"
+  },
+  {
+    "id": "2e4e40a4-6ece-4513-ba10-1835248c6a88",
+    "name": "Коньяк Абекассис XXO",
+    "category": "brandy"
+  },
+  {
+    "id": "8184a037-4d7b-47ae-b084-6a94c4d9c6f9",
+    "name": "Коньяк Годэ №1 Янг Спорт 3 года",
+    "category": "brandy"
+  },
+  {
+    "id": "c7020190-a958-4b8f-9150-dd0c6d8adbdf",
+    "name": "Коньяк Годэ VS Классик",
+    "category": "brandy"
+  },
+  {
+    "id": "be82edf4-8600-4802-9622-d5b07afc450d",
+    "name": "Коньяк Годэ VSOP Ориджинал",
+    "category": "brandy"
+  },
+  {
+    "id": "62a194d3-0f7d-4779-af09-71ac7a65dd2c",
+    "name": "Коньяк Годэ XO Фин Шампань",
+    "category": "brandy"
+  },
+  {
+    "id": "c43f7c3d-2228-419e-b991-335393e38465",
+    "name": "Коньяк Годэ Антарктика Спиритиу",
+    "category": "brandy"
+  },
+  {
+    "id": "9252ad37-9a7b-444b-b8a5-81f8a98da496",
+    "name": "Коньяк Годэ Гран Шампань Сингл Крю 22 года",
+    "category": "brandy"
+  },
+  {
+    "id": "2c96d20b-f0c3-4d5a-a669-cefe05ca0968",
+    "name": "Коньяк Годэ Монтиль Сингл Грейп",
+    "category": "brandy"
+  },
+  {
+    "id": "bbfa2063-20ad-472b-b6ea-b9f937055931",
+    "name": "Коньяк Годэ Фин Буа Сингл Крю 15 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "c57c48ba-c291-45c3-b5a3-4d0375a255ab",
+    "name": "Коньяк Годэ Фоль Бланш Сингл Грейп",
+    "category": "brandy"
+  },
+  {
+    "id": "a24915de-e10a-44d9-b4ac-3b2d5dafda99",
+    "name": "Коньяк Годэ ХО Терре",
+    "category": "brandy"
+  },
+  {
+    "id": "4bda8ee9-6645-471e-8a46-56111980581e",
+    "name": "Коньяк Годэ Экстра",
+    "category": "brandy"
+  },
+  {
+    "id": "01860416-42e3-4f6e-956d-3001301f0514",
+    "name": "Коньяк Барон Д'иллак VS",
+    "category": "brandy"
+  },
+  {
+    "id": "74f3ac48-b78f-4845-b745-f6d181c7ddc8",
+    "name": "Коньяк Барон Д'иллак VSOP",
+    "category": "brandy"
+  },
+  {
+    "id": "68a444c4-f876-4eff-b96f-acc054b88d41",
+    "name": "Коньяк Барон Д'иллак XO",
+    "category": "brandy"
+  },
+  {
+    "id": "7ef33d35-6acf-4d2b-a423-3e5c86540f26",
+    "name": "Коньяк Барон Роланд VS",
+    "category": "brandy"
+  },
+  {
+    "id": "97b3e60a-4b1c-4a82-adc7-d15660e320be",
+    "name": "Коньяк Барон Роланд VSOP",
+    "category": "brandy"
+  },
+  {
+    "id": "2bc0f95e-9528-4a6c-b225-8c27fd179101",
+    "name": "Коньяк Барон Роланд XO",
+    "category": "brandy"
+  },
+  {
+    "id": "e9a8864f-ff28-4922-82d3-3df36a63528e",
+    "name": "Коньяк Армянский коньяк 3 года",
+    "category": "brandy"
+  },
+  {
+    "id": "333e4f9f-63c6-4a78-ac3e-3e60aa7998aa",
+    "name": "Коньяк Армянский коньяк 5 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "eafff86a-edd5-4f86-bb28-110aa398202b",
+    "name": "Коньяк Варпет 3 года",
+    "category": "brandy"
+  },
+  {
+    "id": "d1f5606a-1a00-48b5-82b1-df54dfb24eee",
+    "name": "Коньяк Варпет 5 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "b7534a8d-04a7-4ab4-b17d-b7cf1dc54dc7",
+    "name": "Коньяк Кремлин Эворд 15 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "2c6b9afa-d9c5-461e-88fc-4716e0227c1f",
+    "name": "Коньяк Кремлин Эворд 20 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "6a22e697-6d2b-4b8d-beec-8dea1552d248",
+    "name": "Коньяк Ной 30 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "effbd753-0a1f-490b-86a6-60df283d7088",
+    "name": "Коньяк Ной 50 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "df8132c3-2fc1-4a3f-ba56-3866ba3b1f8e",
+    "name": "Коньяк Ной 7 лет Лимитед Эдишн",
+    "category": "brandy"
+  },
+  {
+    "id": "0ee41e21-06cc-4b40-9beb-f78b4eda27ca",
+    "name": "Коньяк Ной Араспел 7 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "d78bc88d-ad14-4ab8-909c-81a4cba7df06",
+    "name": "Коньяк Ной Властелин 25 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "cbec59d1-b6d3-4280-8864-e1de4166f38b",
+    "name": "Коньяк Ной Классик 7 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "88951981-1db4-4714-9cdb-43b19a7e30eb",
+    "name": "Коньяк Ной Классик 10 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "a6a0ba9e-02ee-449c-9fda-4ff436733e1d",
+    "name": "Коньяк Ной Классик 15 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "9872ef01-4882-4a54-aaf6-466adbd72f1e",
+    "name": "Коньяк Ной Классик 20 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "19592dfe-08aa-45bf-8e96-7e9b280e76a3",
+    "name": "Коньяк Ной Оранж",
+    "category": "brandy"
+  },
+  {
+    "id": "8d9641e4-11fa-4ca6-98c3-23271345e220",
+    "name": "Коньяк Ной Подарочный 3 года",
+    "category": "brandy"
+  },
+  {
+    "id": "c5f96895-553f-4334-8e32-85c9f99ee23b",
+    "name": "Коньяк Ной Подарочный 5 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "9f743efb-91ba-41f2-a719-08d5a14e2c0a",
+    "name": "Коньяк Ной Подарочный 6 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "2a3b6666-abba-437d-b18a-18251419ee93",
+    "name": "Коньяк Ной Подарочный 7 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "3adc6342-6ff2-4572-b7ae-bb0edd4d5aaf",
+    "name": "Коньяк Ной Традиционный 3 года",
+    "category": "brandy"
+  },
+  {
+    "id": "18f9b23b-6d94-4ef5-8d3f-d68f53ce58ed",
+    "name": "Коньяк Ной Традиционный 5 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "0e63fb16-986e-4588-9da8-1a732039d629",
+    "name": "Коньяк Ной Традиционный 7 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "58180cb4-abdb-4e91-9179-1d1dbcecc98a",
+    "name": "Коньяк Ной Хани",
+    "category": "brandy"
+  },
+  {
+    "id": "23bce275-cf90-425d-b5e8-10f2c6117f64",
+    "name": "Коньяк Ной Эппл энд Синнамон",
+    "category": "brandy"
+  },
+  {
+    "id": "a6adf706-7893-4c39-ab15-650aa5db94e7",
+    "name": "Коньяк Сокровище Тифлиса 3 года",
+    "category": "brandy"
+  },
+  {
+    "id": "653342c6-b552-4866-a393-8becc4954f72",
+    "name": "Коньяк Сокровище Тифлиса 5 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "970d07c0-a05a-414a-9df1-504237e756b9",
+    "name": "Коньяк Сокровище Тифлиса 7 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "0bdae49b-ec0c-432b-9ada-bc71d59c0ee7",
+    "name": "Коньяк Сокровище Тифлиса 8 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "9dab2867-73a1-4401-aa90-bf606816e095",
+    "name": "Коньяк Эриваньская крепость 5 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "d46f831a-3382-4cb4-b319-b98d0f05158d",
+    "name": "Бренди Оливье де Бопрео",
+    "category": "brandy"
+  },
+  {
+    "id": "952806f9-a15a-4f27-87ff-9a5778295973",
+    "name": "Бренди Сан-Реми VSOP",
+    "category": "brandy"
+  },
+  {
+    "id": "7cddef9e-2c14-4d84-a3ce-7c37c14f91cf",
+    "name": "Бренди Сан-Реми XO",
+    "category": "brandy"
+  },
+  {
+    "id": "9fdb21b0-7666-4334-88e8-4a716d006f2d",
+    "name": "Коньяк Старая Гвардия",
+    "category": "brandy"
+  },
+  {
+    "id": "e9ff3980-373c-4b1c-8543-f8f177e9a007",
+    "name": "Бренди Георгиевский 5 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "bc619836-ef22-4bf5-8245-7f0e8f412799",
+    "name": "Водка Эль Гобернадор Писко Чилено Резервадо",
+    "category": "brandy"
+  },
+  {
+    "id": "06e66d7d-dac3-4e49-baa3-6774f1b43a9f",
+    "name": "Коньяк Бодуен 10 лет КС",
+    "category": "brandy"
+  },
+  {
+    "id": "9333acb5-e7d4-48fb-90c1-462b7ad35bb0",
+    "name": "Коньяк Бодуен 7 лет КВ",
+    "category": "brandy"
+  },
+  {
+    "id": "d51a34cd-a2f8-4a4c-955d-c027835ba5d9",
+    "name": "Коньяк Бодуен Блэк Эдишн 14 лет КС",
+    "category": "brandy"
+  },
+  {
+    "id": "7490469e-0ceb-4ddb-89fb-2add82fb19fd",
+    "name": "Коньяк Бодуен пятилетний",
+    "category": "brandy"
+  },
+  {
+    "id": "326f6210-bab1-47b0-8711-06763f2db26d",
+    "name": "Коньяк Бодуен Стронг 7 лет КВ",
+    "category": "brandy"
+  },
+  {
+    "id": "a353eb2a-d4d9-40ed-9ea3-103b340d925d",
+    "name": "Коньяк Матисс 7 лет КВ",
+    "category": "brandy"
+  },
+  {
+    "id": "90ae2723-0fcd-4639-9e40-54725c473895",
+    "name": "Коньяк Матисс пятилетний",
+    "category": "brandy"
+  },
+  {
+    "id": "d6421d1a-7895-40ee-89e7-2e9ea503d31c",
+    "name": "Коньяк Матисс трехлетний",
+    "category": "brandy"
+  },
+  {
+    "id": "08b7df6c-d92c-4a6a-9a54-29d01d364c0b",
+    "name": "Коньяк Мерле ВС",
+    "category": "brandy"
+  },
+  {
+    "id": "c8b6dbc8-4435-45db-9272-43f77b917816",
+    "name": "Коньяк Мерле Селексьон Сен-Сован КС",
+    "category": "brandy"
+  },
+  {
+    "id": "751f8112-2930-4e91-ae88-6d0b4aca07f6",
+    "name": "Бренди Жиль де Франсе ВС",
+    "category": "brandy"
+  },
+  {
+    "id": "a528bca9-2655-4259-867e-d9648c537065",
+    "name": "Бренди Жиль де Франсе ВСОП",
+    "category": "brandy"
+  },
+  {
+    "id": "80c1923b-e1b7-464a-b4e4-0e5e3bf17f24",
+    "name": "Бренди Жиль де Франсе ХО",
+    "category": "brandy"
+  },
+  {
+    "id": "58b40085-62eb-48ae-ac28-6e6664a6b5eb",
+    "name": "Граппа Мароло Граппа ди Бароло Форо",
+    "category": "brandy"
+  },
+  {
+    "id": "e4a06bef-ef95-41dd-836f-0a0dc5aa400b",
+    "name": "Мароло Граппа ди Бароло Буссия",
+    "category": "brandy"
+  },
+  {
+    "id": "b57ebeaf-eba5-4d1e-bb22-63b9c35a4d8f",
+    "name": "Мароло Граппа ди Москато",
+    "category": "brandy"
+  },
+  {
+    "id": "f1050788-c1a7-4853-996a-1d140c98bfd3",
+    "name": "Граппа Галатти",
+    "category": "brandy"
+  },
+  {
+    "id": "ee1b668c-fc0a-4b85-ad9f-b4eb895f1143",
+    "name": "Коньяк Ани КВ 7 лет",
+    "category": "brandy"
+  },
+  {
+    "id": "11e2f1d5-6617-42bd-893f-88e9091c8549",
+    "name": "Коньяк Васпуракан КС",
+    "category": "brandy"
+  },
+  {
+    "id": "5086f28c-1d7b-495f-b919-b304530e3cb2",
+    "name": "Коньяк Армянский Дживан пятилетний",
+    "category": "brandy"
+  },
+  {
+    "id": "5b995d94-303b-43cb-8cfc-e1f5e1380591",
+    "name": "Коньяк Дживан 3 года",
+    "category": "brandy"
+  },
+  {
+    "id": "2f075e6e-891f-4a5a-b491-b033e165801b",
+    "name": "Коньяк Великая Династия Выбор Экспертов 5*",
+    "category": "brandy"
+  },
+  {
+    "id": "e1014046-f21f-4de4-bcf2-0093b868769b",
+    "name": "Арманьяк Шабо 1963",
+    "category": "brandy"
+  },
+  {
+    "id": "be001124-253b-42b0-8629-d59b1ab6fc92",
+    "name": "Арманьяк Шабо 1964",
+    "category": "brandy"
+  },
+  {
+    "id": "bf4f9a35-df1f-4e6f-bb90-7d053fca93f2",
+    "name": "Арманьяк Шабо 1965",
+    "category": "brandy"
+  },
+  {
+    "id": "fa1bcdd7-8415-4c10-aa36-f756b85acdc3",
+    "name": "Арманьяк Шабо 1966",
+    "category": "brandy"
+  },
+  {
+    "id": "19dcc277-6b3b-4e1a-a838-d070e0cfec44",
+    "name": "Арманьяк Шабо 1967",
+    "category": "brandy"
+  },
+  {
+    "id": "520a7a38-9152-4494-ba4b-4b348aa56e3e",
+    "name": "Арманьяк Шабо 1968",
+    "category": "brandy"
+  },
+  {
+    "id": "4d185604-05b2-4313-9b13-948459612d12",
+    "name": "Арманьяк Шабо 1970",
+    "category": "brandy"
+  },
+  {
+    "id": "c3f6bf93-4562-4330-969a-323f5f09f4d0",
+    "name": "Арманьяк Шабо 1972",
+    "category": "brandy"
+  },
+  {
+    "id": "1332da15-d191-486f-bbfa-c6b42e0c09c2",
+    "name": "Арманьяк Шабо 1973",
+    "category": "brandy"
+  },
+  {
+    "id": "cd0cb4cc-7a62-467c-9d2f-b60efb7bd56a",
+    "name": "Арманьяк Шабо 1974",
+    "category": "brandy"
+  },
+  {
+    "id": "590c0db6-4e6b-4ad9-aa2a-df37c0393846",
+    "name": "Арманьяк Шабо 1975",
+    "category": "brandy"
+  },
+  {
+    "id": "e6eb7192-5dd1-4281-b054-7650717b3ac8",
+    "name": "Арманьяк Шабо 1976",
+    "category": "brandy"
+  },
+  {
+    "id": "05c7bd92-7f3a-4e4c-ba22-ebbfa8ccd8fa",
+    "name": "Арманьяк Шабо 1978",
+    "category": "brandy"
+  },
+  {
+    "id": "f16bb1e1-b1f7-4906-b037-fffcf6ac0997",
+    "name": "Арманьяк Шабо 1979",
+    "category": "brandy"
+  },
+  {
+    "id": "30a42309-4270-4e11-9ac1-413b84dbab0c",
+    "name": "Арманьяк Шабо 1980",
+    "category": "brandy"
+  },
+  {
+    "id": "ffb6508e-14ba-423b-a736-b3e5a830e9da",
+    "name": "Арманьяк Шабо 1981",
+    "category": "brandy"
+  },
+  {
+    "id": "39bb77d1-9458-4877-92bf-1e69dececd96",
+    "name": "Арманьяк Шабо 1982",
+    "category": "brandy"
+  },
+  {
+    "id": "5e9c6003-118a-4a54-b28b-9766ddd28bde",
+    "name": "Арманьяк Шабо 1990",
+    "category": "brandy"
+  },
+  {
+    "id": "62f6edfa-6d21-4d48-bcd6-6aeee5378bee",
+    "name": "Арманьяк Шабо 1993",
+    "category": "brandy"
+  },
+  {
+    "id": "741652ed-be56-4e8b-a9d9-1a2009361fab",
+    "name": "Арманьяк Шабо ВСОП Делюкс",
+    "category": "brandy"
+  },
+  {
+    "id": "bb1df1fb-6280-4734-967b-3e72f8f305dc",
+    "name": "Арманьяк Шабо ВСОП Голд",
+    "category": "brandy"
+  },
+  {
+    "id": "e163ab01-438c-494a-a4d0-94aee444b3ac",
+    "name": "Арманьяк Шабо ХО Кер",
+    "category": "brandy"
+  },
+  {
+    "id": "21bd4e52-9416-48dc-ad0e-af62f76f9bd3",
+    "name": "Арманьяк Шабо ХО Супериор",
+    "category": "brandy"
+  },
+  {
+    "id": "f45f9c9f-46da-4892-848d-9d1d2982b47c",
+    "name": "Виски Траблмейкер",
+    "category": "whisky"
+  },
+  {
+    "id": "692bcae9-4d01-4aa7-8de9-45201d3bc31f",
+    "name": "Виски Фокс энд Догс",
+    "category": "whisky"
+  },
+  {
+    "id": "5bf080ad-9e1b-4a81-9f2f-cdc157e57c78",
+    "name": "Виски Фокс энд Догс Ориджинал",
+    "category": "whisky"
+  },
+  {
+    "id": "8c76f0a6-14cf-4389-afea-95a0fad625db",
+    "name": "Виски Фокс энд Догс Смоки Баррел",
+    "category": "whisky"
+  },
+  {
+    "id": "6672c477-0983-4410-8879-b0be1dfc9b0a",
+    "name": "Виски Сигарс Баррель",
+    "category": "whisky"
+  },
+  {
+    "id": "92584720-75d5-4b04-93fb-a586d446bffd",
+    "name": "Виски Баррель Клаб",
+    "category": "whisky"
+  },
+  {
+    "id": "e9db7208-5c84-4216-b9fb-d69ec1aa1983",
+    "name": "Виски Иглс Рок",
+    "category": "whisky"
+  },
+  {
+    "id": "9f580600-d126-4b98-82bc-4e90db118a09",
+    "name": "Виски Айриш Ровер",
+    "category": "whisky"
+  },
+  {
+    "id": "53a204b6-5dbf-4a1e-a3e0-23fe4488c124",
+    "name": "Виски Галти Маутинс Бой",
+    "category": "whisky"
+  },
+  {
+    "id": "136e6442-3efb-4ef6-8589-4e6c598e8711",
+    "name": "Виски Грейн 20 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "37155af1-bddf-4cdc-a278-125753cdb9c9",
+    "name": "Виски Зе Обсерватори 20 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "0935dee5-b251-474c-8e35-f2e105b07657",
+    "name": "Виски Зе Обсерватори 25 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "4204b8ba-2c9d-4c1c-b659-5d319918f33e",
+    "name": "Виски Мацуи Зе Сан Ин",
+    "category": "whisky"
+  },
+  {
+    "id": "74d4047c-7901-450b-8b5c-1cf4b4883f1f",
+    "name": "Виски Мацуи Зе Сан Ин Экс-Бурбон Баррел",
+    "category": "whisky"
+  },
+  {
+    "id": "53f4f553-2694-46d0-a1a7-9cd711bac39d",
+    "name": "Виски Клифф Аллен Премиум",
+    "category": "whisky"
+  },
+  {
+    "id": "ac548160-751a-45b0-a8c9-4a5fbd79ff55",
+    "name": "Виски Лотэр Турб Фюм",
+    "category": "whisky"
+  },
+  {
+    "id": "b94c09fe-7009-4fa8-a573-8f1af62073b7",
+    "name": "Виски Лотэр Фрюти Флораль",
+    "category": "whisky"
+  },
+  {
+    "id": "3fe1cbdb-96ba-4091-a275-380050fa1cb4",
+    "name": "Виски Три Скотиш Бразерс 20 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "4db5a6c6-95ad-4845-ae0c-e1b2f10e0930",
+    "name": "Виски Фицуильям Айриш Блендед",
+    "category": "whisky"
+  },
+  {
+    "id": "bb52c270-a3a5-48de-b5f1-f7c458d1d5a9",
+    "name": "Виски Фицуильям Питед",
+    "category": "whisky"
+  },
+  {
+    "id": "48eb5652-dd07-471f-881d-1de233b188bc",
+    "name": "Виски Фицуильям Пот-Стилл",
+    "category": "whisky"
+  },
+  {
+    "id": "d6a631d7-b992-4bf6-81f0-0cf4fec0e8a4",
+    "name": "Виски Фицуильям Сидер Каск Финиш",
+    "category": "whisky"
+  },
+  {
+    "id": "02dfabd4-5ad3-4df5-8d62-41eaa18e33b6",
+    "name": "Виски Хайлэнд Мист",
+    "category": "whisky"
+  },
+  {
+    "id": "28e115a8-e03c-476e-966d-c003b15f0b69",
+    "name": "Виски Хайлэнд Мист 7 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "2fe3e8ae-5ea8-4acd-9bba-1f77b357a287",
+    "name": "Виски Хайлэнд Мист 10 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "c671fca1-b785-4d4d-8b54-b18d8aec6a76",
+    "name": "Виски Хайлэнд Мист Солодовый",
+    "category": "whisky"
+  },
+  {
+    "id": "01132f85-4d34-4eab-bef1-cf5a9d1a3f37",
+    "name": "Виски Курайоши",
+    "category": "whisky"
+  },
+  {
+    "id": "cb43fb68-c1f8-491b-ad1b-cce5a84e52ff",
+    "name": "Виски Курайоши 8 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "92ee6a13-cc4f-4376-ae9a-4982ff1a2c44",
+    "name": "Виски Курайоши 12 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "e2dc31fe-e659-47ca-9539-3fdbeb0b4cac",
+    "name": "Виски Курайоши Шерри Каск",
+    "category": "whisky"
+  },
+  {
+    "id": "6c7458fe-7ce7-4662-8249-793c6af011e0",
+    "name": "Виски Баскер Сингл Грейн",
+    "category": "whisky"
+  },
+  {
+    "id": "7b9cf37f-961f-47ef-b384-20fcac84969f",
+    "name": "Виски Баскер Сингл Молт",
+    "category": "whisky"
+  },
+  {
+    "id": "46d10172-df0c-41b6-ad15-5c3e206018e4",
+    "name": "Виски Баскер Сингл Пот Стилл",
+    "category": "whisky"
+  },
+  {
+    "id": "8c35b4c5-802a-4f38-a2e6-4f824b9c630d",
+    "name": "Виски Баскер Трипл Каск Трипл Смуз",
+    "category": "whisky"
+  },
+  {
+    "id": "d03b4664-9b44-4563-8662-693962be00b5",
+    "name": "Виски МакКоннелл’с Айриш 5 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "301bbd42-e322-4013-b00e-108ef74c51be",
+    "name": "Виски МакКоннелл’с Айриш Шерри Каск Финиш 5 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "de2a0841-ce88-4db7-806d-949d9f7351b1",
+    "name": "Виски Еган'c Конвикшн 10 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "8bdc4649-f8dc-42ab-8482-21521754d660",
+    "name": "Виски Еган'c Фортитуда",
+    "category": "whisky"
+  },
+  {
+    "id": "209bf8b4-e041-459e-99d0-7c7443e6b1f0",
+    "name": "Виски Еган'c Эндевор",
+    "category": "whisky"
+  },
+  {
+    "id": "4c022034-2fc2-4eea-9f4c-766acfc5fd46",
+    "name": "Виски Каслкрейг 3 года",
+    "category": "whisky"
+  },
+  {
+    "id": "a6c2e483-43ac-4d06-b5ed-f9ce793813e4",
+    "name": "Виски Аберлауэр 14 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "836b7772-c267-43aa-9746-6b9542c7ee7c",
+    "name": "Виски Аберлауэр Трипл Каск",
+    "category": "whisky"
+  },
+  {
+    "id": "8a15911f-ff59-4d19-8356-d9072d4a5000",
+    "name": "Виски Аберлауэр Форест Резерва 10 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "e190ada4-ff3e-4563-a832-9c83e3453d90",
+    "name": "Виски Аберфелди 12 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "7a54389d-bf1f-4d28-9404-8c3437da213f",
+    "name": "Виски Аберфелди 16 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "d366a3fd-1fbf-4550-aff9-3366ae489f91",
+    "name": "Виски Балвэни Зе Криэйшн оф э Классик",
+    "category": "whisky"
+  },
+  {
+    "id": "c718af9d-9c4b-464f-898e-5027235386f3",
+    "name": "Виски Балвэни Сингл Баррел 12 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "86198083-0467-4bd1-b2ba-936d18763180",
+    "name": "Виски Балвэни Сторис Американ Оак 12 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "05063f37-6e3f-4816-b134-05a27298c595",
+    "name": "Виски Балвэни Сторис Вик оф Пит 14 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "3a1f5eda-308c-4508-9137-bbeeef77f98c",
+    "name": "Виски Балвэни 30 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "21476788-9e98-463e-926a-05e52c8218ac",
+    "name": "Виски Балвэни 40 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "1dc54548-700a-453a-aedd-0a69b1e9ce6c",
+    "name": "Виски Балвэни 50 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "c259c23b-16e0-47b3-81e8-29302dc3e897",
+    "name": "Виски Бэллс",
+    "category": "whisky"
+  },
+  {
+    "id": "d4e53ee5-52bd-491d-960b-e28e7d513feb",
+    "name": "Виски Бруклади Айла Барли",
+    "category": "whisky"
+  },
+  {
+    "id": "3e3a6271-3dfc-41ac-b62d-034236ca60ae",
+    "name": "Виски Бруклади Порт Шарлотт 10 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "6970d616-03bc-41bf-bb44-562cede1bb08",
+    "name": "Виски Бруклади Порт Шарлотт Айла Барли 8 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "6c7305a5-af80-41f3-b3bd-6a8a476c59e4",
+    "name": "Виски Бруклади Скоттиш Барли",
+    "category": "whisky"
+  },
+  {
+    "id": "cfc71732-c381-4ecd-960c-ac22ec1b6f00",
+    "name": "Виски Гирван Пеитент Стил 25 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "626e3fd1-c4cc-41b3-84b4-ee536ac91db9",
+    "name": "Виски Гленфиддик 12 лет Трипл Оак",
+    "category": "whisky"
+  },
+  {
+    "id": "cc848cb3-f905-4256-9682-0bfe95d10c46",
+    "name": "Виски Гленфиддик Гран Крю 23 года",
+    "category": "whisky"
+  },
+  {
+    "id": "3e258bfa-9763-4154-9e06-60972fc1d389",
+    "name": "Виски Гленфиддик ИПА Эксперимент",
+    "category": "whisky"
+  },
+  {
+    "id": "f8ffa6fc-c004-45d2-8e2c-c9f844840d48",
+    "name": "Виски Гленфиддик Молт Мастер Эдишн Шерри Каск",
+    "category": "whisky"
+  },
+  {
+    "id": "ddf3387b-2b95-4f9e-920d-27fcaa0b441e",
+    "name": "Виски Гленфиддик Файер энд Кейн",
+    "category": "whisky"
+  },
+  {
+    "id": "c67868dd-67d7-4e1d-b893-425dd2e9a1d1",
+    "name": "Виски Гленфиддик Гранд Курон 26 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "a5c346e0-245a-4a6a-b52e-4fd9c2aae501",
+    "name": "Виски Грантс Ром Каск Финиш",
+    "category": "whisky"
+  },
+  {
+    "id": "7b33482a-37e8-4d2e-9d65-50ca5ad6dbe6",
+    "name": "Виски Грантс Смоки",
+    "category": "whisky"
+  },
+  {
+    "id": "b5afa252-910d-4ac4-8f06-6aca1aeaa371",
+    "name": "Виски Грантс Фамили Резерв",
+    "category": "whisky"
+  },
+  {
+    "id": "20b0f765-ee56-4679-ba6b-56b24e8d71a6",
+    "name": "Виски Грантс Шерри Каск Финиш 8 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "bbc303f0-077f-458a-b77f-5b9dd869c2e5",
+    "name": "Виски Макаллан 12 лет Трипл Каск Мейчурд",
+    "category": "whisky"
+  },
+  {
+    "id": "ff47afd1-9310-42b0-b74a-644c7ddb5127",
+    "name": "Виски Талмор Дью 14 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "2f6c8fa7-e865-4c1f-8f83-631aae3b7052",
+    "name": "Виски Талмор Дью 18 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "de403cf1-f172-4152-b91a-88b46cd8ec4a",
+    "name": "Виски Талмор Дью XO Ром Каск",
+    "category": "whisky"
+  },
+  {
+    "id": "8b305996-e800-4c63-b2f1-648875e9ef0c",
+    "name": "Виски Талмор Дью Сидр Каск",
+    "category": "whisky"
+  },
+  {
+    "id": "41a914df-9e29-4bed-bce8-4540eb438da8",
+    "name": "Виски Талмор Дью Хани",
+    "category": "whisky"
+  },
+  {
+    "id": "b8319e61-34bd-449b-8ea1-43eadce5021c",
+    "name": "Виски Синглтон 15 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "c5e17b95-5953-4ed3-93fb-991839098070",
+    "name": "Виски Синглтон 18 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "d18ee3e8-3679-4c95-ad7f-5cf7bb95ad72",
+    "name": "Виски Акентошен 12 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "46be847e-3b1a-429a-a51e-e0a2eee197b4",
+    "name": "Виски Акентошен Американ Оак",
+    "category": "whisky"
+  },
+  {
+    "id": "2b434405-af1c-476a-9971-fae639e248d7",
+    "name": "Виски Акентошен Три Вуд",
+    "category": "whisky"
+  },
+  {
+    "id": "2f1bc488-b58e-4f98-9ada-1106c9318992",
+    "name": "Виски Лафройг Селект",
+    "category": "whisky"
+  },
+  {
+    "id": "9f4c41fb-2ec2-4f23-a412-77f014a75a56",
+    "name": "Виски Лиатмор",
+    "category": "whisky"
+  },
+  {
+    "id": "70e78211-ac06-46bc-98d6-e5761972ca33",
+    "name": "Виски Зе Дженерейшн Премиум",
+    "category": "whisky"
+  },
+  {
+    "id": "d1002e81-fb7b-4733-bcd2-c4493b184be7",
+    "name": "Виски Джура Сэвен Вуд",
+    "category": "whisky"
+  },
+  {
+    "id": "bcfa7d59-36ed-434e-94b5-f787c9c3282d",
+    "name": "Виски Джура Эйджд 10 Eapc",
+    "category": "whisky"
+  },
+  {
+    "id": "a45373e7-6d29-4b88-9ea8-54094a0a6b32",
+    "name": "Виски Уайт энд Макей",
+    "category": "whisky"
+  },
+  {
+    "id": "26b31666-b9bf-46fa-9281-68d5b859d5fe",
+    "name": "Виски Госпел Солера Рай",
+    "category": "whisky"
+  },
+  {
+    "id": "215bf0dc-b93b-459b-83ea-8315feed7185",
+    "name": "Виски Госпел Стрэйт Рай",
+    "category": "whisky"
+  },
+  {
+    "id": "cc44f5f1-2b96-4ff6-adcc-0b80d53ec553",
+    "name": "Фрэнкс Фидл Пайнэпл Флейворид Виски спиртной напиток",
+    "category": "whisky"
+  },
+  {
+    "id": "0e043e65-78fc-4fea-a0b6-1c7fe67b23ba",
+    "name": "Фрэнкс Фидл Смоукд Мэйпл Флейворид Виски спиртной напиток",
+    "category": "whisky"
+  },
+  {
+    "id": "20a5116a-518e-4fd8-a0c9-11010293a8dc",
+    "name": "Виски Бонкерс купажированный",
+    "category": "whisky"
+  },
+  {
+    "id": "83544806-9681-42ee-858e-5cff7af58a46",
+    "name": "Виски Бонкерс Мед & Имбирь",
+    "category": "whisky"
+  },
+  {
+    "id": "5dbb0924-4391-4c20-b705-a1126a4476fe",
+    "name": "Виски Бонкерс Эликсир 52",
+    "category": "whisky"
+  },
+  {
+    "id": "ed01d3e3-8446-481d-a093-0432c11bdc74",
+    "name": "Виски Куррах Атлантик Вакаме Сивид Каск",
+    "category": "whisky"
+  },
+  {
+    "id": "fa16ea9f-4aea-482e-ba00-6d1b98437de7",
+    "name": "Виски Куррах Атлантик Комбу Сивид Каск",
+    "category": "whisky"
+  },
+  {
+    "id": "632879a5-96af-4e39-adbc-8c9c3d5c5c54",
+    "name": "Виски Гортинор Наттерджек",
+    "category": "whisky"
+  },
+  {
+    "id": "a49eeb8f-00ab-4760-8080-c080627d6125",
+    "name": "Виски Гортинор Наттерджек Каск",
+    "category": "whisky"
+  },
+  {
+    "id": "2200fbfb-40ab-4002-b7d5-288058cd7ac8",
+    "name": "Виски Ор Айриш Голд",
+    "category": "whisky"
+  },
+  {
+    "id": "7a9f4808-2dec-4d5d-b27d-c430f1af1b69",
+    "name": "Виски Айрголд",
+    "category": "whisky"
+  },
+  {
+    "id": "73c05d29-37dc-4996-8b56-893da9038ec9",
+    "name": "Виски Айрголд Спешл Резерв",
+    "category": "whisky"
+  },
+  {
+    "id": "e52ecd37-094e-4ef4-a792-f2b953c6f4e4",
+    "name": "Виски Хайд №12",
+    "category": "whisky"
+  },
+  {
+    "id": "e28181d9-2df3-469c-9ec7-29eaffe9b3ee",
+    "name": "Виски Хайд №3",
+    "category": "whisky"
+  },
+  {
+    "id": "c21d4c7a-b125-4d19-b222-a19619e8dfb2",
+    "name": "Виски Хайд №4",
+    "category": "whisky"
+  },
+  {
+    "id": "5f00dd03-f1d5-42f9-a4a2-51b7908d8089",
+    "name": "Виски Хайд №9",
+    "category": "whisky"
+  },
+  {
+    "id": "fe48f68d-d113-4985-a4c8-5775a623b603",
+    "name": "Виски Блэйтант",
+    "category": "whisky"
+  },
+  {
+    "id": "4fa59fce-b810-4967-9807-4313522b1a16",
+    "name": "Виски Лайтхаус Анпитед",
+    "category": "whisky"
+  },
+  {
+    "id": "4995e533-6bf8-47e3-85a1-c01400a8ca8b",
+    "name": "Виски Лайтхаус Питед",
+    "category": "whisky"
+  },
+  {
+    "id": "373ed26f-34f2-4607-9103-6e07cc8d4061",
+    "name": "Виски Хайленд Шепед",
+    "category": "whisky"
+  },
+  {
+    "id": "6786e971-f8c3-4b0c-a33b-20ab3bdbd5bc",
+    "name": "Виски Флэминг Пиг Блэк Каск",
+    "category": "whisky"
+  },
+  {
+    "id": "7d9c1bc7-2eef-4436-8af1-8b9a3faefdfe",
+    "name": "Виски Олд Пултени 12 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "30addef3-ec59-4e60-b1eb-c670ec2daa4c",
+    "name": "Виски Данстоун Файнест Блендед",
+    "category": "whisky"
+  },
+  {
+    "id": "45462065-29b2-493d-87c6-e61f4f27c787",
+    "name": "Виски Сейлорс Хоум Зе Хоризон",
+    "category": "whisky"
+  },
+  {
+    "id": "4fb30bde-00fc-489a-b75d-e8ed9e162936",
+    "name": "Виски Сейлорс Хоум Зе Хэвен Сингл Пот Стилл",
+    "category": "whisky"
+  },
+  {
+    "id": "89cbb895-4505-4c83-b200-42729fbfddab",
+    "name": "Виски де Бретань ЭДДУ Сильвер Бросельянд",
+    "category": "whisky"
+  },
+  {
+    "id": "e9e52880-87d2-48a7-a9fc-add22eb1c033",
+    "name": "Виски де Бретань ЭДДУ Сильвер",
+    "category": "whisky"
+  },
+  {
+    "id": "2dd431d9-1879-46a2-a57f-a61a5496ffbf",
+    "name": "Виски Кортуази солодовый",
+    "category": "whisky"
+  },
+  {
+    "id": "cdb68cb1-cc1a-4bf6-b9d6-da64f55ca407",
+    "name": "Виски ЭДДУ Грей Рок",
+    "category": "whisky"
+  },
+  {
+    "id": "ebaf890d-6b89-4b85-8860-c1b6d79a4d50",
+    "name": "Виски Блэднок 19 лет",
+    "category": "whisky"
+  },
+  {
+    "id": "2f5224df-725e-4bdd-80ee-572d8116b79a",
+    "name": "Виски Йоркширский Фили Бэй Москатель Финиш",
+    "category": "whisky"
+  },
+  {
+    "id": "fe7424d1-d9ae-4b03-b6cd-139e44a25682",
+    "name": "Виски Йоркширский Фили Бэй СТР Финиш",
+    "category": "whisky"
+  },
+  {
+    "id": "c41a450b-fe90-42c1-8669-2cbae5615c86",
+    "name": "Виски Йоркширский Фили Бэй Флэгшип",
+    "category": "whisky"
+  },
+  {
+    "id": "058096ff-bafa-4a21-b0d8-c0c804d660be",
+    "name": "Виски Нобуши",
+    "category": "whisky"
+  },
+  {
+    "id": "c03f1a14-ac33-4431-a8e7-720040f7fca7",
+    "name": "Виски Пэдди",
+    "category": "whisky"
+  },
+  {
+    "id": "812d9a7e-f3bb-412f-adfb-c6ce01ed2c05",
+    "name": "Виски ШИП'С ХЭД",
+    "category": "whisky"
+  },
+  {
+    "id": "0d739cd5-043d-4361-b3b9-4127a90a01e7",
+    "name": "Джин Грин Бабун Банан",
+    "category": "gin"
+  },
+  {
+    "id": "63d5f6e1-ce8b-477a-a168-8352287fddb5",
+    "name": "Джин Грин Бабун Блэк Куррант",
+    "category": "gin"
+  },
+  {
+    "id": "d4ed3cae-d7c3-4dfd-a717-2ef347b084e7",
+    "name": "Джин Грин Бабун Олд Том",
+    "category": "gin"
+  },
+  {
+    "id": "ac53bcbd-c8c4-4ce4-94df-8aec047dd157",
+    "name": "Джин Грин Бабун Пинк",
+    "category": "gin"
+  },
+  {
+    "id": "210542f3-08d0-4551-a55a-fff2901a28c3",
+    "name": "Джин Грин Бабун Цитрус",
+    "category": "gin"
+  },
+  {
+    "id": "70d455e1-933c-47cb-b34b-5ebcbe503140",
+    "name": "Джин Капитанский Джин Платинум",
+    "category": "gin"
+  },
+  {
+    "id": "9b810aba-2c2b-4917-bd49-ad1eedad8770",
+    "name": "Джин Траблмейкер",
+    "category": "gin"
+  },
+  {
+    "id": "f406eb7f-22df-489b-89eb-3bfc72a99302",
+    "name": "Джин Антидот Лондон Драй",
+    "category": "gin"
+  },
+  {
+    "id": "7893558e-cb19-4e15-b662-ba29d8371b42",
+    "name": "Джин Антидот Оранж де Корсика",
+    "category": "gin"
+  },
+  {
+    "id": "33335daa-8218-4b55-937f-daa3fcfca63e",
+    "name": "Джин Антидот Розе Стайл Медитерранеен",
+    "category": "gin"
+  },
+  {
+    "id": "6ccbec9e-cd47-4a2d-bcbb-13ee7ce8304c",
+    "name": "Джин Антидот Цитрон де Корсика",
+    "category": "gin"
+  },
+  {
+    "id": "29052a96-cb69-4cf1-873c-c284e9836e0f",
+    "name": "Джин Мацуи Зе Хакуто Премиум",
+    "category": "gin"
+  },
+  {
+    "id": "d2b237a9-6e40-4f21-9cd7-e89c8b0089da",
+    "name": "Джин Леди Джейн Лондон Драй",
+    "category": "gin"
+  },
+  {
+    "id": "f95c7f15-1788-43db-a13d-4711db0d1eb3",
+    "name": "Джин Леди Джейн Лондон Драй Пинк",
+    "category": "gin"
+  },
+  {
+    "id": "93fc8d58-de62-4b6e-a2b1-a950bcae095e",
+    "name": "Джин Манкай Артисанал Джапанис",
+    "category": "gin"
+  },
+  {
+    "id": "cf3bf0db-e493-441e-9c00-98178dbade8b",
+    "name": "Джин Неим и Нейтчер Айриш",
+    "category": "gin"
+  },
+  {
+    "id": "87ede8a1-cab3-4b2f-bb29-6d57c003f582",
+    "name": "Джин Неим и Нейтчер Пинк",
+    "category": "gin"
+  },
+  {
+    "id": "0842ab50-36f9-4097-b074-0d0fc6651afe",
+    "name": "Джин Этсу Дабл Оранж",
+    "category": "gin"
+  },
+  {
+    "id": "ad56c6ac-0398-4305-aebd-aff2e4996431",
+    "name": "Джин Этсу Дабл Юдзу",
+    "category": "gin"
+  },
+  {
+    "id": "b2588f4b-33ec-43a1-8d5c-938848487adb",
+    "name": "Джин Хендрикс Лунар",
+    "category": "gin"
+  },
+  {
+    "id": "fd255f21-2b8e-413f-a01e-9b160474cb88",
+    "name": "Джин Хамелеон",
+    "category": "gin"
+  },
+  {
+    "id": "fb9deed2-b3ae-45da-9093-972ce45ae58e",
+    "name": "Джин Свит Пойзн",
+    "category": "gin"
+  },
+  {
+    "id": "a849da1f-c826-4f62-836c-8710e2d1095b",
+    "name": "Джин Свит Пойзн Малина",
+    "category": "gin"
+  },
+  {
+    "id": "75af317d-8386-489f-9d9e-3e4b156caa9e",
+    "name": "Джин Брум Драй",
+    "category": "gin"
+  },
+  {
+    "id": "09a7a4aa-586e-4124-8fd2-27ac120f95ee",
+    "name": "Джин Брум Пинк",
+    "category": "gin"
+  },
+  {
+    "id": "a4fd5836-a518-4e80-80f7-6cd77258b802",
+    "name": "Джин Цитадель Ноу Мистейк Олд Том",
+    "category": "gin"
+  },
+  {
+    "id": "d6f3ae18-0f75-4c31-8d16-b7d93774401c",
+    "name": "Джин Амаззони Классик",
+    "category": "gin"
+  },
+  {
+    "id": "f4a994b5-9fe7-4538-95a2-91ec5e6800f9",
+    "name": "Джин Амаззони Маниуара",
+    "category": "gin"
+  },
+  {
+    "id": "4b5ebc5e-bce4-4015-ad1d-c88b43860759",
+    "name": "Джин Амаззони Рио Негро",
+    "category": "gin"
+  },
+  {
+    "id": "b9504f4e-2162-476c-aea9-d7d2b0d62a4c",
+    "name": "Джин Броукен Боунс Лондон Драй",
+    "category": "gin"
+  },
+  {
+    "id": "21f0569d-fea1-4686-8173-0a055b61ee0f",
+    "name": "Джин Броукен Боунс Любляна Дрэгон",
+    "category": "gin"
+  },
+  {
+    "id": "942da329-92c6-416a-bf32-96fc401a6eec",
+    "name": "Джин Броукен Боунс Олд Том",
+    "category": "gin"
+  },
+  {
+    "id": "64e7094c-0877-4ee1-b0f0-94848b6807be",
+    "name": "Джин Эрл Браун Драй",
+    "category": "gin"
+  },
+  {
+    "id": "52b812ff-f1aa-499d-846e-4f6c2877a6ca",
+    "name": "Джин Аква Люче",
+    "category": "gin"
+  },
+  {
+    "id": "8df9d438-44dd-401d-8169-3bca222e5514",
+    "name": "Джин Дженероуз Органик",
+    "category": "gin"
+  },
+  {
+    "id": "9de74683-a938-4865-adc4-b90e35df168f",
+    "name": "Джин Дженероуз Пёрпл",
+    "category": "gin"
+  },
+  {
+    "id": "208385a9-0572-410f-ab19-2bfb2d6b178b",
+    "name": "Джин Мирабо",
+    "category": "gin"
+  },
+  {
+    "id": "4568819c-4f1c-4c22-947f-ff9347afd89d",
+    "name": "Джин Сайгон Байгур",
+    "category": "gin"
+  },
+  {
+    "id": "31954ea3-c6ca-44f8-bb91-aba2ca29e78b",
+    "name": "Джин Севен Крофтс",
+    "category": "gin"
+  },
+  {
+    "id": "e6b1b6a9-53cb-4855-8d14-c2e8474b9b2a",
+    "name": "Джин Скейпгрейс",
+    "category": "gin"
+  },
+  {
+    "id": "d962b172-ef03-4f0e-a589-01086a017f0f",
+    "name": "Джин Скейпгрейс Блэк",
+    "category": "gin"
+  },
+  {
+    "id": "7e525ec2-c21c-4a69-877e-722788223525",
+    "name": "Джин Скейпгрейс Голд",
+    "category": "gin"
+  },
+  {
+    "id": "db1a4462-26b4-4083-b9ae-600b1637da3f",
+    "name": "Джин Люксардо Лондон Драй сухой",
+    "category": "gin"
+  },
+  {
+    "id": "e056e6fd-c987-4bf6-b37e-f5dcbc00e894",
+    "name": "Джин Меридор Лондон Драй Джин Смолл Бэтч",
+    "category": "gin"
+  },
+  {
+    "id": "bef73aa8-c644-430f-a84d-287aeb90f905",
+    "name": "Люксардо Сауэр Черри Джин",
+    "category": "gin"
+  },
+  {
+    "id": "b993b18d-b20a-4f4e-99c4-c4bca9b7f8f6",
+    "name": "Ром Барсело Бланко",
+    "category": "rum"
+  },
+  {
+    "id": "c6d1c97a-06df-4d45-9766-144d5f9d6427",
+    "name": "Ром Барсело Дорадо",
+    "category": "rum"
+  },
+  {
+    "id": "595a542d-1cad-49a2-93aa-2a04c749ff37",
+    "name": "Ром Барсело Гран Аньехо Дарк",
+    "category": "rum"
+  },
+  {
+    "id": "f60bdd9d-505c-445b-a25e-8c61638d7dcd",
+    "name": "Ром Барсело Империал 40 Аниверсарио",
+    "category": "rum"
+  },
+  {
+    "id": "e311ab63-070d-47b1-85d9-31620d099764",
+    "name": "Ром Барсело Империал Оникс",
+    "category": "rum"
+  },
+  {
+    "id": "74289a62-df94-4886-9594-5ea2504ab05c",
+    "name": "Ром Плантейшн Айл оф Фиджи",
+    "category": "rum"
+  },
+  {
+    "id": "21df67d6-bfcc-409d-87e1-75b516647072",
+    "name": "Ром Плантейшн Барбадос 20 Эниверсари",
+    "category": "rum"
+  },
+  {
+    "id": "1fac539a-edec-4a8c-b49e-e102f4574203",
+    "name": "Ром Плантейшн Барбадос Гранд Резерв",
+    "category": "rum"
+  },
+  {
+    "id": "48cb1c10-dc0e-41ab-b228-25966f59e18f",
+    "name": "Ром Плантейшн Гранд Аньехо Гватемала",
+    "category": "rum"
+  },
+  {
+    "id": "acd1a2da-6244-4d72-91ce-f3956a4a1eb0",
+    "name": "Ром Кейнрок",
+    "category": "rum"
+  },
+  {
+    "id": "2a74896f-6759-494e-a5db-43cbb55c4fa0",
+    "name": "Ром Дэвилз Айлэнд Аньехо",
+    "category": "rum"
+  },
+  {
+    "id": "04a46789-28e7-457b-8c6f-4a0190656891",
+    "name": "Ром Дэвилз Айлэнд Бланко",
+    "category": "rum"
+  },
+  {
+    "id": "66a3f744-26ca-4ba0-9f37-baf6910c2780",
+    "name": "Ром Дэвилз Айлэнд Дарк Аньехо",
+    "category": "rum"
+  },
+  {
+    "id": "fbe6e09a-6ded-4997-abf8-9d941259ad5e",
+    "name": "Ром Дэвилз Айлэнд Спайсед",
+    "category": "rum"
+  },
+  {
+    "id": "965223d1-faac-4627-ba65-f48aa813b47b",
+    "name": "Бич Хауз Белый Спайсед Мауришиус Ром",
+    "category": "rum"
+  },
+  {
+    "id": "8c0e3b1e-40cf-41fd-91c7-c8cbe1472f70",
+    "name": "Бич Хауз Голд Спайсед Мауришиус Ром",
+    "category": "rum"
+  },
+  {
+    "id": "fdbe6de8-19ee-4fac-b07b-de669c1b2cb4",
+    "name": "Бич Хауз Пинк Спайсед Мауришиус Ром",
+    "category": "rum"
+  },
+  {
+    "id": "5faf7f41-f2ba-402c-8661-98fe9940df4e",
+    "name": "Ром Тики Лаверс Пайнэпл",
+    "category": "rum"
+  },
+  {
+    "id": "eb12e743-b1c7-4951-90dc-e712d700813e",
+    "name": "Тики Лаверс Пайнэпл Напиток спиртной",
+    "category": "rum"
+  },
+  {
+    "id": "ef73a95a-2cc7-4a4e-9631-45b1caad0213",
+    "name": "Напиток спиртной на основе рома БОТАФОГО спайсд",
+    "category": "rum"
+  },
+  {
+    "id": "1e7a909d-ab5b-4ce4-a12c-6ea0607f52cf",
+    "name": "Ром БОТАФОГО блэк ром",
+    "category": "rum"
+  },
+  {
+    "id": "b07f889c-06eb-4a05-bca4-d211ff76627f",
+    "name": "Ром БОТАФОГО уайт ром",
+    "category": "rum"
+  },
+  {
+    "id": "bfe7a82e-8bbc-4367-ad28-9e3efde460ba",
+    "name": "Напиток спиртной Ботафого Грин Эпл",
+    "category": "rum"
+  },
+  {
+    "id": "2e569789-fe24-4709-87aa-f7efea4bc487",
+    "name": "Напиток спиртной Ботафого Джинжер",
+    "category": "rum"
+  },
+  {
+    "id": "48f32a29-af71-4cff-816e-3550b6b6091a",
+    "name": "Напиток спиртной Ботафого Пайнэпл",
+    "category": "rum"
+  },
+  {
+    "id": "5f538f44-9aba-4a76-8ac1-30be8bfe0d04",
+    "name": "Напиток спиртной на основе рома Спаркмен спайсед ром",
+    "category": "rum"
+  },
+  {
+    "id": "48eade55-e235-4031-aacc-0751e000d497",
+    "name": "Ром карибский невыдержанный Спаркмен дарк ром",
+    "category": "rum"
+  },
+  {
+    "id": "70430ee8-0b97-4bbc-af2d-a2c3d72a1b7d",
+    "name": "Ром карибский невыдержанный Спаркмен уайт ром",
+    "category": "rum"
+  },
+  {
+    "id": "d2f2917a-ad50-43ea-a3df-d9e542e90017",
+    "name": "Блэк Сворд 3 года",
+    "category": "rum"
+  },
+  {
+    "id": "784cce7c-d889-427b-bc6a-f154e8562a4d",
+    "name": "Блэк Сворд Спайсед Ром",
+    "category": "rum"
+  },
+  {
+    "id": "b993f117-778d-424d-bce4-059de39d249c",
+    "name": "Блэк Сворд Уайт Ром",
+    "category": "rum"
+  },
+  {
+    "id": "c81b2387-72f9-440e-9292-06afa94536ea",
+    "name": "Ром Вильям Хинтон",
+    "category": "rum"
+  },
+  {
+    "id": "16c86033-45f3-4487-8834-b6c838356227",
+    "name": "Ром Вильям Хинтон 3 года",
+    "category": "rum"
+  },
+  {
+    "id": "1cf896ed-b154-4a84-a81e-57824783f471",
+    "name": "Ром Вильям Хинтон 6 лет",
+    "category": "rum"
+  },
+  {
+    "id": "bd9c0418-657f-448e-b506-c1fe0895e983",
+    "name": "Ром Вильям Хинтон Эйджд ин Мадейра каск",
+    "category": "rum"
+  },
+  {
+    "id": "dade1db1-a64c-4094-992f-25f5216c5bbf",
+    "name": "Напиток спиртной Баунти Спайсд Ром",
+    "category": "rum"
+  },
+  {
+    "id": "6b86563d-1856-4e17-9011-5bc0b6ef7d72",
+    "name": "Бич Бам Ром Голд",
+    "category": "rum"
+  },
+  {
+    "id": "3972cdbd-8dd2-4984-b2a9-8e9a4edaa7a9",
+    "name": "Бич Бам Ром Сильвер",
+    "category": "rum"
+  },
+  {
+    "id": "347d77ef-e5b1-410c-b002-125315f7e010",
+    "name": "Букман Ботаникал Ром",
+    "category": "rum"
+  },
+  {
+    "id": "09f3ebc1-cde8-4552-b430-47bd4a235ca7",
+    "name": "Миллонарио 10 Анниверсарио Резерва",
+    "category": "rum"
+  },
+  {
+    "id": "0061dcba-ec59-4329-a584-ccd23b3cf46a",
+    "name": "Миллонарио 10 Анниверсарио Чинквента",
+    "category": "rum"
+  },
+  {
+    "id": "d9d7934c-2480-4f3e-838d-909e242b6dcd",
+    "name": "Миллонарио Солера 15 Резерва Эспесьаль",
+    "category": "rum"
+  },
+  {
+    "id": "535017ad-64ac-4d83-9d29-013ec833d002",
+    "name": "Миллонарио ХО",
+    "category": "rum"
+  },
+  {
+    "id": "5ab8de42-b8d6-47b8-a97b-d2d1da5f284f",
+    "name": "Ром Дон Папа",
+    "category": "rum"
+  },
+  {
+    "id": "3117044e-ae80-474b-b107-375e2d2e17b4",
+    "name": "Ром Спайтейл Блэк Джинжер",
+    "category": "rum"
+  },
+  {
+    "id": "2c82b63b-81aa-40e3-a40a-c8cd7160cb14",
+    "name": "Твин Фин Ананас и Розовый Грейпфрут Ром",
+    "category": "rum"
+  },
+  {
+    "id": "43b8ba8e-b407-4b32-b06e-9aa2dd00e81b",
+    "name": "Твин Фин Кокос и Личи Ром",
+    "category": "rum"
+  },
+  {
+    "id": "423c58a1-3e23-4baf-a497-bc6ef046c07f",
+    "name": "Твин Фин Спайсед Голден Ром",
+    "category": "rum"
+  },
+  {
+    "id": "188ec62e-959e-4b33-ba95-b11866097c0b",
+    "name": "Тьерра Мадре Гватемала Ром",
+    "category": "rum"
+  },
+  {
+    "id": "a29a82e7-3acc-4287-9e80-4ac889bafb45",
+    "name": "Ром Легендарио Аньехо Бланко",
+    "category": "rum"
+  },
+  {
+    "id": "12c97e1d-c3ce-477e-96e0-07a5b83e404e",
+    "name": "Спиртной напиток КАРТА ВЬЕХА АНЬЕХО",
+    "category": "rum"
+  },
+  {
+    "id": "127d6e6c-c329-4fab-850f-e7fd9fbcf33f",
+    "name": "Спиртной напиток КАРТА ВЬЕХА ЭКСТРА КЛАРО",
+    "category": "rum"
+  },
+  {
+    "id": "060d62ac-3362-404d-82b1-5c46b60d3958",
+    "name": "Спиртной напиток Легендарио Элексир Де Куба",
+    "category": "rum"
+  },
+  {
+    "id": "4d0e5f0c-6979-41aa-a815-d1310071c2e7",
+    "name": "Спиртной напиток прочий Легендарио Агурдиентэ Де Кана Натураль",
+    "category": "rum"
+  },
+  {
+    "id": "e38f4616-dc3f-499d-8e59-0cd00d8e30fa",
+    "name": "Спиртной напиток прочий Легендарио Рон Дорадо",
+    "category": "rum"
+  },
+  {
+    "id": "236878e1-ecd6-45a7-a260-770a262d9736",
+    "name": "Спиртной напиток прочий Легендарио Ронсэ",
+    "category": "rum"
+  },
+  {
+    "id": "55272797-c044-4a8b-bd7d-7ccfdb4c5c94",
+    "name": "Спиртной напиток Ром Каней Карта Бланка Супериор",
+    "category": "rum"
+  },
+  {
+    "id": "0e952652-d73b-4a31-9d53-3383e76b849d",
+    "name": "Спиртной напиток Ром Каней Оро Лигеро",
+    "category": "rum"
+  },
+  {
+    "id": "a1e088bf-19e4-4613-8b93-d23db40f7fbf",
+    "name": "Текила Агавита Бланко",
+    "category": "tequila"
+  },
+  {
+    "id": "36deb314-fd90-4a1f-a5b6-5710855de4b0",
+    "name": "Текила Агавита Голд",
+    "category": "tequila"
+  },
+  {
+    "id": "a70f9371-1b60-4101-b95a-1695fd3e2722",
+    "name": "Текила Иха Аньехо",
+    "category": "tequila"
+  },
+  {
+    "id": "dbd4cedf-cd4c-4957-88f5-8dcd1ee8be39",
+    "name": "Текила Иха Репосадо",
+    "category": "tequila"
+  },
+  {
+    "id": "b94db027-c63f-4ef4-9d4b-8cfb626e0b25",
+    "name": "Текила Либелула",
+    "category": "tequila"
+  },
+  {
+    "id": "5f941163-4094-4bc9-be05-40b084ac6cb1",
+    "name": "Текила Батанга Бланко",
+    "category": "tequila"
+  },
+  {
+    "id": "fde64b52-726f-4abf-8897-66d9814fe909",
+    "name": "Текила Батанга Репосадо",
+    "category": "tequila"
+  },
+  {
+    "id": "accb91df-75ad-40aa-a97f-b06b11e9767a",
+    "name": "Текила Гран Орендайн Аньехо",
+    "category": "tequila"
+  },
+  {
+    "id": "7ce58252-5c94-4223-b300-64f6fb91ebc4",
+    "name": "Текила Гран Орендайн Репосадо",
+    "category": "tequila"
+  },
+  {
+    "id": "42e2fc8b-cbde-4699-a6b1-0a20cf97790b",
+    "name": "Текила Гран Орендайн Экстра Аньехо",
+    "category": "tequila"
+  },
+  {
+    "id": "9df14a7d-7943-4eef-bfa0-54bc764dccbb",
+    "name": "Текила Орендайн Бланко",
+    "category": "tequila"
+  },
+  {
+    "id": "5291feea-8b57-4ed5-93d2-58313040e398",
+    "name": "Текила Орендайн Экстра Репосадо",
+    "category": "tequila"
+  },
+  {
+    "id": "381f1c96-5b8a-457d-9ded-637b76414fba",
+    "name": "Текила Курадо Бланко",
+    "category": "tequila"
+  },
+  {
+    "id": "82429d6e-f4e6-4aa0-be8b-e70a701cdf8b",
+    "name": "Текила Курадо Бланко Купреата",
+    "category": "tequila"
+  },
+  {
+    "id": "d66be435-b996-4430-ab7b-eb4f69a6e8ed",
+    "name": "Текила Курадо Бланко Эспадин",
+    "category": "tequila"
+  },
+  {
+    "id": "f99aa6df-cab5-4224-b89f-42c76b6453f6",
+    "name": "Текила Эль Мейор Аньехо",
+    "category": "tequila"
+  },
+  {
+    "id": "d0cdceb4-ad0c-4b79-abbd-dd3344fff25d",
+    "name": "Текила Эль Мейор Бланко",
+    "category": "tequila"
+  },
+  {
+    "id": "e56329a9-75cd-49a2-a897-74281456e18b",
+    "name": "Текила Эль Мейор Репосадо",
+    "category": "tequila"
+  },
+  {
+    "id": "9ef14c08-7608-4786-b046-04b803ee16bd",
+    "name": "Текила Голд 1598",
+    "category": "tequila"
+  },
+  {
+    "id": "21031aef-8b1f-4a21-b1d3-f063bf8b81fa",
+    "name": "Текила Каза Диего и Мария Голд",
+    "category": "tequila"
+  },
+  {
+    "id": "b034e224-1858-41ad-9184-75a1f5dd792e",
+    "name": "Текила Каза Диего и Мария Сильвер",
+    "category": "tequila"
+  },
+  {
+    "id": "dabc9238-4a29-4837-85ac-7cf72c422265",
+    "name": "Текила Сильвер 1598",
+    "category": "tequila"
+  },
+  {
+    "id": "27fa5e7e-3950-4e3c-8b53-91c3b5d8d858",
+    "name": "Текила Дос Мексиканос Голд",
+    "category": "tequila"
+  },
+  {
+    "id": "f633a2d4-e7a5-46d7-b249-4595a31bc98d",
+    "name": "Текила Дос Мексиканос Сильвер",
+    "category": "tequila"
+  },
+  {
+    "id": "af02447e-3898-4423-9b3e-cf716fc76e3b",
+    "name": "Текила Революсьон Аньехо",
+    "category": "tequila"
+  },
+  {
+    "id": "dd8c5ed2-52f1-45f0-b062-d44948e87edc",
+    "name": "Текила Революсьон Экстра Аньехо Американский Дуб",
+    "category": "tequila"
+  },
+  {
+    "id": "d0104499-cc16-434a-9748-b5348b3fe023",
+    "name": "Сотол Оно напиток спиртной",
+    "category": "tequila"
+  },
+  {
+    "id": "17b24142-82f9-4e90-9316-41279f80fd19",
+    "name": "Мескаль Коч Эль Артезаналь Энсамбле",
+    "category": "mezcal"
+  },
+  {
+    "id": "11f8e852-4e60-4a84-90c0-aba6919c21a7",
+    "name": "Биттер Труф Креольский Биттер",
+    "category": "bitters"
+  },
+  {
+    "id": "32271c9b-b3f9-48cc-9bab-20298a90d45f",
+    "name": "Биттер Труф Огуречный Биттер",
+    "category": "bitters"
+  },
+  {
+    "id": "c854c507-1e67-49d2-aa2f-081856af25d4",
+    "name": "Биттер Труф Оливковый Биттер",
+    "category": "bitters"
+  },
+  {
+    "id": "e95d9387-ec0c-45db-bfce-2f472a06f704",
+    "name": "Биттер Труф Тоник Биттер",
+    "category": "bitters"
+  },
+  {
+    "id": "939ac224-5291-4072-8d86-5c4e07cbce38",
+    "name": "Бир Гран Кинкинна напиток виноградосодерж.",
+    "category": "vermouth"
+  },
+  {
+    "id": "37cb8b5f-e8cf-448d-9bf9-87e5880c1ebb",
+    "name": "Бональ напиток виноградосод.ароматиз.",
+    "category": "vermouth"
+  },
+  {
+    "id": "c3743676-96c7-4565-adf5-71fe3ae838eb",
+    "name": "Шамбэризе Апперитив Земляника",
+    "category": "vermouth"
+  },
+  {
+    "id": "a3087045-a228-4404-b400-360ff1300548",
+    "name": "Шамбэризе Аппертив Земляника",
+    "category": "vermouth"
+  },
+  {
+    "id": "a5eee458-0e06-4263-b8b6-db2b618e6392",
+    "name": "Отто'с Афинский Вермут",
+    "category": "vermouth"
+  },
+  {
+    "id": "cb39b74f-9543-47e9-bb1b-ebb64874be9f",
+    "name": "Вода питьевая 4 воды артезианская газированная",
+    "category": "water"
+  },
+  {
+    "id": "2fd0419e-8a9e-4244-9947-5462ccf665ac",
+    "name": "Вода питьевая 4 воды артезианская негазированная",
+    "category": "water"
+  },
+  {
+    "id": "16cb6237-61c2-47fd-acab-b0f4d72234ec",
+    "name": "Вода Легенда Байкала газированная",
+    "category": "water"
+  },
+  {
+    "id": "ed498dc5-fd62-4a5b-9c47-6525e8074070",
+    "name": "Вода Легенда Байкала негазированная",
+    "category": "water"
+  },
+  {
+    "id": "621ae7a8-6b8f-487f-90f2-50dde492aeb9",
+    "name": "Вода Перье минерал газ",
+    "category": "water"
+  },
+  {
+    "id": "8b40bcd7-f5f8-499d-9e19-a872b2550a9d",
+    "name": "Вода Перье минерал газ со вкусом лимона",
+    "category": "water"
+  },
+  {
+    "id": "991dec19-12a2-43c5-afba-040d71d6ce4e",
+    "name": "Вода Аква Панна минерал негаз",
+    "category": "water"
+  },
+  {
+    "id": "b4b4e493-dc12-47ac-ae6e-f1ef51bd5787",
+    "name": "Вода Виттель минерал негаз",
+    "category": "water"
+  },
+  {
+    "id": "cb82d118-cd80-4be5-8cdd-5366fb3f39e2",
+    "name": "Вода Сан Пеллегрино минерал газ",
+    "category": "water"
+  },
+  {
+    "id": "7c032d25-d377-4c33-8840-4a2cbdf7b3cd",
+    "name": "Напиток безалк. 4 воды виноградная",
+    "category": "soft_drink"
+  },
+  {
+    "id": "de6119b7-6ce5-4217-a2f7-ccfa3df3e9ec",
+    "name": "Напиток безалк. Перье газ с соком ананаса, манго",
+    "category": "soft_drink"
+  },
+  {
+    "id": "aca37078-6e23-456a-98c2-8bed72f5a0ec",
+    "name": "Напиток безалк. Перье газ с соком клубн/киви",
+    "category": "soft_drink"
+  },
+  {
+    "id": "23af5551-2b35-4819-b5bd-e2a08d3bc087",
+    "name": "Напиток безалк. Перье газ с соком персика, вишни",
+    "category": "soft_drink"
+  },
+  {
+    "id": "cad6a5be-09dd-487f-bb5f-37ed7f40586f",
+    "name": "Напиток безалк. Перье газир с ароматом лимона",
+    "category": "soft_drink"
+  },
+  {
+    "id": "f34c6c4b-ccb7-4b22-938e-60ac7d0b4aed",
+    "name": "Напиток безалк. газ. Апельсин Сан Пеллегрино",
+    "category": "soft_drink"
+  },
+  {
+    "id": "a880c102-00c4-4fe0-a851-bd7adbc6af7f",
+    "name": "Напиток безалк. газ. Померанец Сан Пеллегрино",
+    "category": "soft_drink"
+  },
+  {
+    "id": "0c2fbd6a-52b6-4e9e-bc7a-28f7cf8d7194",
+    "name": "Напиток безалк. газ. Грейпфрут Сан Пеллегрино",
+    "category": "soft_drink"
+  },
+  {
+    "id": "f6205053-8be1-4210-a721-79b6f32b8390",
+    "name": "Напиток безалк. газ. красн. Апельсин Сан Пеллегрино",
+    "category": "soft_drink"
+  },
+  {
+    "id": "044a6462-9098-442e-8429-b2f8402ea0bc",
+    "name": "Напиток безалк. Сан Пеллегрино газ. Лимон",
+    "category": "soft_drink"
+  },
+  {
+    "id": "e6e85b49-77bd-47d4-b664-394bf95b38be",
+    "name": "Напиток безалк. Сан Пеллегрино газ. Лимон/Малина",
+    "category": "soft_drink"
+  },
+  {
+    "id": "56693306-2438-488c-93ba-4db17e3c7396",
+    "name": "Напиток безалк. Сан Пеллегрино газ. Померанец",
+    "category": "soft_drink"
+  },
+  {
+    "id": "21a41782-f4e6-44a9-bce6-fda333894877",
+    "name": "Напиток б/алк. Премиум Джинджер Бир (Фивэтри)",
+    "category": "soft_drink"
+  },
+  {
+    "id": "b5dba913-8e1a-4d3e-8b8c-7874970dbe75",
+    "name": "Напиток б/алк. Премиум Джинджер Эль (Фивэтри)",
+    "category": "soft_drink"
+  },
+  {
+    "id": "7df2e8f9-e81b-48a5-8c09-826b91711122",
+    "name": "Напиток б/алк. Премиум Индиан Тоник (Фивэтри)",
+    "category": "soft_drink"
+  },
+  {
+    "id": "46e249d3-7390-4940-bc51-09af1c3f2b3f",
+    "name": "Напиток б/алк. Элдерфлауэр Тоник (Фивэтри)",
+    "category": "soft_drink"
+  },
+  {
+    "id": "f425198c-1b1f-4596-b524-7ed4c62f69da",
+    "name": "Напиток б/алк. Джей Гаско Джинжер Бир",
+    "category": "soft_drink"
+  },
+  {
+    "id": "5c11920b-fc0b-4f25-83eb-a6a98a348236",
+    "name": "Напиток б/алк. Джей Гаско Джинжер Эль",
+    "category": "soft_drink"
+  },
+  {
+    "id": "8e7d3b96-7af0-4dbf-a539-c46e058f7d68",
+    "name": "Напиток б/алк. Джей Гаско Какао Кола",
+    "category": "soft_drink"
+  },
+  {
+    "id": "1e94c4c8-c0ad-43b0-87a3-20ccc68f02f4",
+    "name": "Напиток б/алк. Джей Гаско Сода Роса",
+    "category": "soft_drink"
+  },
+  {
+    "id": "03d96bae-3628-4d43-863e-88051ded5244",
+    "name": "Напиток б/алк. Тоник Джей Гаско Драй Биттер",
+    "category": "soft_drink"
+  },
+  {
+    "id": "c2103902-c792-4657-a272-2b4518039252",
+    "name": "Напиток спиртной Шнее Егер Шнапс Абрикос",
+    "category": "schnapps"
+  },
+  {
+    "id": "9b4017fd-d2d7-4015-9ec0-236120f7b349",
+    "name": "Напиток спиртной Шнее Егер Шнапс Груша Вильямс Крист",
+    "category": "schnapps"
+  },
+  {
+    "id": "ffdcc122-bd79-4acb-ab5e-e11fa95f3bab",
+    "name": "Напиток спиртной Шнее Егер Шнапс Дикие Фрукты",
+    "category": "schnapps"
+  },
+  {
+    "id": "3270b1b3-3487-4c38-aa51-af7dd59d1ab5",
+    "name": "Напиток спиртной Шнее Егер Шнапс Зеленое Яблоко",
+    "category": "schnapps"
+  },
+  {
+    "id": "0343a441-4a15-4e4f-bd69-fc235d6ace10",
+    "name": "Напиток спиртной Шнее Егер Шнапс Терн",
+    "category": "schnapps"
   }
 ]

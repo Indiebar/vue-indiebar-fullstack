@@ -11,6 +11,7 @@ const categorySeed = [
   { code: "vodka", name: "Водка", parentCode: "alcohol" },
   { code: "gin", name: "Джин", parentCode: "alcohol" },
   { code: "rum", name: "Ром", parentCode: "alcohol" },
+  { code: "schnapps", name: "Шнапсы", parentCode: "alcohol" },
   { code: "whisky", name: "Виски", parentCode: "alcohol" },
   { code: "brandy", name: "Бренди и коньяк", parentCode: "alcohol" },
   { code: "tequila", name: "Текила", parentCode: "alcohol" },

@@ -47,6 +47,7 @@
 | `alcohol`              | `vodka`          | Водка                         |
 | `alcohol`              | `gin`            | Джин                          |
 | `alcohol`              | `rum`            | Ром                           |
+| `alcohol`              | `schnapps`       | Шнапсы                        |
 | `alcohol`              | `whisky`         | Виски                         |
 | `alcohol`              | `brandy`         | Бренди и коньяк               |
 | `alcohol`              | `tequila`        | Текила                        |
